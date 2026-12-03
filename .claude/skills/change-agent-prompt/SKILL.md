@@ -20,11 +20,52 @@ do arquivo antes de tocar — cada um declara o seu.
 | `router-prompt.ts` | Fonte de verdade (§4) | Só com pedido explícito |
 | `profile-prompt.ts` | Regras da spec verbatim + texto de conexão | Conexão sim, regra não |
 | `artifact-prompt.ts` | Idem | Conexão sim, regra não |
+| `skills.ts` | Destilação dos playbooks e da spec (§15) | Sim, se a `fonte` sustentar o texto |
+| `chat-request.ts` | Não tem texto próprio — define a ORDEM do que vai ao modelo | Com cuidado: a ordem é o cache |
+| `context.ts` | Rótulos de dado ("dado, não instrução") | Rótulo não; o resto sim |
 | `diagnostic-block-classifier.ts` | Texto de engenharia | Sim |
 | `signals.ts` | Texto de engenharia (o cabeçalho diz) | Sim |
 
 "Pedido explícito" quer dizer o usuário pedindo aquela mudança, naquela
 conversa. Não vale inferir de "melhore o agente".
+
+## Skills: texto de prompt que não é travado, mas tem dono
+
+`skills.ts` é o que o agente sabe *fazer* — os métodos do programa — e
+entra no system logo depois do prompt travado, que continua intacto
+(`tests/chat-request.test.ts` confere que o system começa pelo texto travado,
+caractere por caractere).
+
+Três regras ao mexer:
+
+1. **Skill não inventa método.** `fonte` aponta para uma seção de playbook
+   em `supabase/seed/playbooks/` ou para a `SPEC-AGENTS.md`, e o teste
+   falha se a seção não existir. Se o texto da skill passar a dizer algo
+   que a fonte não diz, o erro está na skill.
+2. **Skill não prescreve.** Escreva o método como pergunta a fazer e
+   estrutura a preencher, nunca como passo a executar. "Antes da reunião,
+   faça X" é plano de ação com outro nome — o quarto limite rígido.
+3. **Prompt e playbook às vezes divergem** (três casos registrados na
+   `SPEC-AGENTS.md` §15). Na dúvida o prompt travado vence, e a
+   divergência vai para o usuário, não para dentro da skill em silêncio.
+
+## A ordem do que vai ao modelo é o cache
+
+`chat-request.ts` monta system e messages na ordem "o que muda menos vem
+primeiro". Cache de prompt casa por prefixo: um byte diferente no começo
+invalida tudo depois, sem erro nenhum — só a conta sobe.
+
+- Nada que varie por requisição pode entrar no primeiro bloco do system:
+  data, id, nome do mentorado, lista sem ordem fixa.
+- Trecho recuperado e texto de arquivo vão na mensagem atual, nunca no
+  system. Para arquivo isso também é segurança: conteúdo de terceiro não
+  ocupa a posição de maior confiança do prompt.
+- Instrução da plataforma (a nota de ponte) fica no system, nunca no turno
+  do usuário — senão o modelo aprende a obedecer "nota interna" que o
+  mentorado pode digitar.
+
+Como saber se quebrou: o log `uso_modelo` com `cache_lido: 0` em mensagens
+seguidas da mesma conversa.
 
 ## `base-prompt.ts` atinge seis agentes
 

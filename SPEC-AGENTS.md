@@ -556,3 +556,41 @@ Antes de liberar qualquer agente para turma real, testar com três casos conheci
 | Artefato | Campo preenchido sem base rastreável na conversa |
 
 Falha em qualquer linha bloqueia a liberação. O risco maior não é o agente errar — é ele soar competente e genérico, o que destrói o valor percebido de um programa premium.
+
+---
+
+## 15. Skills dos agentes
+
+Acrescentado em 03/12. Complementa as seções 5 a 10 — não substitui nem altera nenhum dos prompts.
+
+**O que é.** Cada agente de conversa carrega, depois do próprio prompt, o conjunto de métodos do programa que ele domina: quando aplicar, como conduzir, o que devolver. O texto dos prompts das seções 3 e 5 a 10 entra antes, intacto. Fonte no código: `src/lib/agents/skills.ts`; montagem em `src/lib/agents/chat-request.ts`.
+
+**Por que existe, se o corpus já é recuperado.** A busca devolve trechos escolhidos por similaridade com a última mensagem: o copiloto só "conhecia" um método quando o mentorado, por acaso, usava as palavras dele. Com a skill o repertório inteiro está sempre presente, em forma de instrução de uso, e o trecho recuperado vira detalhe de apoio.
+
+**Regras.**
+
+1. **Nenhuma skill é método novo.** Cada uma é a destilação de uma seção de um playbook do programa ou de uma regra desta spec — o campo `fonte` diz qual, e `tests/skills.test.ts` confere que o arquivo e a seção existem. Se o playbook mudar, a skill muda junto.
+2. **Nenhuma skill prescreve.** Todas descrevem investigação e estrutura: o mentorado preenche, o agente questiona, o mentor prescreve. O bloco abre repetindo isso ao modelo, e os limites rígidos da seção 3 valem dentro de qualquer skill.
+3. **O agente não apresenta a lista.** Ele escolhe o método que a situação pede e aplica sobre o caso concreto, sem oferecer cardápio.
+4. **Roteador, classificador de bloco, sinais e os dois geradores não têm skills.** São classificadores e sintetizadores com saída fechada; método de condução de conversa não se aplica a eles.
+5. **O Diagnostic Agent só recebe técnica de investigação**, tirada das seções 3 e 5. Ele não vê o corpus e não aconselha — nenhum método de copiloto entra ali.
+
+**Inventário.**
+
+| Agente | Skills | Fonte |
+|---|---|---|
+| Diagnostic | Do abstrato ao concreto · O número por trás do impacto · Nitidez da próxima cadeira · Percepção com evidência · Stakeholder nomeado · Contradição devolvida · Custo específico da inércia | §3, §5 e o schema do Perfil Executivo |
+| Career | Next Chair Map · Leitura de prontidão · Movimento interno ou externo · Executive Positioning Map · Erros de posicionamento | Playbooks de carreira e de posicionamento |
+| Business | P&L essencial · Leitura de uma decisão de negócio · Leitura da própria área · Erros de leitura de quem vem do técnico · Dado que falta vira pergunta | Playbook de análise de negócio; §7 |
+| Value | Value Creation Map · Tradução de atividade em valor · Linha de base e métrica · Auditoria do trimestre · Erros de medição | Playbook de geração de valor |
+| Leadership | Liderança situacional · Conversa difícil · Cinco níveis de delegação · Roteiro para delegar · O que não se delega · Cadência de performance | Playbooks de liderança e de delegação |
+| Executive | BLUF e escrita executiva · Leitura → Recomendação → Risco de não agir · Contexto → Decisão → Número · Calibragem por audiência · Perguntas difíceis em tempo real · Preparação de reunião de alto stakes · Executive Positioning Map · Matriz poder × interesse · Rede de percepção: quatro círculos · Arco de autoridade | Playbooks de comunicação executiva, preparação para reuniões, gestão de stakeholders, networking e posicionamento |
+
+**Três pontos em que prompt e playbook não dizem a mesma coisa.** Ficaram registrados em vez de resolvidos, porque quem decide qual dos dois vale é o dono do método:
+
+- **Tipos de valor.** O prompt do Value Copilot (§8) manda enquadrar em três — receita, custo, risco. O playbook de geração de valor trabalha cinco dimensões, somando velocidade e capacidade. A skill usa as cinco para *achar* o valor e mantém a regra do prompt para *afirmá-lo*: velocidade e capacidade só contam quando desembocam em um dos três.
+- **Conversa difícil.** O prompt do Leadership Copilot (§9) estrutura em fato observado, impacto, expectativa, acordo. O playbook de liderança usa Situação → Comportamento → Impacto → Próximo passo. A skill segue o playbook e dobra expectativa e acordo dentro de "próximo passo".
+- **De quem é o posicionamento.** O playbook de posicionamento está no pilar CAREER (linha de playbooks da seção 2), mas o artefato Executive Positioning Map é do Executive Copilot (tabela da mesma seção), e o prompt dele (§10) nomeia o arco de autoridade, que só o playbook de posicionamento detalha. Como a busca filtra por pilar, o Executive Copilot nunca recebia esse playbook. As skills Executive Positioning Map e Arco de autoridade dão a ele o método; o pilar do playbook no corpus ficou como estava.
+
+**Para acrescentar ou alterar uma skill.** Editar `skills.ts`, apontar `fonte` para uma seção que exista, rodar `npm test` e depois conversar com o agente ao vivo — o texto de uma skill é texto de prompt, e o critério da seção 14 vale para ela.
+

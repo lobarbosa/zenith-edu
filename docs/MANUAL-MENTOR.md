@@ -374,6 +374,29 @@ mentor é decidido pelo e-mail da conta. Com a confirmação desligada no
 Supabase, alguém poderia cadastrar o e-mail de um mentor que ainda não tem
 conta e entrar como mentor.
 
+Em 03/12/2026, o estado dessas três:
+
+**A plataforma voltou ao ar.** A conta da Vercel foi reativada e a versão
+mais recente da `main` está publicada. Ninguém percorreu as telas logadas
+desde a volta — a sua primeira passada por este manual é também o teste.
+
+**A correção de segurança foi aplicada no banco**, pelo dono da conta. A
+consulta que confirma que ela pegou ainda não foi conferida.
+
+**A confirmação de e-mail continua precisando estar ligada.** Nada mudou
+aqui; segue na lista.
+
+E uma novidade que você vai perceber nas conversas quando a próxima versão
+for publicada: cada copiloto passa a carregar os métodos dos playbooks do
+programa — o Next Chair Map, os cinco níveis de delegação, a matriz poder ×
+interesse e os demais — e a aplicá-los sobre o caso do mentorado sem
+depender de ele usar a palavra certa. Nenhum deles prescreve: o método
+aparece como pergunta e estrutura para o mentorado preencher, e a
+prescrição continua sendo sua. Ao montar isso apareceram três pontos em que
+o prompt do copiloto e o playbook não dizem a mesma coisa (tipos de valor,
+estrutura da conversa difícil, de quem é o posicionamento); a decisão de
+qual vale é do dono do método e está em `docs/HUMAN-CHECKLIST.md` §00.
+
 A lista completa de pendências, com o estado verificado de cada uma, está
 em `docs/HUMAN-CHECKLIST.md`. O roteiro de validação da plataforma está na
 seção 11 de `docs/PLATFORM-ARCHITECTURE.md`.

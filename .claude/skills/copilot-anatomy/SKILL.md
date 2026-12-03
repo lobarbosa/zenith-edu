@@ -17,15 +17,18 @@ produto — pergunte antes de escrever código.
 | 1 | `src/lib/agents/copilot-prompt.ts` | o prompt do território → `X_SYSTEM_PROMPT`, composto sobre a base |
 | 2 | `src/lib/agents/router-prompt.ts` | Linha de território no `ROUTER_SYSTEM_PROMPT`, `AgentKey`, `AGENT_PILAR` |
 | 3 | `src/lib/agents/journey.ts` | `AGENT_ETAPAS` — em que etapa o território abre |
-| 4 | `src/app/api/chat/route.ts` | `SYSTEM_PROMPTS` |
+| 1b | `src/lib/agents/skills.ts` | `AGENT_SKILLS` — os métodos do programa que o copiloto aplica (`SPEC-AGENTS.md` §15) |
+| 4 | `src/lib/agents/chat-request.ts` | `COPILOT_PROMPTS` e `buildCopilotRequest` — junta prompt + skills e monta a chamada na ordem que o cache reaproveita |
 | 5 | `src/lib/agents/agent-labels.ts` | `AGENT_LABELS` — assinatura na UI |
 | 6 | `src/lib/agents/artifact-schemas.ts` | `ARTIFACT_AGENT` — que artefatos ele gera |
 
-`SYSTEM_PROMPTS` é `Record<AgentKey, string>` total, de propósito: um
+`COPILOT_PROMPTS` e `AGENT_SKILLS` são `Record` totais, de propósito: um
 `AgentKey` novo quebra o type em vez de cair num fallback silencioso.
+(Até 03/12 o mapa se chamava `SYSTEM_PROMPTS` e morava na rota.)
 
 **Só `agent-labels.ts` é seguro em client component** — é o único da
-lista sem prompt. Os outros nunca podem ser importados do cliente; o
+lista sem prompt. `skills.ts` e `chat-request.ts` são texto de prompt como
+os outros. Os outros nunca podem ser importados do cliente; o
 prompt do sistema não pode ser recuperável pelo usuário.
 
 **Mexer em `base-prompt.ts` atinge os seis agentes de conversa**, não só
@@ -57,6 +60,16 @@ junto. O copiloto sai da etapa por `etapaAgent()`.
 5. A conversa é contínua por território: `conversations` reaproveitada por
    `agent_key`, com `etapa` gravando a etapa efetiva.
 6. `AGENT_PILAR[agente]` filtra o RAG — só trecho do próprio pilar.
+7. `buildCopilotRequest` monta a chamada: prompt + skills e perfil +
+   artefatos no system (cacheados), histórico em janela estável, e trechos
+   do RAG + texto de anexo dentro da mensagem atual. A nota de ponte, quando
+   há, é o último bloco do system.
+
+**O que o copiloto sabe vem de dois lugares, e eles não são a mesma
+coisa.** As skills são o repertório fixo: sempre presentes, iguais para
+todo mentorado. O RAG é o detalhe do turno: até 5 trechos do pilar,
+escolhidos pela última mensagem. Um método que precisa estar disponível
+sempre é skill; um exemplo ou dado de apoio é corpus.
 
 Quem avança etapa é o mentor, via `POST /api/mentor/advance`, uma por vez
 na ordem de `ETAPA_ORDER`, cumulativamente.

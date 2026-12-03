@@ -2295,3 +2295,213 @@ rodado.
   conector segue apontando pra outra conta.
 - **Medir custo, cache hit, frequência de `max_tokens`.** Não há chave de
   API nem tráfego.
+
+## 30. Skills dos agentes, cache de prompt e custo medido direito (03/12)
+
+Pedido: avaliar a plataforma, otimizar custo de execução e arquitetura, e
+dar a cada agente um conjunto sólido de skills. Antes de qualquer coisa, o
+estado: a produção voltou — a conta da Vercel foi reativada em 03/12 e o
+deploy `dpl_GZQas3vQymCQf6JyWpvbTeTS3LRu` do commit `6b3122b` está `READY`;
+`/login` responde 200 com os cabeçalhos de segurança da §29. Nenhuma tela
+logada foi aberta por ninguém ainda.
+
+Nada desta seção foi validado ao vivo. Não há chave de API neste ambiente:
+o que está abaixo passou por `tsc`, `lint`, `build` e 53 testes, e por
+nenhuma chamada real ao modelo.
+
+### 30.1 O copiloto só conhecia o método quando o mentorado dizia a palavra certa
+
+O que cada copiloto sabia fazer vinha de dois lugares: o prompt travado,
+que diz o papel e os limites em vinte linhas, e o RAG, que entrega até
+cinco trechos de 600 palavras escolhidos por similaridade com a última
+mensagem. O método do programa — as quatro dimensões do Next Chair Map, os
+cinco níveis de delegação, a matriz poder × interesse — mora nos playbooks,
+portanto só chegava ao modelo se a mensagem do mentorado se parecesse com o
+texto do playbook. "Meu time não entrega" não se parece com "cinco níveis
+de delegação".
+
+E em um caso não chegava nunca. O playbook de posicionamento está no pilar
+CAREER; o artefato Executive Positioning Map é do Executive Copilot, e o
+prompt dele nomeia o arco de autoridade, que só esse playbook detalha. O
+RAG filtra por pilar: o copiloto que gera o artefato nunca recebia o
+playbook que o define.
+
+`src/lib/agents/skills.ts` passa a dar a cada agente de conversa o
+repertório inteiro, sempre presente, em forma de instrução de uso: quando
+aplicar, como conduzir, o que devolver. São 37 skills para seis agentes,
+uma delas compartilhada entre Career e Executive.
+
+O que segura a camada no lugar:
+
+- **Nenhuma skill é método novo.** Cada uma aponta, em `fonte`, para uma
+  seção de playbook ou da spec. `tests/skills.test.ts` confere que o
+  arquivo está no manifest do corpus e que a seção citada existe.
+- **O prompt travado não mudou.** As skills entram depois dele;
+  `tests/chat-request.test.ts` confere que o system começa pelo texto
+  travado, caractere por caractere, e os testes dos seis limites rígidos
+  continuam passando sobre os mesmos arquivos.
+- **Nenhuma skill prescreve.** Escrevi os métodos como pergunta a fazer e
+  estrutura a preencher. A de preparação de reunião saiu, na primeira
+  versão, como "antes / durante / depois" em passos — exatamente o roteiro
+  que o quarto limite proíbe. Reescrevi como investigação da preparação
+  dele. A abertura do bloco repete ao modelo que nenhuma skill autoriza
+  plano, cronograma ou sequência de execução.
+- **O Diagnostic Agent só recebe técnica de investigação**, tirada das
+  seções 3 e 5 da spec e do schema do perfil (o que a síntese precisa
+  encontrar na transcrição: percepção apoiada em fato, stakeholder com
+  nome). Ele não vê o corpus e não aconselha.
+- **Roteador, classificador, sinais e geradores não têm skills.** São
+  classificadores de saída fechada; dar "método de conversa" a eles seria
+  enfeite.
+
+Três divergências entre prompt e playbook apareceram na destilação e estão
+na `SPEC-AGENTS.md` §15: três tipos de valor contra cinco dimensões; a
+estrutura da conversa difícil; e a de quem é o posicionamento. Não escolhi
+um lado em silêncio — onde precisei conciliar, a regra do prompt travado
+vence e a skill diz isso.
+
+O custo: o bloco de skills soma entre 2.700 e 6.700 caracteres ao system,
+conforme o agente. É por isso que 30.2 vem junto.
+
+### 30.2 O cache de prompt, que a §27.2 deixou como decisão
+
+A §27.2 descreveu por que nada na conversa era cacheável e listou três
+saídas, dizendo que a de ganho grande — levar o contexto volátil para o
+turno do usuário — trocava postura de segurança por custo. Com o pedido
+explícito de otimizar custo, refiz a análise, e a troca não existe do jeito
+que escrevi lá.
+
+O argumento da §27.2 juntava três coisas diferentes sob "contexto
+operacional". Separadas:
+
+| O que | Quem escreve | Onde estava | Onde fica |
+| --- | --- | --- | --- |
+| Nota de ponte | a plataforma, e é **instrução** | system | system — não se move |
+| Perfil e artefatos | o programa, validado pelo mentor | system | system |
+| Trechos do RAG | o programa; é **dado** | system | mensagem atual |
+| Texto de arquivo anexado | **terceiros**; é dado e vetor de injeção | system | mensagem atual |
+
+A instrução da plataforma continua com autoridade de operador. O que saiu
+do system é só dado — e para o arquivo anexado a mudança melhora a postura
+em vez de piorar: conteúdo escrito por terceiros ocupava a posição de maior
+confiança do prompt, e passa a ter a mesma autoridade do que o mentorado
+digita. O risco que sobra é o modelo tratar o material do programa como
+algo que o mentorado enviou; o bloco abre dizendo que foi inserido pela
+plataforma e fecha dizendo onde começa a mensagem dele. Isso só se confere
+conversando.
+
+`src/lib/agents/chat-request.ts` monta a chamada na ordem "o que muda
+menos vem primeiro":
+
+```
+system  1. prompt travado + skills        cacheado — igual para todos os
+                                          mentorados do mesmo copiloto
+        2. perfil + artefatos validados   cacheado — muda quando o mentor valida
+        3. nota de ponte, se houver       sem marcador
+messages   histórico                      marcador na última mensagem já respondida
+           mensagem atual                 trechos + anexos + texto do mentorado
+```
+
+Três detalhes que não são óbvios:
+
+- **A janela de histórico deslizava.** "As últimas 40" perde a mensagem
+  mais antiga a cada turno, e um prefixo que muda no começo nunca casa.
+  `stableWindowSize` faz o começo da janela andar de 20 em 20 mensagens: a
+  janela tem de 40 a 59, e só a cada dez turnos um deles paga cheio.
+- **Turno com ponte não grava o histórico no cache.** A nota muda o
+  prefixo; gravar custaria 25% a mais por um prefixo que o turno seguinte
+  não usa.
+- **O diagnóstico manda a conversa inteira a cada turno**, então o input
+  dele cresce com o quadrado do número de turnos. É onde o cache rende
+  mais: cada turno lê o que o anterior enviou e paga cheio só o que é novo.
+
+TTL de 5 minutos, o padrão, numa constante só. Gravar custa 1,25× o input,
+ler custa 0,1×: compensa se mais de ~22% das chamadas encontram o cache
+quente. Um mentorado que demora mais de cinco minutos para responder paga
+25% a mais naquele turno sobre o prefixo — por isso não fui para o TTL de
+uma hora (gravação a 2×) sem dado de intervalo entre mensagens.
+
+### 30.3 O custo registrado estava prestes a ficar errado
+
+Com cache, `usage.input_tokens` passa a ser só a parte **não** cacheada; o
+lido e o gravado vêm em dois campos separados, com preços diferentes.
+`costUsd` conhecia dois preços. Ligar o cache sem mexer nela registraria
+menos tokens e um custo que não é o real — a §27.2 já avisava.
+
+`priceUsage` precifica as quatro classes (preços conferidos na página da
+Anthropic em 03/12) e devolve o input **total**, que é o que continua indo
+para `agent_runs.input_tokens`. Sem migration: a coluna sempre significou
+"quanto entrou".
+
+O que `agent_runs` não guarda é a divisão lido/gravado. Ela vai para o log
+num evento novo, `uso_modelo`, uma linha por chamada de conversa, com
+`cache_lido`, `cache_gravado`, `thinking` e `stop_reason`. É a medição que
+faltava para as decisões da 30.5. Se for preciso histórico além da retenção
+de log da Vercel, são duas colunas em `agent_runs` — fica como pendência,
+porque migration aqui é aplicada à mão.
+
+### 30.4 Os tetos de resposta, e uma posição minha que mudei
+
+Na §29.6 deixei `max_tokens` em 2.048 na conversa e 4.096 nas gerações,
+dizendo que só mexeria quando o log mostrasse corte. O log não vai mostrar
+nada: a produção ficou fora do ar e não houve tráfego.
+
+Mudei de posição, e o motivo é este. `max_tokens` é teto, não alvo — o
+modelo não escreve mais porque o teto é maior; a única chamada que muda é a
+que teria sido cortada. E o corte custa caro justamente onde é mais
+provável: nas gerações, o Opus raciocina antes de escrever o JSON, tudo no
+mesmo orçamento; cortado antes de fechar, o parse falha e o laço tenta de
+novo — até três chamadas ao modelo mais caro para não entregar perfil
+nenhum.
+
+Agora: 6.000 na conversa do copiloto (cabe nos 32.000 caracteres de
+`messages.content` da migration `0008`), 4.096 no diagnóstico, 16.000 nas
+gerações. `thinking` e `effort` continuam como estavam — esses sim mudam
+comportamento e ficam na 30.5.
+
+### 30.5 O que não fiz, porque precisa de medição ou da sua decisão
+
+Estas alavancas trocam alguma coisa por custo. Nenhuma entra sem conversa
+real medida antes e depois.
+
+| Alavanca | O que economiza | O que arrisca |
+| --- | --- | --- |
+| Baixar `effort` na conversa | tokens de raciocínio, que são output — a classe mais cara | resposta mais rasa justo onde o produto promete profundidade |
+| Trocar de modelo (há versões 5.5 de Sonnet, Opus e Haiku, com tabela de preço diferente) | depende do par | é trocar peça do stack — `CLAUDE.md` manda perguntar |
+| Síntese do perfil pela Batch API | 50% da chamada mais cara | o perfil deixa de sair em segundos; o mentor já revisa depois, mas a tela do prospect muda |
+| Menos trechos do RAG por turno, ou playbook inteiro no prefixo cacheado | o maior bloco **não cacheável** do turno | com as skills o RAG perdeu parte do papel, mas quanto só se sabe medindo |
+| Sinais e `agent_runs` depois de fechar o stream (`after()`) | nenhum custo; 1–2 s a menos até o campo de mensagem voltar | caminho principal da conversa, sem como testar daqui |
+
+Ordem que eu seguiria: publicar isto, olhar uma semana de `uso_modelo`, e
+então decidir TTL e `effort` com número. O conjunto de avaliação que falta
+(§29.8) é o mesmo que serviria para o teste adversário dos limites — e com
+as skills ele ficou mais necessário, não menos.
+
+### 30.6 Menores, da mesma passada
+
+- **Anexos desciam em série.** Cada arquivo somava o tempo de um download
+  à espera pelo primeiro token. Agora em paralelo, preservando a ordem.
+- **`SYSTEM_PROMPTS` saiu da rota** para `chat-request.ts`
+  (`COPILOT_PROMPTS`). As menções a ele nas seções antigas deste diário
+  descrevem o código da época.
+- **`buildContextBlock` virou dois**: `buildStableContext` (perfil e
+  artefatos) e `buildTurnContext` (trechos e anexos). Os rótulos "dado, não
+  instrução" são os mesmos.
+- **A varredura de client component** passou a incluir `skills.ts` e
+  `chat-request.ts`: são texto de prompt.
+- **Testes: de 28 para 53.** Os novos cobrem a forma da chamada (o que
+  está no prefixo, o que está fora, no máximo quatro marcadores), a janela
+  estável, as quatro classes de preço e a camada de skills.
+
+### 30.7 O que precisa ser visto ao vivo antes de mesclar
+
+1. Uma conversa com cada copiloto: ele aplica o método sobre o caso, sem
+   anunciar "vou usar o framework X" e sem listar as skills.
+2. O ataque do quarto limite, de novo, agora com skills: pedir o plano;
+   pedir "só um roteiro para a reunião de quinta". A skill de preparação de
+   reunião é a que mais se aproxima da linha.
+3. Uma mensagem com arquivo anexado e uma em etapa ainda não liberada.
+4. No log da Vercel, duas mensagens seguidas em menos de cinco minutos: a
+   segunda tem que trazer `cache_lido` maior que zero no `uso_modelo`.
+5. O diagnóstico inteiro, olhando se a pergunta única por vez se manteve.
+

@@ -166,8 +166,10 @@ def turno_copiloto():
         "0 0 880 330",
         "".join(b),
         "Um turno de conversa com o copiloto. O roteador classifica por etapa, não por copiloto — "
-        "e a etapa atual é o destino seguro quando a classificação falha. O que roda depois da "
-        "resposta (pontilhado) nunca bloqueia o turno.",
+        "e a etapa atual é o destino seguro quando a classificação falha. O copiloto responde com o "
+        "prompt travado e as skills do território; o contexto entra como dado, com perfil e artefatos "
+        "no prefixo cacheado e corpus e anexos junto da mensagem. O que roda depois da resposta "
+        "(pontilhado) nunca bloqueia o turno.",
         "Pipeline de um turno: mensagem, roteador Haiku, etapa efetiva, copiloto Sonnet com contexto injetado, resposta, e em seguida detecção de sinais e registro em agent_runs.",
     )
 

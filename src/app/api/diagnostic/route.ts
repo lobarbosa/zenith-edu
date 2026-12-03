@@ -1,16 +1,21 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { DIAGNOSTIC_SYSTEM_PROMPT } from "@/lib/agents/diagnostic-prompt";
+import { buildDiagnosticRequest } from "@/lib/agents/chat-request";
 import { DIAGNOSTIC_KICKOFF_MESSAGE, DIAGNOSTIC_META_MARKER } from "@/lib/agents/diagnostic-kickoff";
 import { classifyDiagnosticProgress } from "@/lib/agents/diagnostic-block-classifier";
 import { synthesizeExecutiveProfile } from "@/lib/agents/executive-profile";
-import { costUsd } from "@/lib/agents/pricing";
+import { priceUsage } from "@/lib/agents/pricing";
+import { logModelUsage } from "@/lib/agents/usage-log";
 import { normalizeHistory } from "@/lib/agents/history";
 
 const anthropic = new Anthropic();
 const CONVERSATION_MODEL = "claude-sonnet-5";
 const MAX_MESSAGE_LENGTH = 4000;
+// Teto de segurança, não alvo — ver o mesmo comentário em /api/chat. O
+// diagnóstico faz uma pergunta por vez; o teto existe para o raciocínio do
+// modelo não cortar a pergunta no meio.
+const MAX_OUTPUT_TOKENS = 4096;
 
 export async function POST(request: Request) {
   const requestStartedAt = Date.now();
@@ -92,15 +97,15 @@ export async function POST(request: Request) {
     }
   }
 
-  const conversationMessages = reabrindo
-    ? history
-    : [...history, { role: "user" as const, content: userText }];
+  const { system, messages } = buildDiagnosticRequest(
+    reabrindo ? history : [...history, { role: "user" as const, content: userText }]
+  );
 
   const stream = anthropic.messages.stream({
     model: CONVERSATION_MODEL,
-    max_tokens: 2048,
-    system: DIAGNOSTIC_SYSTEM_PROMPT,
-    messages: conversationMessages,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    system,
+    messages,
   });
 
   const encoder = new TextEncoder();
@@ -114,11 +119,17 @@ export async function POST(request: Request) {
       // "latência de primeira resposta" de SPEC-SOFTWARE.md §13. Ver o mesmo
       // trecho em /api/chat.
       const latenciaMs = (firstTokenAt ?? Date.now()) - requestStartedAt;
-      const conversationCost = costUsd(
-        CONVERSATION_MODEL,
-        finalMessage.usage.input_tokens,
-        finalMessage.usage.output_tokens
-      );
+      const priced = priceUsage(CONVERSATION_MODEL, finalMessage.usage);
+      const conversationCost = priced.custoUsd;
+
+      logModelUsage({
+        rota: "diagnostic",
+        agente: "diagnostic",
+        modelo: CONVERSATION_MODEL,
+        priced,
+        thinkingTokens: finalMessage.usage.output_tokens_details?.thinking_tokens ?? null,
+        stopReason: finalMessage.stop_reason,
+      });
 
       if (finalMessage.stop_reason !== "end_turn") {
         console.warn(
@@ -163,8 +174,8 @@ export async function POST(request: Request) {
           current_block: classification.bloco,
           status: classification.concluido ? "concluida" : "em_andamento",
           completed_at: classification.concluido ? new Date().toISOString() : null,
-          input_tokens: (current?.input_tokens ?? 0) + finalMessage.usage.input_tokens + classification.inputTokens,
-          output_tokens: (current?.output_tokens ?? 0) + finalMessage.usage.output_tokens + classification.outputTokens,
+          input_tokens: (current?.input_tokens ?? 0) + priced.inputTokens + classification.inputTokens,
+          output_tokens: (current?.output_tokens ?? 0) + priced.outputTokens + classification.outputTokens,
           custo_usd: Number(current?.custo_usd ?? 0) + conversationCost + classification.custoUsd,
         })
         .eq("id", sessionId);
@@ -179,8 +190,8 @@ export async function POST(request: Request) {
         mentee_id: menteeId,
         agent_key: "diagnostic",
         modelo: CONVERSATION_MODEL,
-        input_tokens: finalMessage.usage.input_tokens,
-        output_tokens: finalMessage.usage.output_tokens,
+        input_tokens: priced.inputTokens,
+        output_tokens: priced.outputTokens,
         custo_usd: conversationCost,
         latencia_ms: latenciaMs,
       });
