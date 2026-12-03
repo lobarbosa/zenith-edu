@@ -384,8 +384,8 @@ Executive advisory premium, nunca infoproduto.
 
 | Elemento | Regra |
 |---|---|
-| Paleta | Preto, grafite e branco. Azul profundo ou verde petróleo como único destaque |
-| Tipografia | Forte, hierarquia clara, corpo confortável para leitura longa |
+| Paleta | Preto, grafite e branco. Azul profundo ou verde petróleo como único destaque. **Desde 03/12/2026:** a paleta da apresentação comercial — fundo quase preto `#0e0e0e`, texto `#f4f4f0`, verde-lima `#cdda7e` como único destaque, sem tema claro |
+| Tipografia | Forte, hierarquia clara, corpo confortável para leitura longa. **Desde 03/12/2026:** serifa (Georgia) em títulos e prosa, sans (Arial) em controles e rótulos em caixa alta |
 | Layout | Muito espaço negativo. Densidade baixa |
 | Proibido | Emoji, gradiente, ilustração genérica, badge de urgência, contador regressivo, depoimento em carrossel |
 | Microcopy | Português, tom executivo, direto, sem linguagem de coach |

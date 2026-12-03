@@ -5,17 +5,17 @@ export default function PrivacidadePage() {
     <main className="mx-auto max-w-2xl px-6 py-16">
       <Link
         href="/login"
-        className="text-xs font-medium uppercase tracking-widest text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 rounded-sm"
+        className="text-xs font-bold uppercase tracking-widest text-primary outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 rounded-sm"
       >
         T-Shaped Executive
       </Link>
-      <h1 className="mb-10 mt-2 text-2xl font-semibold tracking-tight text-foreground">
+      <h1 className="mb-10 mt-2 font-serif text-3xl font-normal leading-tight text-foreground">
         Política de privacidade
       </h1>
 
       <div className="space-y-8 text-sm leading-relaxed text-foreground">
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Quais dados coletamos
           </h2>
           <p>
@@ -28,7 +28,7 @@ export default function PrivacidadePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Base legal
           </h2>
           <p>
@@ -43,7 +43,7 @@ export default function PrivacidadePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Finalidade
           </h2>
           <p>
@@ -54,7 +54,7 @@ export default function PrivacidadePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Uso por modelos de IA
           </h2>
           <p>
@@ -64,7 +64,7 @@ export default function PrivacidadePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Com quem compartilhamos
           </h2>
           <p>
@@ -77,7 +77,7 @@ export default function PrivacidadePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Retenção
           </h2>
           <p>
@@ -87,7 +87,7 @@ export default function PrivacidadePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Como excluir seus dados
           </h2>
           <p>
@@ -99,7 +99,7 @@ export default function PrivacidadePage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Segurança
           </h2>
           <p>

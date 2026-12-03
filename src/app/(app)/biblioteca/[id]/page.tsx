@@ -37,7 +37,7 @@ export default async function BibliotecaDocumentPage(props: PageProps<"/bibliote
       >
         ← Biblioteca
       </Link>
-      <h1 className="mb-8 mt-4 text-2xl font-semibold tracking-tight text-foreground">
+      <h1 className="mb-8 mt-4 font-serif text-3xl font-normal leading-tight text-foreground">
         {document.titulo}
       </h1>
       <div className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">

@@ -76,7 +76,13 @@ O prompt do sistema é a fonte de verdade. Não altere o tom nem os limites sem 
 
 Executive advisory premium, nunca infoproduto.
 
-- Preto, grafite e branco, com um azul profundo como único destaque
+- A mesma da apresentação comercial do programa (desde 03/12/2026): fundo
+  quase preto (`#0e0e0e`), texto em off-white (`#f4f4f0`), e o verde-lima
+  (`#cdda7e`) como único destaque. Um visual só, escuro — não há tema claro
+- Serifa (Georgia) nos títulos e na prosa; sans (Arial) em controles e nos
+  rótulos em caixa alta espaçada. Título em peso regular, nunca negrito
+- Os valores vivem em `src/app/globals.css`. Componente usa token, nunca
+  cor literal
 - Muito espaço negativo, tipografia forte, hierarquia clara
 - Sem emoji, sem gradiente, sem ilustração genérica, sem badge de urgência
 - Microcopy em português, tom executivo e direto

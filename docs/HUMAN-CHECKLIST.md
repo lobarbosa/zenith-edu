@@ -39,6 +39,18 @@ Antes de mesclar, isto é o que só você consegue ver:
 - [ ] **O diagnóstico inteiro**, como prospect: uma pergunta por vez, sem
       antecipar conclusão.
 
+**Visual da apresentação comercial na plataforma** (`docs/ARCHITECTURE.md`
+§31). Pedido seu de 03/12; a direção visual do `CLAUDE.md` foi atualizada.
+Vi renderizados o login, a privacidade e os componentes; nenhuma tela
+logada.
+
+- [ ] Passar pelas telas logadas no visual novo — como prospect, como
+      mentorado e como mentor — e me dizer onde algo ficou ilegível, pesado
+      ou fora do tom da apresentação.
+- [ ] Os prints dos três documentos ainda são da interface branca. Para eu
+      regenerar preciso de um `.env.local` nesta sessão; ou rode
+      `node docs/site/shots.mjs` aí.
+
 **Três divergências entre prompt e playbook** que achei ao montar as
 skills (`SPEC-AGENTS.md` §15). Não bloqueiam; são suas:
 

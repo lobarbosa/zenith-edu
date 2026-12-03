@@ -99,7 +99,7 @@ export function CopilotoWidget() {
         onClick={() => (open ? close() : setOpen(true))}
         aria-label={open ? "Fechar copiloto" : "Abrir copiloto"}
         aria-expanded={open}
-        className="fixed bottom-6 right-6 z-40 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2"
+        className="fixed bottom-6 right-6 z-40 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={{ height: 52, width: 52 }}
       >
         {open ? <CloseIcon /> : <ChatBubbleIcon />}
@@ -111,7 +111,7 @@ export function CopilotoWidget() {
           tabIndex={-1}
           role="dialog"
           aria-label="Conversa com o copiloto"
-          className="fixed bottom-[88px] right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl outline-none"
+          className="fixed bottom-[88px] right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl outline-none"
           style={{ width: 380, height: "min(600px, calc(100vh - 140px))" }}
         >
           <div className="flex flex-none items-start justify-between gap-2 border-b border-border px-4 py-3">

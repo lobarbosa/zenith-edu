@@ -33,10 +33,10 @@ export default async function BibliotecaPage() {
 
   return (
     <main className="shell px-6 py-10">
-      <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
         Biblioteca
       </p>
-      <h1 className="mb-8 text-2xl font-semibold tracking-tight text-foreground">
+      <h1 className="mb-8 font-serif text-3xl font-normal leading-tight text-foreground">
         Playbooks e frameworks
       </h1>
 

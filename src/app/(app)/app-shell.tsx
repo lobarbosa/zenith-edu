@@ -61,7 +61,7 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between border-b border-border px-4 py-3 md:hidden">
-          <span className="text-sm font-semibold tracking-tight text-foreground">
+          <span className="text-xs font-bold uppercase tracking-widest text-primary">
             T-Shaped Executive
           </span>
           <button
@@ -92,7 +92,7 @@ export function AppShell({
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-black/60"
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />

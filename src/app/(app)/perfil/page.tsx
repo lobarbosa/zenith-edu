@@ -35,10 +35,10 @@ export default async function PerfilPage() {
   if (!profiles || profiles.length === 0) {
     return (
       <main className="shell-narrow px-6 py-10">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
           Perfil Executivo
         </p>
-        <h1 className="mb-8 text-2xl font-semibold tracking-tight text-foreground">
+        <h1 className="mb-8 font-serif text-3xl font-normal leading-tight text-foreground">
           Seu Perfil Executivo
         </h1>
         <Card>
@@ -65,11 +65,11 @@ export default async function PerfilPage() {
   return (
     <main className="shell-narrow space-y-8 px-6 py-10">
       <div>
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
           Perfil Executivo
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="font-serif text-3xl font-normal leading-tight text-foreground">
             Seu Perfil Executivo
           </h1>
           <StatusPill tone="good">Validado pelo mentor</StatusPill>

@@ -29,8 +29,8 @@ export default async function ContaPage() {
 
   return (
     <main className="shell-narrow px-6 py-10">
-      <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Conta</p>
-      <h1 className="mb-8 text-2xl font-semibold tracking-tight text-foreground">Sua conta</h1>
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">Conta</p>
+      <h1 className="mb-8 font-serif text-3xl font-normal leading-tight text-foreground">Sua conta</h1>
 
       {identidade && (
         <Card className="mb-6">

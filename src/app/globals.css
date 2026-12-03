@@ -3,53 +3,67 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Direção visual: a mesma da apresentação comercial do programa. Fundo
+   quase preto, texto em off-white, serifa nos títulos e na prosa, rótulos em
+   caixa alta espaçada, e o verde-lima como único destaque. Um visual só,
+   escuro — a apresentação não tem versão clara.
+
+   Os nomes dos tokens são os do shadcn/ui; quem muda é o valor. `--primary`
+   é o lima: botão principal, link, foco e rótulo de seção. */
 :root {
-  --radius: 0.375rem;
+  color-scheme: dark;
 
-  --background: #ffffff;
-  --foreground: #16181c;
+  --radius: 0.5rem;
 
-  --card: #ffffff;
-  --card-foreground: #16181c;
+  --background: #0e0e0e;
+  --foreground: #f4f4f0;
 
-  --popover: #ffffff;
-  --popover-foreground: #16181c;
+  --card: #17181a;
+  --card-foreground: #f4f4f0;
 
-  --primary: #16264d;
-  --primary-foreground: #ffffff;
+  --popover: #17181a;
+  --popover-foreground: #f4f4f0;
 
-  --secondary: #f4f4f5;
-  --secondary-foreground: #16181c;
+  --primary: #cdda7e;
+  --primary-foreground: #0e0e0e;
 
-  --muted: #f4f4f5;
-  --muted-foreground: #6b7076;
+  --secondary: #222320;
+  --secondary-foreground: #f4f4f0;
 
-  --accent: #f4f4f5;
-  --accent-foreground: #16181c;
+  --muted: #1c1d1b;
+  --muted-foreground: #96968e;
 
-  --destructive: #b91c1c;
-  --destructive-foreground: #ffffff;
+  --accent: #222320;
+  --accent-foreground: #f4f4f0;
 
-  --warning: #8a5a00;
-  --warning-soft: #faf1de;
+  --destructive: #ec7d74;
+  --destructive-foreground: #0e0e0e;
 
-  --good: #2f6b4f;
-  --good-soft: #e7f2ec;
+  /* Semânticas: ficam fora da família do lima de propósito, para "bom" não
+     se confundir com "destaque". */
+  --warning: #e0b65a;
+  --warning-soft: #2a2210;
 
-  --bad: #b91c1c;
-  --bad-soft: #fbeaea;
+  --good: #7fcb9f;
+  --good-soft: #14261c;
 
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #16264d;
+  --bad: #ec7d74;
+  --bad-soft: #2c1715;
 
-  --sidebar: #f9fafb;
-  --sidebar-foreground: #16181c;
-  --sidebar-primary: #16264d;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef1f7;
-  --sidebar-accent-foreground: #16264d;
-  --sidebar-border: #e4e4e7;
+  /* Duas réguas: `--border` é o fio quase invisível que separa blocos, como
+     na apresentação; `--input` é o contorno de campo, que precisa ser visto
+     (3:1 contra o fundo) para o campo existir sem o foco. */
+  --border: #2a2a26;
+  --input: #5f5f57;
+  --ring: #cdda7e;
+
+  --sidebar: #0e0e0e;
+  --sidebar-foreground: #f4f4f0;
+  --sidebar-primary: #cdda7e;
+  --sidebar-primary-foreground: #0e0e0e;
+  --sidebar-accent: #1d2015;
+  --sidebar-accent-foreground: #cdda7e;
+  --sidebar-border: #2a2a26;
 }
 
 @theme inline {
@@ -92,7 +106,10 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: var(--font-geist-sans);
+  /* Georgia e Arial são as fontes da apresentação. Onde o sistema não as
+     tem (Android, Linux), entram Gelasio e Arimo, de mesma métrica. */
+  --font-serif: Georgia, var(--font-gelasio), "Times New Roman", serif;
+  --font-sans: Arial, var(--font-arimo), "Helvetica Neue", Helvetica, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -102,7 +119,22 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+  }
+
+  /* A prosa — o que se lê, não o que se opera — vai em serifa, como o texto
+     corrido da apresentação. Controles (botão, campo, navegação, tabela)
+     ficam em sans. */
+  p,
+  li,
+  blockquote,
+  dd {
+    font-family: var(--font-serif);
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 
@@ -111,6 +143,11 @@
    formulário de campo único). Usar uma medida estreita num painel deixa
    metade da tela vazia; usar a larga num texto quebra a linha de leitura. */
 @layer components {
+  /* Rótulo em caixa alta é sempre sans, mesmo quando o elemento é um <p>. */
+  .uppercase {
+    font-family: var(--font-sans);
+  }
+
   .shell {
     width: 100%;
     max-width: 1080px;

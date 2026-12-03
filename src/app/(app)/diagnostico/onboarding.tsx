@@ -6,10 +6,10 @@ import { MenteeIdentityForm, type MenteeIdentityValues } from "@/components/ment
 export function DiagnosticOnboarding({ initial }: { initial: MenteeIdentityValues }) {
   return (
     <main className="shell-narrow px-6 py-12">
-      <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
         Executive Diagnostic
       </p>
-      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+      <h1 className="mt-1 font-serif text-3xl font-normal leading-tight text-foreground">
         Antes de começar
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">

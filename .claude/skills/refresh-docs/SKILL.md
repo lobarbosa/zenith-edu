@@ -14,7 +14,7 @@ versão publicada, com os diagramas e os prints.
 | --- | --- |
 | `docs/site/build.py` | converte os três markdowns em HTML, sem dependência externa |
 | `docs/site/figures.py` | desenha os quatro diagramas em SVG inline |
-| `docs/site/style.css` | sistema visual — o da apresentação comercial (escuro, serifa, verde-lima), não o da interface do produto |
+| `docs/site/style.css` | sistema visual — o da apresentação comercial (escuro, serifa, verde-lima), o mesmo da interface do produto |
 | `docs/site/shots.mjs` | captura os prints em `docs/images/` |
 
 Dois marcadores no markdown:

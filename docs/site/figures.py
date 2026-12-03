@@ -109,7 +109,7 @@ def ciclo_de_vida():
         p,
         "0 0 880 194",
         "".join(b),
-        "Do cadastro ao programa. Os dois únicos passos que exigem ato humano estão em azul: "
+        "Do cadastro ao programa. Os dois únicos passos que exigem ato humano estão em verde-lima: "
         "validar o perfil e aceitar no programa. Antes do aceite, a pessoa é prospect e não "
         "alcança nada do programa.",
         "Fluxo de seis estados, de cadastro a mentorado em FIND, com validação e aceite do mentor como as duas transições humanas.",
@@ -266,7 +266,7 @@ def ciclo_artefato():
         p,
         "0 0 860 212",
         "".join(b),
-        "O ciclo de um artefato. Os dois atos do mentor estão em azul. Rejeitar não apaga nada: "
+        "O ciclo de um artefato. Os dois atos do mentor estão em verde-lima. Rejeitar não apaga nada: "
         "gera a versão seguinte e mantém o histórico.",
         "Ciclo do artefato: conversa, rascunho gerado, fila do mentor, e daí validado ou rejeitado com retorno à conversa para nova versão.",
     )

@@ -635,9 +635,20 @@ mentorado.
 
 Executive advisory premium, nunca infoproduto.
 
-- Preto, grafite e branco, com um azul profundo (`#16264d`) como único
-  destaque. Semânticas separadas do destaque: `#2f6b4f` bom, `#8a5a00`
-  atenção, `#b91c1c` ruim.
+- A mesma da apresentação comercial do programa, desde 03/12/2026: fundo
+  quase preto (`#0e0e0e`), texto em off-white (`#f4f4f0`) e o verde-lima
+  (`#cdda7e`) como único destaque — botão principal, link, foco e rótulo de
+  seção. Um visual só, escuro. Até essa data a interface era branca com um
+  azul profundo; os prints deste documento ainda são dessa versão.
+- Semânticas fora da família do lima, para "bom" não se confundir com
+  "destaque": `#7fcb9f` bom, `#e0b65a` atenção, `#ec7d74` ruim.
+- Serifa (Georgia) nos títulos e na prosa — conversa, perfil, texto
+  corrido; sans (Arial) em botão, campo, navegação, tabela e nos rótulos em
+  caixa alta. Onde o sistema não tem essas fontes, entram Gelasio e Arimo,
+  de mesma métrica.
+- Duas réguas: o fio que separa blocos é quase invisível (`#2a2a26`), como
+  na apresentação; o contorno de campo é mais claro (`#5f5f57`), para o
+  campo ser visível sem o foco.
 - Muito espaço negativo, tipografia forte, hierarquia clara.
 - Sem emoji, sem gradiente, sem ilustração genérica, sem badge de urgência.
 - Microcopy em português, tom executivo e direto.

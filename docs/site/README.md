@@ -11,7 +11,7 @@ versão publicada deles — com os diagramas e os prints de tela.
   que carrega o argumento de cada figura.
 - `style.css` é o sistema visual. Segue a apresentação comercial do
   programa (fundo quase preto, serifa, rótulos em caixa alta, verde-lima
-  como destaque) — não a interface do produto, que continua em
+  como destaque), a mesma direção da interface do produto, em
   `src/app/globals.css`.
 - `shots.mjs` captura os prints em `docs/images/`, contra o `npm run dev`.
 

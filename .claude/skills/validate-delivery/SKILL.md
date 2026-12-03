@@ -82,7 +82,9 @@ Confira só o que a alteração tocou — não releia o projeto inteiro.
 - Prompt não recuperável pelo usuário.
 
 **Visual**
-- Preto, grafite, branco e o azul profundo como único destaque.
+- O visual da apresentação comercial: fundo quase preto, off-white, e o
+  verde-lima como único destaque. Sem tema claro. Componente usa token de
+  `globals.css`, nunca cor literal (`text-white`, hex).
 - Sem emoji, sem gradiente, sem badge de urgência.
 - Microcopy em português, tom executivo.
 

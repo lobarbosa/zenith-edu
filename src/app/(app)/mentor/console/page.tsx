@@ -52,8 +52,8 @@ export default async function MentorConsolePage() {
   return (
     <main className="shell space-y-10 px-6 py-10">
       <div>
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Mentor</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Console da turma</h1>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">Mentor</p>
+        <h1 className="font-serif text-3xl font-normal leading-tight text-foreground">Console da turma</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Leitura da turma inteira. A fila de validação fica em{" "}
           <Link href="/mentor" className="font-medium text-primary hover:underline">
