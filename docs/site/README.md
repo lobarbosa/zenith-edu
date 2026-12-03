@@ -7,9 +7,12 @@ versão publicada deles — com os diagramas e os prints de tela.
   os documentos usam: títulos, tabelas, cercas de código, blockquote,
   listas, negrito e código inline. Sem dependência externa.
 - `figures.py` desenha os quatro diagramas em SVG inline. Estrutura em
-  `currentColor` (funciona claro e escuro), `var(--navy)` só no elemento
+  `currentColor`, `var(--accent)` só no elemento
   que carrega o argumento de cada figura.
-- `style.css` é o sistema visual, com os tokens de `src/app/globals.css`.
+- `style.css` é o sistema visual. Segue a apresentação comercial do
+  programa (fundo quase preto, serifa, rótulos em caixa alta, verde-lima
+  como destaque), a mesma direção da interface do produto, em
+  `src/app/globals.css`.
 - `shots.mjs` captura os prints em `docs/images/`, contra o `npm run dev`.
 
 Dois marcadores no markdown:

@@ -1,20 +1,20 @@
 # Figuras dos documentos. SVG inline, desenhado à mão: estrutura em
-# currentColor (funciona claro e escuro) e var(--navy) só no elemento que
-# carrega o argumento de cada figura.
+# currentColor e var(--accent) — o verde-lima da apresentação comercial — só
+# no elemento que carrega o argumento de cada figura.
 
 DEFS = """<defs>
   <marker id="{p}-seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
   </marker>
-  <marker id="{p}-seta-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M0 0 L10 5 L0 10 z" fill="var(--navy)"/>
+  <marker id="{p}-seta-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/>
   </marker>
 </defs>"""
 
 
 def box(x, y, w, h, lines, accent=False, small=False):
-    cor = "var(--navy)" if accent else "currentColor"
-    fill = "var(--navy-soft)" if accent else "none"
+    cor = "var(--accent)" if accent else "currentColor"
+    fill = "var(--accent-soft)" if accent else "none"
     out = [
         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{fill}" '
         f'stroke="{cor}" stroke-width="1.2" opacity="{0.95 if accent else 0.55}"/>'
@@ -33,8 +33,8 @@ def box(x, y, w, h, lines, accent=False, small=False):
 
 
 def arrow(x1, y1, x2, y2, p, accent=False, label=None, label_dy=-7, dashed=False):
-    cor = "var(--navy)" if accent else "currentColor"
-    marker = f"{p}-seta-navy" if accent else f"{p}-seta"
+    cor = "var(--accent)" if accent else "currentColor"
+    marker = f"{p}-seta-accent" if accent else f"{p}-seta"
     dash = ' stroke-dasharray="4 3"' if dashed else ""
     out = [
         f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{cor}" stroke-width="1.2" '
@@ -89,16 +89,16 @@ def ciclo_de_vida():
         mx = (xs[i] + w + xs[i + 1]) / 2
         b.append(
             f'<text x="{mx}" y="32" text-anchor="middle" font-size="10" font-weight="600" '
-            f'fill="var(--navy)">{lbl}</text>'
+            f'fill="var(--accent)">{lbl}</text>'
         )
-        b.append(f'<line x1="{mx}" y1="36" x2="{mx}" y2="44" stroke="var(--navy)" stroke-width="1" opacity="0.5"/>')
+        b.append(f'<line x1="{mx}" y1="36" x2="{mx}" y2="44" stroke="var(--accent)" stroke-width="1" opacity="0.5"/>')
 
     b.append('<line x1="10" y1="124" x2="586" y2="124" stroke="currentColor" stroke-width="1" opacity="0.22"/>')
-    b.append('<line x1="602" y1="124" x2="870" y2="124" stroke="var(--navy)" stroke-width="1" opacity="0.45"/>')
+    b.append('<line x1="602" y1="124" x2="870" y2="124" stroke="var(--accent)" stroke-width="1" opacity="0.45"/>')
     b.append(rotulo(10, 142, "PROSPECT", size=9, op=0.45, weight="600"))
     b.append(rotulo(10, 157, "Enxerga Diagnóstico e Conta", op=0.65))
     b.append(
-        f'<text x="602" y="142" font-size="9" font-weight="600" fill="var(--navy)" opacity="0.8">MENTORADO</text>'
+        f'<text x="602" y="142" font-size="9" font-weight="600" fill="var(--accent)" opacity="0.8">MENTORADO</text>'
     )
     b.append(rotulo(602, 157, "Jornada, Copiloto, Mapas, Biblioteca", op=0.65))
     b.append(
@@ -109,7 +109,7 @@ def ciclo_de_vida():
         p,
         "0 0 880 194",
         "".join(b),
-        "Do cadastro ao programa. Os dois únicos passos que exigem ato humano estão em azul: "
+        "Do cadastro ao programa. Os dois únicos passos que exigem ato humano estão em verde-lima: "
         "validar o perfil e aceitar no programa. Antes do aceite, a pessoa é prospect e não "
         "alcança nada do programa.",
         "Fluxo de seis estados, de cadastro a mentorado em FIND, com validação e aceite do mentor como as duas transições humanas.",
@@ -206,10 +206,10 @@ def jornada():
         x = xs[start]
         width = w + (span - 1) * gap
         acc = span == 2
-        cor = "var(--navy)" if acc else "currentColor"
+        cor = "var(--accent)" if acc else "currentColor"
         b.append(
             f'<rect x="{x}" y="68" width="{width}" height="30" rx="3" '
-            f'fill="{"var(--navy-soft)" if acc else "none"}" stroke="{cor}" '
+            f'fill="{"var(--accent-soft)" if acc else "none"}" stroke="{cor}" '
             f'stroke-width="1.2" opacity="{0.9 if acc else 0.45}"/>'
         )
         b.append(
@@ -248,12 +248,12 @@ def ciclo_artefato():
     # seta solta da linha, com o rótulo caindo por cima da caixa vizinha.
     for y_alvo, lbl in ((49, "valida"), (143, "rejeita")):
         b.append(
-            f'<path d="M571 96 H 610 V {y_alvo} H 648" fill="none" stroke="var(--navy)" '
-            f'stroke-width="1.2" opacity="0.9" marker-end="url(#{p}-seta-navy)"/>'
+            f'<path d="M571 96 H 610 V {y_alvo} H 648" fill="none" stroke="var(--accent)" '
+            f'stroke-width="1.2" opacity="0.9" marker-end="url(#{p}-seta-accent)"/>'
         )
         b.append(
             f'<text x="610" y="{y_alvo - 8 if y_alvo < 96 else y_alvo + 16}" text-anchor="middle" '
-            f'font-size="10" font-weight="600" fill="var(--navy)">{lbl}</text>'
+            f'font-size="10" font-weight="600" fill="var(--accent)">{lbl}</text>'
         )
 
     b.append(
@@ -266,7 +266,7 @@ def ciclo_artefato():
         p,
         "0 0 860 212",
         "".join(b),
-        "O ciclo de um artefato. Os dois atos do mentor estão em azul. Rejeitar não apaga nada: "
+        "O ciclo de um artefato. Os dois atos do mentor estão em verde-lima. Rejeitar não apaga nada: "
         "gera a versão seguinte e mantém o histórico.",
         "Ciclo do artefato: conversa, rascunho gerado, fila do mentor, e daí validado ou rejeitado com retorno à conversa para nova versão.",
     )

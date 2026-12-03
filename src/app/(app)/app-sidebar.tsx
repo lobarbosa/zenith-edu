@@ -33,7 +33,7 @@ export function AppSidebar({
         <Link
           href="/"
           onClick={onNavigate}
-          className="text-sm font-semibold tracking-tight text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 rounded-sm"
+          className="rounded-sm text-xs font-bold uppercase tracking-widest text-sidebar-primary outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           T-Shaped Executive
         </Link>
@@ -65,7 +65,7 @@ export function AppSidebar({
       </nav>
 
       <div className="flex-none space-y-2 border-t border-sidebar-border px-3 py-4">
-        <p className="truncate px-3 text-xs text-muted-foreground">{userEmail}</p>
+        <p className="truncate px-3 font-sans text-xs text-muted-foreground">{userEmail}</p>
         <Link href="/conta" onClick={onNavigate} className={navItemClass(pathname === "/conta")}>
           Conta
         </Link>

@@ -126,8 +126,8 @@ export default async function JornadaPage() {
   return (
     <main className="shell space-y-10 px-6 py-10">
       <div>
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Jornada</p>
-        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">Jornada</p>
+        <h1 className="mb-2 font-serif text-3xl font-normal leading-tight text-foreground">
           Etapa atual: {journey.etapa_atual}
         </h1>
         <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">

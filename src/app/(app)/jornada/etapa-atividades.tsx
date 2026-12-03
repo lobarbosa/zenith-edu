@@ -2,7 +2,7 @@ import { StatusPill } from "@/components/status-pill";
 import type { EtapaAtividades } from "@/lib/agents/activities";
 
 const CHECK_CLASS = {
-  concluida: "border-good bg-good text-white",
+  concluida: "border-good bg-good text-background",
   em_andamento: "border-primary",
   pendente: "border-border",
 } as const;

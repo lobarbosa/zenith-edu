@@ -14,7 +14,7 @@ versão publicada, com os diagramas e os prints.
 | --- | --- |
 | `docs/site/build.py` | converte os três markdowns em HTML, sem dependência externa |
 | `docs/site/figures.py` | desenha os quatro diagramas em SVG inline |
-| `docs/site/style.css` | sistema visual, com os tokens de `src/app/globals.css` |
+| `docs/site/style.css` | sistema visual — o da apresentação comercial (escuro, serifa, verde-lima), o mesmo da interface do produto |
 | `docs/site/shots.mjs` | captura os prints em `docs/images/` |
 
 Dois marcadores no markdown:
@@ -58,7 +58,7 @@ Se o usuário não tiver as URLs à mão, `action: "list"` acha.
 SVG escrito à mão erra alinhamento em silêncio, e captura de elemento
 pega região errada enquanto imagem sem dimensão ainda está carregando.
 Extraia as figuras para um HTML isolado **com os tokens de cor do
-`:root`** e renderize — sem os tokens, `var(--navy)` vira preto e você
+`:root`** e renderize — sem os tokens, `var(--accent)` vira preto e você
 "corrige" um problema que não existe.
 
 Procure por: rótulo encavalando caixa vizinha, texto colidindo com a

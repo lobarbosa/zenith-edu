@@ -547,28 +547,28 @@ classifica por etapa e não por copiloto.
      atual, **fazendo a ponte** em vez de recusar seco.
 7. Baixa e extrai os anexos, se houver, em paralelo.
 8. Monta a chamada na ordem que o cache de prompt reaproveita — o que muda
-   menos vem primeiro (`src/lib/agents/chat-request.ts`):
-   - `system`, bloco 1: prompt travado do copiloto + skills. Nunca muda;
-     é igual para todos os mentorados daquele copiloto. Cacheado.
-   - `system`, bloco 2: resumo do Perfil Executivo + artefatos validados.
-     Muda quando o mentor valida algo. Cacheado.
-   - `system`, bloco 3: a nota de ponte, quando a etapa pedida não está
-     liberada. Sem marcador de cache.
-   - `messages`: o histórico, com marcador na última mensagem já
-     respondida; depois a mensagem atual, que leva até 5 trechos do corpus
-     (filtrados por pilar e etapas liberadas, acima do piso de relevância —
-     §3.3), o texto extraído dos anexos e, por último, o texto do
-     mentorado.
-
-   Tudo que não é instrução entra rotulado como dado. O diagnóstico segue
-   a mesma lógica com `buildDiagnosticRequest`: como ele manda a conversa
-   inteira a cada turno, é onde o cache rende mais.
+   menos vem primeiro (`src/lib/agents/chat-request.ts`; a ordem está na
+   tabela logo abaixo desta lista). Tudo que não é instrução entra rotulado
+   como dado.
 9. Reaproveita a conversa contínua daquele `agent_key`, ou abre uma nova.
 10. Responde em streaming com Sonnet 5.
 11. Depois da resposta: grava a mensagem, atualiza `ultima_atividade`,
     roda o **detector de sinais** (Haiku) e grava três linhas em
     `agent_runs` — roteador, conversa e sinais. A latência gravada é o
     tempo até o primeiro token, contado da chegada da requisição.
+
+A ordem da chamada do passo 8:
+
+| Onde | O que leva | Cache |
+| --- | --- | --- |
+| `system`, bloco 1 | prompt travado do copiloto + skills — nunca muda, igual para todos os mentorados daquele copiloto | marcador |
+| `system`, bloco 2 | resumo do Perfil Executivo + artefatos validados — muda quando o mentor valida algo | marcador |
+| `system`, bloco 3 | a nota de ponte, só quando a etapa pedida não está liberada | sem marcador |
+| `messages`, histórico | de 40 a 59 mensagens, em janela estável | marcador na última já respondida |
+| `messages`, mensagem atual | até 5 trechos do corpus (por pilar e etapas liberadas, acima do piso de relevância — §3.3), o texto extraído dos anexos e, por último, o texto do mentorado | fora do cache |
+
+O diagnóstico segue a mesma lógica com `buildDiagnosticRequest`: como ele
+manda a conversa inteira a cada turno, é onde o cache rende mais.
 
 <!-- FIGURA: turno-copiloto -->
 
@@ -635,9 +635,20 @@ mentorado.
 
 Executive advisory premium, nunca infoproduto.
 
-- Preto, grafite e branco, com um azul profundo (`#16264d`) como único
-  destaque. Semânticas separadas do destaque: `#2f6b4f` bom, `#8a5a00`
-  atenção, `#b91c1c` ruim.
+- A mesma da apresentação comercial do programa, desde 03/12/2026: fundo
+  quase preto (`#0e0e0e`), texto em off-white (`#f4f4f0`) e o verde-lima
+  (`#cdda7e`) como único destaque — botão principal, link, foco e rótulo de
+  seção. Um visual só, escuro. Até essa data a interface era branca com um
+  azul profundo; os prints deste documento ainda são dessa versão.
+- Semânticas fora da família do lima, para "bom" não se confundir com
+  "destaque": `#7fcb9f` bom, `#e0b65a` atenção, `#ec7d74` ruim.
+- Serifa (Georgia) nos títulos e na prosa — conversa, perfil, texto
+  corrido; sans (Arial) em botão, campo, navegação, tabela e nos rótulos em
+  caixa alta. Onde o sistema não tem essas fontes, entram Gelasio e Arimo,
+  de mesma métrica.
+- Duas réguas: o fio que separa blocos é quase invisível (`#2a2a26`), como
+  na apresentação; o contorno de campo é mais claro (`#5f5f57`), para o
+  campo ser visível sem o foco.
 - Muito espaço negativo, tipografia forte, hierarquia clara.
 - Sem emoji, sem gradiente, sem ilustração genérica, sem badge de urgência.
 - Microcopy em português, tom executivo e direto.

@@ -166,7 +166,7 @@ export function CopilotoChat({
     >
       {!isPanel && (
         <header className="py-10">
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">
             Copiloto
           </p>
         </header>
@@ -183,7 +183,7 @@ export function CopilotoChat({
 
         {messages.map((message, index) => (
           <div key={index} className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="font-sans text-xs font-bold uppercase tracking-wide text-muted-foreground">
               {message.role === "user"
                 ? "Você"
                 : (message.agentKey && AGENT_LABELS[message.agentKey]) || "Copiloto"}
@@ -214,7 +214,7 @@ export function CopilotoChat({
         }}
         className={
           isPanel
-            ? "flex-none space-y-2 border-t border-border bg-background py-3"
+            ? "flex-none space-y-2 border-t border-border bg-card py-3"
             : "sticky bottom-0 space-y-3 border-t border-border bg-background py-6"
         }
       >

@@ -20,7 +20,7 @@ export default async function HomePage() {
       <Card className="w-full max-w-sm">
         <CardContent className="space-y-6 text-center">
           <div className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="font-serif text-3xl font-normal leading-tight text-foreground">
               Sessão ativa
             </h1>
             <p className="text-sm text-muted-foreground">{user?.email}</p>

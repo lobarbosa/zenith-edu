@@ -2505,3 +2505,68 @@ as skills ele ficou mais necessário, não menos.
    segunda tem que trazer `cache_lido` maior que zero no `uso_modelo`.
 5. O diagnóstico inteiro, olhando se a pergunta única por vez se manteve.
 
+## 31. A plataforma no visual da apresentação comercial (03/12)
+
+Pedido explícito: aplicar na plataforma o mesmo visual da apresentação
+comercial do programa. Era regra travada do `CLAUDE.md` — preto, grafite,
+branco e um azul profundo — e a mudança foi confirmada antes de eu mexer.
+
+O motivo é de produto: o lead sai de uma apresentação escura, com serifa e
+verde-lima, e o primeiro clique o levava a uma tela branca com azul. Duas
+marcas no mesmo funil.
+
+### 31.1 O que mudou
+
+- **Os valores dos tokens, não os nomes.** `src/app/globals.css` continua
+  com os tokens do shadcn/ui; `--primary` passou a ser o lima (`#cdda7e`),
+  `--background` o quase preto (`#0e0e0e`), `--foreground` o off-white
+  (`#f4f4f0`). Como as telas já usavam token em toda parte, 190 usos de
+  `text-muted-foreground` e 74 de `text-foreground` mudaram sem tocar em
+  arquivo.
+- **Um visual só.** Sem tema claro, como a apresentação. `color-scheme:
+  dark` no `:root` faz controle nativo e barra de rolagem acompanharem.
+- **Fontes.** Georgia e Arial, as da apresentação, vêm do sistema. Onde
+  não existem (Android, Linux), `next/font` serve Gelasio e Arimo, de mesma
+  métrica. A Geist saiu; a mono continua.
+- **Serifa na prosa, sans no controle.** Uma regra de base põe `p`, `li`,
+  `blockquote` e `dd` em serifa; botão, campo, navegação e tabela ficam em
+  sans. `.uppercase` volta para sans mesmo em `<p>`, porque rótulo em caixa
+  alta é sempre Arial na apresentação.
+- **Títulos em peso regular.** Os 16 `h1` passaram de sans seminegrito a
+  serifa regular, um degrau maiores.
+- **Rótulo de seção em lima.** O eyebrow acima de cada título, o nome da
+  marca na barra lateral e o rótulo de cada campo do perfil — o padrão
+  "rótulo lima, fio, texto em serifa" dos entregáveis da apresentação.
+- **Número em lima.** `StatTile` deixou a mono cinza pelo número grande em
+  lima, como o slide de formato.
+
+### 31.2 Três coisas que a troca de paleta sozinha quebraria
+
+- **Contorno de campo.** O fio da apresentação (`#2a2a26`) tem contraste
+  de 1,4:1 contra o fundo — some. Para separar blocos é o efeito desejado;
+  para um campo de formulário, é um campo invisível até receber foco.
+  `--input` ficou separado de `--border`, em `#5f5f57` (3:1).
+- **"Bom" não pode ser o destaque.** O lima é um verde. Etapa concluída,
+  perfil validado e o botão principal ficariam da mesma cor. As semânticas
+  foram para fora da família: verde frio, âmbar e salmão.
+- **Cor literal.** A etapa concluída usava `text-white` sobre o verde — num
+  fundo que ficou claro, texto branco some. Era a única cor literal em
+  componente; virou token. A skill `validate-delivery` passou a cobrar isso.
+
+### 31.3 O que foi visto e o que não foi
+
+Sem `.env.local` não consigo abrir tela logada. O que vi renderizado: a
+tela de login, a de privacidade, e uma rota temporária montada com os
+componentes reais — barra lateral, título de página, tiles, botões nos três
+estilos, pills nos quatro tons, cartão com campos do perfil, campo de
+formulário, trecho de conversa e tabela. A rota foi apagada antes do commit.
+
+Não vi: nenhuma das treze telas de `(app)` com dado real, o widget do
+copiloto aberto, a ficha do mentor, o console. A mudança é de token e de
+classe, não de estrutura, então o risco é de aparência — um contraste
+ruim num canto, um bloco que ficou pesado — e não de tela quebrada.
+
+Os prints em `docs/images/` são da interface antiga e os três documentos
+publicados passam a mostrar telas brancas dentro de páginas escuras.
+Regenerar exige as mesmas credenciais (`docs/site/shots.mjs`).
+

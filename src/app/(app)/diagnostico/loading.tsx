@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <main className="flex flex-1 items-center justify-center px-6">
       <div className="space-y-2 text-center">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
           Executive Diagnostic
         </p>
         <p className="text-sm text-muted-foreground">Carregando...</p>

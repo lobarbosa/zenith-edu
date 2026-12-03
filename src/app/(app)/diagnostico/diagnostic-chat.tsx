@@ -121,7 +121,7 @@ export function DiagnosticChat({
   return (
     <div className="shell-narrow flex flex-1 flex-col px-6">
       <header className="py-10">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
           Executive Diagnostic
         </p>
       </header>
@@ -129,7 +129,7 @@ export function DiagnosticChat({
       <div className="flex-1 space-y-8 pb-8">
         {visibleMessages.map((message, index) => (
           <div key={index} className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="font-sans text-xs font-bold uppercase tracking-wide text-muted-foreground">
               {message.role === "user" ? "Você" : "Agente"}
             </p>
             <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground">

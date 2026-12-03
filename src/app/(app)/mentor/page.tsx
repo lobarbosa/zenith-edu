@@ -104,10 +104,10 @@ export default async function MentorPage() {
   return (
     <main className="shell space-y-10 px-6 py-10">
       <div>
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
           Mentor
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Meus mentorados</h1>
+        <h1 className="font-serif text-3xl font-normal leading-tight text-foreground">Meus mentorados</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Sinais, pulso da turma e custo ficam no{" "}
           <Link href="/mentor/console" className="font-medium text-primary hover:underline">

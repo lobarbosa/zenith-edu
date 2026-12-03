@@ -224,10 +224,10 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
 
         <div className="mt-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs font-bold uppercase tracking-widest text-primary">
               {aceito ? (turma ?? "Sem turma") : "Prospect"}
             </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="font-serif text-3xl font-normal leading-tight text-foreground">
               {menteeDisplayName(mentee)}
             </h1>
             {menteeSubtitle(mentee) && (
