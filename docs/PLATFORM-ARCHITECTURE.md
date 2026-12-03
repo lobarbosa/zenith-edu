@@ -547,28 +547,28 @@ classifica por etapa e não por copiloto.
      atual, **fazendo a ponte** em vez de recusar seco.
 7. Baixa e extrai os anexos, se houver, em paralelo.
 8. Monta a chamada na ordem que o cache de prompt reaproveita — o que muda
-   menos vem primeiro (`src/lib/agents/chat-request.ts`):
-   - `system`, bloco 1: prompt travado do copiloto + skills. Nunca muda;
-     é igual para todos os mentorados daquele copiloto. Cacheado.
-   - `system`, bloco 2: resumo do Perfil Executivo + artefatos validados.
-     Muda quando o mentor valida algo. Cacheado.
-   - `system`, bloco 3: a nota de ponte, quando a etapa pedida não está
-     liberada. Sem marcador de cache.
-   - `messages`: o histórico, com marcador na última mensagem já
-     respondida; depois a mensagem atual, que leva até 5 trechos do corpus
-     (filtrados por pilar e etapas liberadas, acima do piso de relevância —
-     §3.3), o texto extraído dos anexos e, por último, o texto do
-     mentorado.
-
-   Tudo que não é instrução entra rotulado como dado. O diagnóstico segue
-   a mesma lógica com `buildDiagnosticRequest`: como ele manda a conversa
-   inteira a cada turno, é onde o cache rende mais.
+   menos vem primeiro (`src/lib/agents/chat-request.ts`; a ordem está na
+   tabela logo abaixo desta lista). Tudo que não é instrução entra rotulado
+   como dado.
 9. Reaproveita a conversa contínua daquele `agent_key`, ou abre uma nova.
 10. Responde em streaming com Sonnet 5.
 11. Depois da resposta: grava a mensagem, atualiza `ultima_atividade`,
     roda o **detector de sinais** (Haiku) e grava três linhas em
     `agent_runs` — roteador, conversa e sinais. A latência gravada é o
     tempo até o primeiro token, contado da chegada da requisição.
+
+A ordem da chamada do passo 8:
+
+| Onde | O que leva | Cache |
+| --- | --- | --- |
+| `system`, bloco 1 | prompt travado do copiloto + skills — nunca muda, igual para todos os mentorados daquele copiloto | marcador |
+| `system`, bloco 2 | resumo do Perfil Executivo + artefatos validados — muda quando o mentor valida algo | marcador |
+| `system`, bloco 3 | a nota de ponte, só quando a etapa pedida não está liberada | sem marcador |
+| `messages`, histórico | de 40 a 59 mensagens, em janela estável | marcador na última já respondida |
+| `messages`, mensagem atual | até 5 trechos do corpus (por pilar e etapas liberadas, acima do piso de relevância — §3.3), o texto extraído dos anexos e, por último, o texto do mentorado | fora do cache |
+
+O diagnóstico segue a mesma lógica com `buildDiagnosticRequest`: como ele
+manda a conversa inteira a cada turno, é onde o cache rende mais.
 
 <!-- FIGURA: turno-copiloto -->
 

@@ -174,7 +174,15 @@ def convert(md):
             ident = slug(text)
             if level == 2:
                 toc.append((ident, re.sub(r"^\d+\.\s*", "", text)))
-            out.append(f'<h{level} id="{ident}">{inline(text)}</h{level}>')
+            # O número da seção vira um elemento próprio, no verde-lima — o
+            # "01 / FIND" da apresentação. Só onde o título já é numerado.
+            num = ""
+            m_num = re.match(r"^(\d+)\. (.*)", text) if level == 2 else re.match(r"^(\d+\.\d+) (.*)", text) if level == 3 else None
+            if m_num:
+                rotulo = m_num.group(1).zfill(2) if level == 2 else m_num.group(1)
+                num = f'<span class="num">{rotulo}</span>'
+                text = m_num.group(2)
+            out.append(f'<h{level} id="{ident}">{num}{inline(text)}</h{level}>')
             i += 1
             continue
 
@@ -196,15 +204,20 @@ def convert(md):
 
 
 TEMPLATE = """<title>{title}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Gelasio:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
 
 <div class="page">
   <header class="masthead">
-    <p class="eyebrow">T-Shaped Executive</p>
-    <h1>{h1}</h1>
+    <div class="mast-top">
+      <p class="brand">T-Shaped Executive™</p>
+      <p class="kicker">{kicker}</p>
+    </div>
+    <div class="mast-rule"></div>
+    <h1>{h1} <span>{h1_accent}</span></h1>
     <p class="standfirst">{standfirst}</p>
     <span class="audience">{audience}</span>
     <p class="stamp">{stamp}</p>
@@ -219,6 +232,7 @@ TEMPLATE = """<title>{title}</title>
     <main>
 {body}
       <footer class="doc-foot">
+        <p class="signature">Leonardo Barbosa · T-Shaped Executive™</p>
         {foot}
       </footer>
     </main>
@@ -231,7 +245,9 @@ DOCS = [
         "src": "PLATFORM-ARCHITECTURE.md",
         "out": "arquitetura.html",
         "title": "Arquitetura da Plataforma",
-        "h1": "Arquitetura da plataforma",
+        "kicker": "Arquitetura",
+        "h1": "A plataforma por dentro.",
+        "h1_accent": "Como foi construída, e por quê.",
         "standfirst": "O que o T-Shaped Executive é, como está construído e por quê. Técnico e funcional, com o roteiro de validação no fim.",
         "audience": "Referência de engenharia e produto",
         "stamp": "Fonte: docs/PLATFORM-ARCHITECTURE.md · estado conferido em 03/12/2026 · prints de tela de 26/09/2026",
@@ -241,7 +257,9 @@ DOCS = [
         "src": "MANUAL-MENTEE.md",
         "out": "manual-mentorado.html",
         "title": "Manual do Participante",
-        "h1": "Manual da plataforma",
+        "kicker": "Manual do participante",
+        "h1": "O método continua entre os encontros.",
+        "h1_accent": "É aqui.",
         "standfirst": "Como usar a plataforma que acompanha o programa: o que cada tela faz, o que esperar do copiloto, e o que a plataforma deliberadamente não faz.",
         "audience": "Para quem participa do programa",
         "stamp": "Fonte: docs/MANUAL-MENTEE.md · texto de 10/11/2026 · prints de tela de 26/09/2026",
@@ -251,7 +269,9 @@ DOCS = [
         "src": "MANUAL-MENTOR.md",
         "out": "manual-mentor.html",
         "title": "Manual do Consultor",
-        "h1": "Manual da plataforma",
+        "kicker": "Manual do consultor",
+        "h1": "O agente diagnostica.",
+        "h1_accent": "Você prescreve.",
         "standfirst": "Como conduzir o programa pela plataforma: o que fazer, quando, e o que cada decisão sua provoca do outro lado.",
         "audience": "Para o consultor",
         "stamp": "Fonte: docs/MANUAL-MENTOR.md · texto de 03/12/2026 · prints de tela de 26/09/2026",
@@ -270,6 +290,8 @@ def main():
         page = TEMPLATE.format(
             title=doc["title"],
             h1=doc["h1"],
+            h1_accent=doc["h1_accent"],
+            kicker=doc["kicker"],
             standfirst=doc["standfirst"],
             audience=doc["audience"],
             stamp=doc["stamp"],
