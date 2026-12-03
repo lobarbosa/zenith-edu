@@ -7,6 +7,11 @@ import { costUsd } from "./pricing";
 import { capTranscript } from "./history";
 
 const PROFILE_MODEL = "claude-opus-5";
+// Teto de segurança, não alvo. Opus 5 raciocina antes de escrever e o
+// raciocínio sai do mesmo orçamento do JSON: com 4096, uma resposta cortada
+// antes de o JSON fechar falhava no parse e disparava nova tentativa — até
+// três chamadas ao modelo mais caro do sistema para não entregar nada.
+const MAX_OUTPUT_TOKENS = 16000;
 const MAX_ATTEMPTS = 3; // 1 tentativa + até 2 novas, per SPEC-SOFTWARE.md §11
 
 type DiagnosticSessionRef = {
@@ -59,7 +64,7 @@ export async function synthesizeExecutiveProfile(
     try {
       const response = await anthropic.messages.parse({
         model: PROFILE_MODEL,
-        max_tokens: 4096,
+        max_tokens: MAX_OUTPUT_TOKENS,
         system: PROFILE_SYSTEM_PROMPT,
         messages: [{ role: "user", content: `Transcrição do Executive Diagnostic:\n\n${transcript}` }],
         output_config: { format: zodOutputFormat(ExecutiveProfileSchema) },

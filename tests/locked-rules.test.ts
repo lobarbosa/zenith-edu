@@ -81,7 +81,7 @@ test("o Perfil Executivo aceita exatamente três gaps", () => {
 });
 
 test("nenhum client component alcança prompt, service role ou SDK da Anthropic", () => {
-  const proibido = /agents\/[\w-]*prompt|agents\/signals|agents\/diagnostic-block-classifier|supabase\/admin|SERVICE_ROLE|@anthropic-ai/;
+  const proibido = /agents\/[\w-]*prompt|agents\/skills|agents\/chat-request|agents\/signals|agents\/diagnostic-block-classifier|supabase\/admin|SERVICE_ROLE|@anthropic-ai/;
   const violacoes = sources
     .filter((f) => /^\s*["']use client["']/.test(read(f)))
     .filter((f) => read(f).split("\n").some((line) => /^import /.test(line) && proibido.test(line)))

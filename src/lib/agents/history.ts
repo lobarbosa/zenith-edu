@@ -16,6 +16,26 @@ export function normalizeHistory<T extends ChatTurn>(rows: T[]): T[] {
   return primeiroUser === -1 ? [] : comConteudo.slice(primeiroUser);
 }
 
+// Quantas das mensagens mais recentes entram na janela do copiloto.
+//
+// A janela era "as últimas 40", deslizando duas mensagens a cada turno. Com
+// cache de prompt isso custa caro: o cache casa por prefixo, e uma janela que
+// perde a mensagem mais antiga a cada turno nunca repete o prefixo — o
+// histórico inteiro seria cobrado cheio em toda mensagem, para sempre.
+//
+// Aqui o começo da janela só anda de `step` em `step` mensagens. Entre um
+// salto e outro o histórico apenas cresce no fim, que é o que o cache
+// precisa; no salto, um turno paga cheio e a janela volta a `base`. O
+// tamanho varia de `base` a `base + step - 1`.
+export const HISTORY_BASE = 40;
+export const HISTORY_STEP = 20;
+export const HISTORY_FETCH_LIMIT = HISTORY_BASE + HISTORY_STEP - 1;
+
+export function stableWindowSize(total: number, base = HISTORY_BASE, step = HISTORY_STEP): number {
+  if (total <= base) return Math.max(total, 0);
+  return base + ((total - base) % step);
+}
+
 // Teto de segurança da transcrição enviada ao Opus, em caracteres.
 //
 // As gerações (perfil e artefato) liam a conversa inteira, sem limite. Em uso

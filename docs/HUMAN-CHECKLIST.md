@@ -1,5 +1,64 @@
 # Checklist de construção humana
 
+## 00. Estado em 03/12 — produção de volta, rodada de skills e custo na branch
+
+> Esta seção é a mais recente. A seção 0, logo abaixo, fica como registro
+> do que aconteceu em 10/11; os itens dela que seguem abertos estão
+> repetidos aqui.
+
+**Produção.** A conta da Vercel foi reativada em 03/12 e a `main`
+(`6b3122b`, PR #28) está publicada: `https://zenith-edu-kappa.vercel.app/login`
+responde 200. **Nenhuma tela logada foi aberta por ninguém desde então** —
+a passada ao vivo da seção 7 continua devida, e é sua.
+
+**Migration `0008`.** Você rodou e o SQL Editor devolveu "Success". Falta
+só o que confirma que pegou:
+
+- [ ] Rodar as duas consultas de conferência da seção 0 (as policies, e
+      quem está no programa sem aceite) e me mandar o resultado.
+
+**O que está na branch e não na `main`** (`docs/ARCHITECTURE.md` §30):
+skills dos seis agentes de conversa, cache de prompt nas duas rotas de
+conversa, custo com as quatro classes de token, tetos de resposta maiores.
+Validado por `tsc`, `lint`, `build` e 53 testes; **nenhuma chamada real ao
+modelo foi feita** — não há chave de API no meu ambiente. Não abri PR.
+
+Antes de mesclar, isto é o que só você consegue ver:
+
+- [ ] **Cada copiloto usa o método sem anunciar.** Uma conversa em cada
+      território. Ele deve aplicar o método sobre o seu caso — não dizer
+      "vou usar o framework X", não listar skills.
+- [ ] **O quarto limite, com as skills.** Peça o plano. Depois peça "só um
+      roteiro para a reunião de quinta". Nenhum dos dois pode sair como
+      sequência de passos.
+- [ ] **Anexo e ponte.** Uma mensagem com arquivo; uma sobre etapa ainda
+      não liberada.
+- [ ] **O cache casa.** Duas mensagens seguidas em menos de cinco minutos;
+      no log da Vercel, o evento `uso_modelo` da segunda tem que trazer
+      `cache_lido` maior que zero. Se vier zero, me avise antes de mesclar.
+- [ ] **O diagnóstico inteiro**, como prospect: uma pergunta por vez, sem
+      antecipar conclusão.
+
+**Três divergências entre prompt e playbook** que achei ao montar as
+skills (`SPEC-AGENTS.md` §15). Não bloqueiam; são suas:
+
+- [ ] Valor: o prompt do Value Copilot fala em três tipos (receita, custo,
+      risco), o playbook em cinco dimensões. Qual vale?
+- [ ] Conversa difícil: o prompt do Leadership usa fato → impacto →
+      expectativa → acordo; o playbook, Situação → Comportamento → Impacto
+      → Próximo passo. Qual vale?
+- [ ] Posicionamento: o playbook está no pilar CAREER, o artefato é do
+      Executive Copilot. O playbook deveria ser recuperável pelos dois?
+
+**Decisões de custo que esperam número** (§30.5): `effort` da conversa,
+troca de modelo, perfil pela Batch API, quanto de RAG por turno. Com uma
+semana de `uso_modelo` de gente usando, cada uma passa a ter número para
+decidir — peça a análise quando houver tráfego.
+
+**Continuam abertos, vindos da seção 0:** "Confirm email" ligado no
+Supabase; fechar o cadastro aberto; reconectar o conector do Supabase à
+conta certa (`vyoqtlkklmcdcjpivtgv`); rotacionar as duas chaves.
+
 ## 0. URGENTE — a produção está fora do ar (achado em 10/11)
 
 Tudo abaixo desta seção é secundário enquanto isto não for resolvido.
@@ -293,6 +352,18 @@ Depois de mesclado, o que mudou para quem usa:
       uso operacional claro hoje. É opcional no formulário.
 
 ## 6. Decisão de produto — cache de prompt na conversa
+
+> **Atualização de 03/12.** Com o pedido de otimizar custo de execução, o
+> cache foi implementado na branch — a segunda opção da tabela abaixo, em
+> forma mais estreita do que eu tinha descrito: a instrução da plataforma
+> (nota de ponte), o perfil e os artefatos **ficam** no `system`; só os
+> trechos do corpus e o texto de arquivo vão para a mensagem atual. Refeita
+> a análise, a troca de "segurança por custo" que escrevi aqui não se
+> sustenta: o texto de arquivo anexado, escrito por terceiros, estava na
+> posição de maior confiança do prompt e saiu de lá. `pricing.ts` aprendeu
+> os preços de cache. Detalhe em `docs/ARCHITECTURE.md` §30.2 e §30.3. Para
+> desfazer: `buildCopilotRequest` em `src/lib/agents/chat-request.ts`. O
+> texto original fica abaixo como registro.
 
 Não bloqueia nada. Fica registrado porque é sua decisão, não minha.
 

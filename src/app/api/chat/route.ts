@@ -12,41 +12,31 @@ import {
   ETAPA_MES,
   type Etapa,
 } from "@/lib/agents/journey";
-import {
-  CAREER_SYSTEM_PROMPT,
-  BUSINESS_SYSTEM_PROMPT,
-  VALUE_SYSTEM_PROMPT,
-  LEADERSHIP_SYSTEM_PROMPT,
-  EXECUTIVE_SYSTEM_PROMPT,
-  territoryBridgeInstruction,
-} from "@/lib/agents/copilot-prompt";
-import { buildContextBlock, summarizePerfil, summarizeArtifacts } from "@/lib/agents/context";
+import { territoryBridgeInstruction } from "@/lib/agents/copilot-prompt";
+import { summarizePerfil, summarizeArtifacts } from "@/lib/agents/context";
+import { buildCopilotRequest } from "@/lib/agents/chat-request";
 import { searchKnowledge } from "@/lib/knowledge/retrieval";
 import { detectSignals } from "@/lib/agents/signals";
-import { costUsd } from "@/lib/agents/pricing";
+import { priceUsage } from "@/lib/agents/pricing";
+import { logModelUsage } from "@/lib/agents/usage-log";
 import { CHAT_META_MARKER } from "@/lib/agents/chat-meta";
 import { extractAttachment, type NativeBlock } from "@/lib/attachments/extract";
 import { ATTACHMENTS_BUCKET, MAX_FILES_PER_MESSAGE } from "@/lib/attachments/limits";
 import { ownsStoragePath } from "@/lib/attachments/ownership";
-import { normalizeHistory } from "@/lib/agents/history";
+import { normalizeHistory, stableWindowSize, HISTORY_BASE, HISTORY_FETCH_LIMIT } from "@/lib/agents/history";
 
 const anthropic = new Anthropic();
 const CONVERSATION_MODEL = "claude-sonnet-5";
 const ROUTER_MODEL = "claude-haiku-4-5";
 const SIGNALS_MODEL = "claude-haiku-4-5";
 const MAX_MESSAGE_LENGTH = 4000;
-const HISTORY_LIMIT = 40;
 const ROUTER_HISTORY_LIMIT = 6;
-
-// Record total (não Partial): a spec tem 5 copilotos e os 5 existem — se um
-// AgentKey novo entrar, o type erra aqui antes de virar fallback silencioso.
-const SYSTEM_PROMPTS: Record<AgentKey, string> = {
-  career: CAREER_SYSTEM_PROMPT,
-  business: BUSINESS_SYSTEM_PROMPT,
-  value: VALUE_SYSTEM_PROMPT,
-  leadership: LEADERSHIP_SYSTEM_PROMPT,
-  executive: EXECUTIVE_SYSTEM_PROMPT,
-};
+// Teto de segurança, não alvo: o modelo não escreve mais porque o teto é
+// maior. Sonnet 5 raciocina antes de responder e o raciocínio sai do mesmo
+// orçamento — com 2048 uma resposta podia ser cortada no meio, paga e
+// inútil. O valor mantém a resposta dentro do limite de 32.000 caracteres
+// de `messages.content` (migration 0008).
+const MAX_OUTPUT_TOKENS = 6000;
 
 export async function POST(request: Request) {
   const requestStartedAt = Date.now();
@@ -89,18 +79,27 @@ export async function POST(request: Request) {
   // A jornada vem antes do roteador: sem a etapa atual ele não tem destino
   // seguro pra onde cair quando a classificação falha. As duas leituras não
   // dependem uma da outra, então vão juntas.
-  const [{ data: recentRows }, journey] = await Promise.all([
+  const [{ data: recentRows, count: totalMessages }, journey] = await Promise.all([
     supabase
       .from("messages")
-      .select("role, content")
+      .select("role, content", { count: "exact" })
       .not("conversation_id", "is", null)
       .order("created_at", { ascending: false })
-      .limit(HISTORY_LIMIT),
+      .limit(HISTORY_FETCH_LIMIT),
     ensureJourneyState(admin, mentee.id),
   ]);
 
+  // O começo da janela só anda de 20 em 20 mensagens, para o prefixo do
+  // histórico se repetir entre turnos (ver stableWindowSize). Sem a
+  // contagem, cai na janela fixa de antes.
+  const windowSize =
+    typeof totalMessages === "number" ? stableWindowSize(totalMessages) : HISTORY_BASE;
+
   const history = normalizeHistory(
-    (recentRows ?? []).slice().reverse() as { role: "user" | "assistant"; content: string }[]
+    (recentRows ?? []).slice(0, windowSize).reverse() as {
+      role: "user" | "assistant";
+      content: string;
+    }[]
   );
 
   const routerHistoryText = history
@@ -120,11 +119,6 @@ export async function POST(request: Request) {
   const liberada = journey.etapas_liberadas.includes(etapaPedida);
   const etapaEfetiva = liberada ? etapaPedida : etapaAtual;
   const effectiveAgent: AgentKey = etapaAgent(etapaEfetiva);
-  const basePrompt = SYSTEM_PROMPTS[effectiveAgent];
-
-  let systemPrompt = liberada
-    ? basePrompt
-    : `${basePrompt}\n\n${territoryBridgeInstruction(etapaPedida, ETAPA_MES[etapaPedida])}`;
 
   const [profileResult, artifactsResult, ragTrechos] = await Promise.all([
     supabase
@@ -169,40 +163,38 @@ export async function POST(request: Request) {
     return new Response("Um ou mais anexos não foram encontrados.", { status: 400 });
   }
 
+  // Os arquivos descem em paralelo — em série, cada anexo somava o tempo de
+  // um download à espera pelo primeiro token. Promise.all preserva a ordem
+  // em que o mentorado anexou.
+  const extraidos = await Promise.all(
+    attachmentRows.map(async (row) => {
+      const { data: fileData, error: downloadError } = await admin.storage
+        .from(ATTACHMENTS_BUCKET)
+        .download(row.storage_path);
+
+      if (downloadError || !fileData) {
+        console.error("chat: falha ao baixar anexo", row.id, downloadError);
+        return null;
+      }
+
+      const bytes = Buffer.from(await fileData.arrayBuffer());
+      return { nome: row.nome_arquivo, extracted: await extractAttachment(row.tipo_mime, bytes) };
+    })
+  );
+
   const nativeBlocks: NativeBlock[] = [];
   const anexosTexto: string[] = [];
 
-  for (const row of attachmentRows) {
-    const { data: fileData, error: downloadError } = await admin.storage
-      .from(ATTACHMENTS_BUCKET)
-      .download(row.storage_path);
-
-    if (downloadError || !fileData) {
-      console.error("chat: falha ao baixar anexo", row.id, downloadError);
-      continue;
-    }
-
-    const bytes = Buffer.from(await fileData.arrayBuffer());
-    const extracted = await extractAttachment(row.tipo_mime, bytes);
-
-    if (extracted.kind === "native") {
-      nativeBlocks.push(extracted.block);
+  for (const item of extraidos) {
+    if (!item) continue;
+    if (item.extracted.kind === "native") {
+      nativeBlocks.push(item.extracted.block);
     } else {
-      anexosTexto.push(`Arquivo "${row.nome_arquivo}":\n${extracted.text}`);
+      anexosTexto.push(`Arquivo "${item.nome}":\n${item.extracted.text}`);
     }
   }
 
   const perfilResumo = summarizePerfil(profileResult.data?.perfil ?? null);
-  const contextBlock = buildContextBlock(
-    perfilResumo,
-    summarizeArtifacts(artifactsResult.data ?? []),
-    ragTrechos,
-    anexosTexto
-  );
-
-  if (contextBlock) {
-    systemPrompt = `${systemPrompt}\n\n${contextBlock}`;
-  }
 
   // Conversa contínua por território: reaproveita a mais recente do mesmo
   // agent_key (SPEC-AGENTS.md §4, "continuidade vale"), ou abre uma nova.
@@ -260,22 +252,23 @@ export async function POST(request: Request) {
       );
   }
 
-  const conversationMessages = [
-    ...history.map((m) => ({ role: m.role, content: m.content })),
-    {
-      role: "user" as const,
-      content:
-        nativeBlocks.length > 0
-          ? [{ type: "text" as const, text: rawMessage }, ...nativeBlocks]
-          : rawMessage,
-    },
-  ];
+  const { system, messages } = buildCopilotRequest({
+    agent: effectiveAgent,
+    bridge: liberada ? null : territoryBridgeInstruction(etapaPedida, ETAPA_MES[etapaPedida]),
+    perfilResumo,
+    artefatosResumo: summarizeArtifacts(artifactsResult.data ?? []),
+    ragTrechos,
+    anexosTexto,
+    history,
+    userText: rawMessage,
+    nativeBlocks,
+  });
 
   const stream = anthropic.messages.stream({
     model: CONVERSATION_MODEL,
-    max_tokens: 2048,
-    system: systemPrompt,
-    messages: conversationMessages,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    system,
+    messages,
   });
 
   const encoder = new TextEncoder();
@@ -291,11 +284,16 @@ export async function POST(request: Request) {
       // inteiro, que passa de 3s em praticamente toda resposta: o alerta de
       // latência do console estaria sempre aceso.
       const latenciaMs = (firstTokenAt ?? Date.now()) - requestStartedAt;
-      const conversationCost = costUsd(
-        CONVERSATION_MODEL,
-        finalMessage.usage.input_tokens,
-        finalMessage.usage.output_tokens
-      );
+      const priced = priceUsage(CONVERSATION_MODEL, finalMessage.usage);
+
+      logModelUsage({
+        rota: "chat",
+        agente: effectiveAgent,
+        modelo: CONVERSATION_MODEL,
+        priced,
+        thinkingTokens: finalMessage.usage.output_tokens_details?.thinking_tokens ?? null,
+        stopReason: finalMessage.stop_reason,
+      });
 
       if (finalMessage.stop_reason !== "end_turn") {
         // Resposta cortada (max_tokens) ou recusada chega ao mentorado como
@@ -351,9 +349,9 @@ export async function POST(request: Request) {
           mentee_id: mentee.id,
           agent_key: effectiveAgent,
           modelo: CONVERSATION_MODEL,
-          input_tokens: finalMessage.usage.input_tokens,
-          output_tokens: finalMessage.usage.output_tokens,
-          custo_usd: conversationCost,
+          input_tokens: priced.inputTokens,
+          output_tokens: priced.outputTokens,
+          custo_usd: priced.custoUsd,
           latencia_ms: latenciaMs,
         },
         {
