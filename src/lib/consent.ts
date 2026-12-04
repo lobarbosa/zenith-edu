@@ -19,3 +19,15 @@ export type ConsentRecord = {
 export function hasConsent(row: ConsentRecord | null | undefined): boolean {
   return Boolean(row?.consentimento_em) && row?.consentimento_versao === CONSENT_VERSION;
 }
+
+// O que se grava ao consentir. A data e a versão nascem aqui, no servidor —
+// o corpo da requisição só diz se a pessoa marcou. Vindos do cliente, não
+// provariam nada.
+export function consentPatch(): { consentimento_em: string; consentimento_versao: string } {
+  return { consentimento_em: new Date().toISOString(), consentimento_versao: CONSENT_VERSION };
+}
+
+// Consulta pronta para as rotas que travam por consentimento.
+export const CONSENT_COLUMNS = "consentimento_em, consentimento_versao";
+
+export const CONSENT_REQUIRED_MESSAGE = "Autorize o tratamento dos dados para continuar.";

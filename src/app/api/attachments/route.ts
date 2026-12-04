@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ensureMentee } from "@/lib/mentees";
 import { isInProgram } from "@/lib/mentee-access";
 import { ensureJourneyState, etapaAgent } from "@/lib/agents/journey";
+import { CONSENT_COLUMNS, CONSENT_REQUIRED_MESSAGE, hasConsent } from "@/lib/consent";
 import { ALLOWED_MIME_TYPES, ALLOWED_MIME_LABEL, MAX_FILE_SIZE_BYTES, ATTACHMENTS_BUCKET } from "@/lib/attachments/limits";
 
 export async function POST(request: Request) {
@@ -36,6 +37,18 @@ export async function POST(request: Request) {
   // colocava em FIND sozinho só enviando um arquivo, sem passar pelo aceite.
   if (!isInProgram(mentee)) {
     return new Response("Disponível depois do aceite no programa.", { status: 403 });
+  }
+
+  // Um arquivo é dado entregue à plataforma tanto quanto uma mensagem: sem
+  // consentimento registrado, nada é guardado no Storage.
+  const { data: consentimento } = await supabase
+    .from("mentees")
+    .select(CONSENT_COLUMNS)
+    .eq("id", mentee.id)
+    .maybeSingle();
+
+  if (!hasConsent(consentimento)) {
+    return new Response(CONSENT_REQUIRED_MESSAGE, { status: 403 });
   }
 
   const admin = createAdminClient();

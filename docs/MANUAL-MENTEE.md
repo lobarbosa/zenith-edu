@@ -67,6 +67,10 @@ e a versão da política de privacidade, e você a revoga quando quiser
 excluindo a conta, em **Conta**. Se a política mudar de forma relevante, a
 plataforma pergunta de novo antes de continuar.
 
+O copiloto pede a mesma autorização. Se você entrou no programa antes de
+ela existir, vai encontrá-la na primeira vez que abrir o copiloto: uma
+marcação, um clique, e a conversa abre no mesmo lugar.
+
 ---
 
 ## O Executive Diagnostic

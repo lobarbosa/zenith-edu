@@ -29,8 +29,14 @@ O passo de consentimento (`docs/ARCHITECTURE.md` §33) dependia da migration
       identificação) e da política em `/privacidade`. Escrevi os dois para
       serem coerentes entre si; não substitui a leitura de quem responde
       pelos dados.
-- [ ] Decidir o que fazer com quem já concluiu o diagnóstico sem
-      consentimento registrado, e se o copiloto também deve exigir (§33.4).
+- [x] O copiloto também exige o consentimento — decidido e feito em 04/12
+      (§34). Quem concluiu o diagnóstico antes do passo consente na porta
+      do copiloto.
+- [ ] Abrir o copiloto logado como mentorado: aparece a autorização no
+      lugar da conversa; depois de marcar, a conversa abre.
+- [ ] Geração de artefato não exige consentimento — trabalha sobre a
+      conversa que já existe (§34.1). Confirmar com quem fizer a revisão
+      jurídica.
 
 ## 00. Estado em 03/12 — produção de volta, rodada de skills e custo na branch
 

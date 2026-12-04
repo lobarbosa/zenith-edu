@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CONSENT_VERSION, hasConsent } from "@/lib/consent";
+import { CONSENT_VERSION, consentPatch, hasConsent } from "@/lib/consent";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
@@ -42,17 +42,77 @@ test("consentimento: a tela do diagnóstico não abre a conversa sem ele", () =>
 });
 
 test("consentimento: data e versão são do servidor, nunca do corpo da requisição", () => {
-  const rota = read("src/app/api/mentee/perfil/route.ts");
-  assert.ok(rota.includes("patch.consentimento_em = new Date().toISOString()"));
-  assert.ok(rota.includes("patch.consentimento_versao = CONSENT_VERSION"));
-  assert.equal(/body[^\n]*consentimento_(em|versao)/.test(rota), false);
+  const patch = consentPatch();
+  assert.equal(patch.consentimento_versao, CONSENT_VERSION);
+  assert.ok(Math.abs(Date.parse(patch.consentimento_em) - Date.now()) < 5_000);
+
+  // As duas rotas que gravam consentimento usam o mesmo patch e não leem
+  // data nem versão do corpo.
+  for (const arquivo of [
+    "src/app/api/mentee/perfil/route.ts",
+    "src/app/api/mentee/consentimento/route.ts",
+  ]) {
+    const rota = read(arquivo);
+    assert.ok(rota.includes("consentPatch()"), `${arquivo} não usa consentPatch`);
+    assert.equal(/body[^\n]*consentimento_(em|versao)/.test(rota), false, arquivo);
+    assert.ok(rota.includes("consentimento === true") || rota.includes("consentimento !== true"), arquivo);
+  }
 });
 
-test("consentimento: o formulário exige a marcação e aponta para a política", () => {
-  const form = read("src/components/mentee-identity-form.tsx");
-  const bloco = form.slice(form.indexOf("{requireConsent && ("), form.indexOf('<div className="flex items-center gap-3">'));
-  assert.ok(bloco.includes('type="checkbox"') && bloco.includes("required"));
-  assert.ok(bloco.includes('href="/privacidade"'));
+test("consentimento: quem já consentiu não tem a data regravada", () => {
+  for (const arquivo of [
+    "src/app/api/mentee/perfil/route.ts",
+    "src/app/api/mentee/consentimento/route.ts",
+  ]) {
+    const rota = read(arquivo);
+    assert.ok(rota.indexOf("hasConsent(mentee)") > 0, arquivo);
+    assert.ok(rota.indexOf("hasConsent(mentee)") < rota.indexOf("consentPatch()"), arquivo);
+  }
+});
+
+test("consentimento: o copiloto recusa antes de rotear, gravar ou chamar o modelo", () => {
+  const rota = read("src/app/api/chat/route.ts");
+  const trava = rota.indexOf("if (!hasConsent(");
+  assert.ok(trava > 0, "a rota do copiloto não confere o consentimento");
+  assert.ok(trava < rota.indexOf("routeMessage("), "roteia antes de conferir");
+  assert.ok(trava < rota.indexOf('.from("messages")\n    .insert('), "grava mensagem antes de conferir");
+  assert.ok(trava < rota.indexOf("anthropic.messages.stream("), "chama o modelo antes de conferir");
+});
+
+test("consentimento: o anexo é recusado antes de ir para o Storage", () => {
+  const rota = read("src/app/api/attachments/route.ts");
+  const trava = rota.indexOf("if (!hasConsent(");
+  assert.ok(trava > 0, "a rota de anexo não confere o consentimento");
+  assert.ok(trava < rota.indexOf(".upload("), "sobe o arquivo antes de conferir");
+});
+
+test("consentimento: a tela e o painel do copiloto pedem antes de abrir a conversa", () => {
+  const pagina = read("src/app/(app)/copiloto/page.tsx");
+  assert.ok(pagina.indexOf("!hasConsent(") > 0);
+  assert.ok(pagina.indexOf("!hasConsent(") < pagina.indexOf("<CopilotoChat"));
+
+  const painel = read("src/components/copiloto-widget.tsx");
+  assert.ok(painel.indexOf("<ConsentForm") > 0);
+  assert.ok(painel.indexOf("<ConsentForm") < painel.indexOf("<CopilotoChat"));
+});
+
+test("consentimento: o texto mora num arquivo só, com a marcação obrigatória e o link da política", () => {
+  // A versão identifica o texto: duas cópias dele divergem em silêncio.
+  const frase = "autorizo o tratamento dos dados";
+  const donos = [
+    "src/components/consent-checkbox.tsx",
+    "src/components/consent-form.tsx",
+    "src/components/mentee-identity-form.tsx",
+    "src/app/(app)/diagnostico/onboarding.tsx",
+    "src/app/(app)/copiloto/page.tsx",
+  ].filter((arquivo) => read(arquivo).includes(frase));
+  assert.deepEqual(donos, ["src/components/consent-checkbox.tsx"]);
+
+  const caixa = read("src/components/consent-checkbox.tsx");
+  assert.ok(caixa.includes('type="checkbox"') && caixa.includes("required"));
+  assert.ok(caixa.includes('href="/privacidade"'));
+  assert.ok(read("src/components/mentee-identity-form.tsx").includes("<ConsentCheckbox"));
+  assert.ok(read("src/components/consent-form.tsx").includes("<ConsentCheckbox"));
 });
 
 test("consentimento: a tabela não aceita registro inserido direto pela REST API", () => {

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CopilotoChat } from "@/app/(app)/copiloto/copiloto-chat";
+import { ConsentForm } from "@/components/consent-form";
+import { CONSENT_COLUMNS, hasConsent } from "@/lib/consent";
 
 type Message = { role: "user" | "assistant"; content: string; agentKey?: string };
 
@@ -33,6 +35,7 @@ export function CopilotoWidget() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [consented, setConsented] = useState<boolean | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
 
@@ -44,14 +47,20 @@ export function CopilotoWidget() {
 
     void (async () => {
       const supabase = createClient();
-      const { data } = await supabase
-        .from("messages")
-        .select("role, content, agent_key")
-        .not("conversation_id", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(HISTORY_LIMIT);
+      // O consentimento vem na mesma ida: RLS devolve só a linha da própria
+      // pessoa. /api/chat recusa sem ele — o painel pede antes.
+      const [{ data }, { data: consentimento }] = await Promise.all([
+        supabase
+          .from("messages")
+          .select("role, content, agent_key")
+          .not("conversation_id", "is", null)
+          .order("created_at", { ascending: false })
+          .limit(HISTORY_LIMIT),
+        supabase.from("mentees").select(CONSENT_COLUMNS).maybeSingle(),
+      ]);
 
       if (cancelled) return;
+      setConsented(hasConsent(consentimento));
       setMessages(
         (data ?? [])
           .slice()
@@ -133,6 +142,10 @@ export function CopilotoWidget() {
 
           {messages === null ? (
             <p className="px-4 py-4 text-sm text-muted-foreground">Carregando a conversa...</p>
+          ) : !consented ? (
+            <div className="overflow-y-auto px-4 py-4">
+              <ConsentForm idPrefix="widget" onDone={() => setConsented(true)} />
+            </div>
           ) : (
             <CopilotoChat initialMessages={messages} variant="panel" />
           )}

@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CONSENT_VERSION, hasConsent } from "@/lib/consent";
+import { consentPatch, hasConsent } from "@/lib/consent";
 
 // Só estes campos. `papel`, `cohort_id`, `aceito_em` e `aceito_por` ficam
 // de fora de propósito: se o mentorado pudesse escrever neles, se aceitaria
@@ -75,8 +75,7 @@ export async function POST(request: Request) {
   // consentimento já registrado nesta versão não é regravado: a data que
   // vale é a da primeira vez.
   if ((body as Record<string, unknown>).consentimento === true && !hasConsent(mentee)) {
-    patch.consentimento_em = new Date().toISOString();
-    patch.consentimento_versao = CONSENT_VERSION;
+    Object.assign(patch, consentPatch());
   }
 
   const admin = createAdminClient();

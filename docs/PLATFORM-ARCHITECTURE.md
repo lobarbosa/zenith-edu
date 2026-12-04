@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §33) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §34) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -393,7 +393,14 @@ perguntado de novo. Três garantias, cada uma com teste:
 - **A conversa não roda sem ele.** `/diagnostico` mostra a identificação
   enquanto não houver consentimento na versão em vigor — inclusive para
   quem já tinha começado — e `/api/diagnostic` responde 403 antes de gravar
-  mensagem ou chamar o modelo.
+  mensagem ou chamar o modelo. O copiloto segue a mesma regra: `/api/chat`
+  e `/api/attachments` recusam, e a tela `/copiloto` e o painel do widget
+  mostram a autorização no lugar da conversa. Quem concluiu o diagnóstico
+  antes de o passo existir consente ali, uma vez
+  (`POST /api/mentee/consentimento`).
+- **Um texto, um arquivo.** O parágrafo do consentimento mora em
+  `src/components/consent-checkbox.tsx`; as duas portas exibem as mesmas
+  palavras.
 - **Data e versão são do servidor.** O corpo da requisição só diz se a
   pessoa marcou. O consentimento já registrado não é regravado: vale a data
   da primeira vez.
@@ -556,7 +563,9 @@ classifica por etapa e não por copiloto.
 `POST /api/chat`, na ordem em que acontece:
 
 1. Autentica e resolve o mentee.
-2. **Recusa prospect com 403** — o copiloto é do programa.
+2. **Recusa prospect com 403** — o copiloto é do programa. Recusa também
+   quem não tem consentimento registrado na versão em vigor (§6.1), antes
+   de rotear ou gravar qualquer coisa.
 3. Lê o histórico recente — de 40 a 59 mensagens — filtrando por
    `conversation_id` não-nulo para não misturar a transcrição do
    diagnóstico. O começo da janela só anda de 20 em 20 mensagens: uma

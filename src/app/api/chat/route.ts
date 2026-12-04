@@ -19,6 +19,7 @@ import { searchKnowledge } from "@/lib/knowledge/retrieval";
 import { detectSignals } from "@/lib/agents/signals";
 import { priceUsage } from "@/lib/agents/pricing";
 import { logModelUsage } from "@/lib/agents/usage-log";
+import { CONSENT_COLUMNS, CONSENT_REQUIRED_MESSAGE, hasConsent } from "@/lib/consent";
 import { CHAT_META_MARKER } from "@/lib/agents/chat-meta";
 import { extractAttachment, type NativeBlock } from "@/lib/attachments/extract";
 import { ATTACHMENTS_BUCKET, MAX_FILES_PER_MESSAGE } from "@/lib/attachments/limits";
@@ -79,15 +80,24 @@ export async function POST(request: Request) {
   // A jornada vem antes do roteador: sem a etapa atual ele não tem destino
   // seguro pra onde cair quando a classificação falha. As duas leituras não
   // dependem uma da outra, então vão juntas.
-  const [{ data: recentRows, count: totalMessages }, journey] = await Promise.all([
-    supabase
-      .from("messages")
-      .select("role, content", { count: "exact" })
-      .not("conversation_id", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(HISTORY_FETCH_LIMIT),
-    ensureJourneyState(admin, mentee.id),
-  ]);
+  const [{ data: recentRows, count: totalMessages }, journey, { data: consentimento }] =
+    await Promise.all([
+      supabase
+        .from("messages")
+        .select("role, content", { count: "exact" })
+        .not("conversation_id", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(HISTORY_FETCH_LIMIT),
+      ensureJourneyState(admin, mentee.id),
+      supabase.from("mentees").select(CONSENT_COLUMNS).eq("id", mentee.id).maybeSingle(),
+    ]);
+
+  // Mesma trava do diagnóstico: sem consentimento registrado na versão em
+  // vigor, nada é roteado, gravado nem enviado ao modelo. Quem concluiu o
+  // diagnóstico antes de o passo existir consente na porta do copiloto.
+  if (!hasConsent(consentimento)) {
+    return new Response(CONSENT_REQUIRED_MESSAGE, { status: 403 });
+  }
 
   // O começo da janela só anda de 20 em 20 mensagens, para o prefixo do
   // histórico se repetir entre turnos (ver stableWindowSize). Sem a
