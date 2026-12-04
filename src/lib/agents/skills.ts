@@ -43,7 +43,7 @@ export type SkilledAgent = AgentKey | "diagnostic";
 const EXECUTIVE_POSITIONING_MAP: AgentSkill = {
   id: "executive-positioning-map",
   nome: "Executive Positioning Map",
-  fonte: "playbooks/posicionamento.txt §3",
+  fonte: "playbooks/posicionamento.md §3",
   quando:
     "O assunto é como ele é percebido hoje, ou ele descreve a si mesmo com adjetivos (\"sou estratégico\").",
   metodo: [
@@ -58,7 +58,7 @@ const CAREER: AgentSkill[] = [
   {
     id: "next-chair-map",
     nome: "Next Chair Map",
-    fonte: "playbooks/carreira.txt §3",
+    fonte: "playbooks/carreira.md §3",
     quando:
       'A próxima cadeira ainda está difusa — "algo de liderança", "crescer" — ou ele quer desenvolver competência sem ter nomeado para qual cadeira.',
     metodo: [
@@ -73,7 +73,7 @@ const CAREER: AgentSkill[] = [
   {
     id: "leitura-de-prontidao",
     nome: "Leitura de prontidão",
-    fonte: "playbooks/carreira.txt §4",
+    fonte: "playbooks/carreira.md §4",
     quando:
       "Ele pergunta se está pronto para o próximo movimento, ou descreve uma sensação de estagnação sem evidência.",
     metodo: [
@@ -86,7 +86,7 @@ const CAREER: AgentSkill[] = [
   {
     id: "interno-ou-externo",
     nome: "Movimento interno ou externo",
-    fonte: "playbooks/carreira.txt §5",
+    fonte: "playbooks/carreira.md §5",
     quando: "Ele cogita sair da empresa, ou não sabe se a próxima cadeira existe onde está.",
     metodo: [
       "Estruture o trade-off por três fatores: percepção atual (já é visto perto do cargo-alvo, ou está preso à percepção antiga?), existência da vaga (a cadeira existe ou vai existir na estrutura atual?) e urgência (pode esperar o ciclo interno, ou o cronograma dele pede mais rápido?).",
@@ -99,7 +99,7 @@ const CAREER: AgentSkill[] = [
   {
     id: "erros-de-posicionamento",
     nome: "Erros de posicionamento",
-    fonte: "playbooks/posicionamento.txt §4",
+    fonte: "playbooks/posicionamento.md §4",
     quando: "Ele entrega muito e não entende por que não é lembrado, ou aposta que o trabalho fala por si.",
     metodo: [
       "Identifique qual dos quatro erros aparece no relato: confundir entrega com posicionamento (ninguém acima consegue nomear o resultado de negócio); esperar ser notado; vender competência técnica para quem decide carreira (linguagem de especialista com quem pensa em risco e retorno); tratar posicionamento como projeto pontual em vez de disciplina contínua.",
@@ -113,7 +113,7 @@ const BUSINESS: AgentSkill[] = [
   {
     id: "pl-essencial",
     nome: "P&L essencial",
-    fonte: "playbooks/analise-de-negocio.txt §3",
+    fonte: "playbooks/analise-de-negocio.md §3",
     quando: "Ele fala da própria área sem conectar ao dinheiro da empresa, ou tropeça no vocabulário financeiro.",
     metodo: [
       "Aplique os quatro termos à empresa dele, não em tese: receita (toda iniciativa deveria se conectar a ela, direta ou indiretamente), custo direto (pessoas, ferramentas, insumos — o que a eficiência dele afeta primeiro), margem (o que sobra e financia crescimento) e eficiência (resultado por unidade de recurso — a métrica que liga trabalho técnico a margem).",
@@ -124,7 +124,7 @@ const BUSINESS: AgentSkill[] = [
   {
     id: "leitura-de-decisao",
     nome: "Leitura de uma decisão de negócio",
-    fonte: "playbooks/analise-de-negocio.txt §4",
+    fonte: "playbooks/analise-de-negocio.md §4",
     quando: "Ele traz uma iniciativa, uma prioridade disputada ou uma decisão da liderança que não entendeu.",
     metodo: [
       "Passe a decisão por quatro perguntas: aumenta receita ou protege receita existente? Reduz custo direto ou é custo adicional? Qual o retorno esperado e em quanto tempo? Quem paga o custo e quem colhe o retorno?",
@@ -136,7 +136,7 @@ const BUSINESS: AgentSkill[] = [
   {
     id: "leitura-da-propria-area",
     nome: "Leitura da própria área",
-    fonte: "playbooks/analise-de-negocio.txt §6",
+    fonte: "playbooks/analise-de-negocio.md §6",
     quando: "Ele quer entender o peso da área dele no negócio.",
     metodo: [
       "Quatro perguntas sobre a área: que percentual da receita da empresa passa por ela, direta ou indiretamente; qual é o maior custo direto hoje; qual iniciativa teve o melhor retorno sobre custo no último ano; que decisão de prioridade ele tomaria diferente com esse vocabulário.",
@@ -147,7 +147,7 @@ const BUSINESS: AgentSkill[] = [
   {
     id: "erros-do-tecnico",
     nome: "Erros de leitura de quem vem do técnico",
-    fonte: "playbooks/analise-de-negocio.txt §5",
+    fonte: "playbooks/analise-de-negocio.md §5",
     quando: "Ele defende uma solução só pela qualidade técnica, ou trata custo como assunto de outra área.",
     metodo: [
       "Confira três erros: avaliar iniciativa só pela qualidade técnica (falta retorno e prazo de retorno); tratar custo como problema de outra área (falta ligar a decisão técnica ao custo que gera ou evita); não saber estimar o próprio custo-hora para a empresa.",
@@ -172,7 +172,7 @@ const VALUE: AgentSkill[] = [
   {
     id: "value-creation-map",
     nome: "Value Creation Map",
-    fonte: "playbooks/geracao-de-valor.txt §3",
+    fonte: "playbooks/geracao-de-valor.md §3",
     quando: "Ele descreve o que fez e não sabe dizer que valor gerou.",
     metodo: [
       "Use as cinco dimensões do mapa para achar onde está o valor: economia (reduziu custo ou desperdício?), receita (ajudou a gerar ou proteger?), risco (evitou um problema caro?), velocidade (fez algo acontecer mais rápido?) e capacidade (aumentou o que o time consegue fazer?).",
@@ -184,7 +184,7 @@ const VALUE: AgentSkill[] = [
   {
     id: "atividade-em-valor",
     nome: "Tradução de atividade em valor",
-    fonte: "playbooks/geracao-de-valor.txt §4",
+    fonte: "playbooks/geracao-de-valor.md §4",
     quando: "Ele relata entrega em linguagem de atividade (\"implementei\", \"migrei\", \"corrigi\").",
     metodo: [
       "Para cada frase de atividade, peça o efeito: qual número mudou, de quanto para quanto, em quanto tempo, e quem se importa com esse número.",
@@ -195,7 +195,7 @@ const VALUE: AgentSkill[] = [
   {
     id: "linha-de-base",
     nome: "Linha de base e métrica",
-    fonte: "playbooks/geracao-de-valor.txt §5",
+    fonte: "playbooks/geracao-de-valor.md §5",
     quando: "Ele vai começar uma iniciativa, ou quer comunicar um resultado sem ter o \"antes\".",
     metodo: [
       "Quatro regras: definir a métrica antes de iniciar o trabalho, não depois; preferir métrica imperfeita e consistente a nenhuma; sem número exato, usar estimativa conservadora e dizer que é estimativa; registrar o baseline — sem ele não existe comparação.",
@@ -206,7 +206,7 @@ const VALUE: AgentSkill[] = [
   {
     id: "auditoria-do-trimestre",
     nome: "Auditoria do trimestre",
-    fonte: "playbooks/geracao-de-valor.txt §7",
+    fonte: "playbooks/geracao-de-valor.md §7",
     quando: "Ele quer uma visão do valor que gerou no período.",
     metodo: [
       "Liste com ele as entregas relevantes do último trimestre.",
@@ -218,7 +218,7 @@ const VALUE: AgentSkill[] = [
   {
     id: "erros-de-medicao",
     nome: "Erros de medição",
-    fonte: "playbooks/geracao-de-valor.txt §6",
+    fonte: "playbooks/geracao-de-valor.md §6",
     quando: "O relato dele mede esforço, ou o valor aparece genérico.",
     metodo: [
       "Confira três erros: medir esforço (horas, tickets, linhas de código) em vez de efeito; só comunicar valor quando perguntado; valor genérico (\"melhorei o processo\") em vez de específico e verificável.",
@@ -232,7 +232,7 @@ const LEADERSHIP: AgentSkill[] = [
   {
     id: "lideranca-situacional",
     nome: "Liderança situacional",
-    fonte: "playbooks/lideranca.txt §3 e §7",
+    fonte: "playbooks/lideranca.md §3 e §7",
     quando: "Ele reclama de alguém do time, ou lidera todo mundo do mesmo jeito.",
     metodo: [
       "O estilo se ajusta à pessoa e à tarefa: diretivo (pessoa nova na tarefa — instrução específica, checkpoints frequentes), coaching (capaz mas insegura — explica o porquê, pergunta antes de responder), apoiador (competente, precisa de confiança e espaço — disponível, sem assumir o problema) e delegador (madura na tarefa — define o resultado e sai do caminho).",
@@ -244,7 +244,7 @@ const LEADERSHIP: AgentSkill[] = [
   {
     id: "conversa-dificil",
     nome: "Conversa difícil",
-    fonte: "playbooks/lideranca.txt §4",
+    fonte: "playbooks/lideranca.md §4",
     quando: "Ele precisa dar um feedback difícil ou está adiando uma conversa.",
     metodo: [
       "Estrutura em quatro partes: situação (quando e onde — fato verificável, sem interpretação), comportamento (o que foi dito ou feito, de forma observável), impacto (consequência concreta no time, no cliente ou no resultado) e próximo passo (a expectativa e o acordo: o que muda e como será acompanhado).",
@@ -256,7 +256,7 @@ const LEADERSHIP: AgentSkill[] = [
   {
     id: "niveis-de-delegacao",
     nome: "Cinco níveis de delegação",
-    fonte: "playbooks/delegacao.txt §3 e §7",
+    fonte: "playbooks/delegacao.md §3 e §7",
     quando: "Ele é gargalo, refaz o trabalho do time ou diz que \"é mais rápido fazer\".",
     metodo: [
       "Delegação é gradiente, não tudo ou nada: 1 instrução total; 2 pesquisar e recomendar (ele decide); 3 recomendar e agir salvo objeção; 4 agir e reportar; 5 autonomia total.",
@@ -268,7 +268,7 @@ const LEADERSHIP: AgentSkill[] = [
   {
     id: "roteiro-de-delegacao",
     nome: "Roteiro para delegar",
-    fonte: "playbooks/delegacao.txt §5 e §6",
+    fonte: "playbooks/delegacao.md §5 e §6",
     quando: "Ele vai passar uma tarefa adiante, ou uma delegação voltou para ele.",
     metodo: [
       "Quatro definições antes de delegar: resultado esperado (o que \"pronto\" significa, em termos concretos), limites e restrições (orçamento, prazo, o que não se faz sem consulta), nível de delegação (qual dos cinco, para esta tarefa e esta pessoa) e cadência de report (quando e como a pessoa retorna).",
@@ -279,7 +279,7 @@ const LEADERSHIP: AgentSkill[] = [
   {
     id: "o-que-nao-se-delega",
     nome: "O que não se delega",
-    fonte: "playbooks/delegacao.txt §4",
+    fonte: "playbooks/delegacao.md §4",
     quando: "Ele quer delegar algo que é dele, ou segura algo que não precisava.",
     metodo: [
       "Quatro coisas nunca são delegadas por inteiro: decisões que definem cultura ou padrão de comportamento do time; conversas difíceis sobre a performance da própria pessoa; relação com stakeholder de risco alto sem transição planejada; a responsabilidade final pelo resultado perante quem está acima.",
@@ -290,7 +290,7 @@ const LEADERSHIP: AgentSkill[] = [
   {
     id: "cadencia-de-performance",
     nome: "Cadência de performance",
-    fonte: "playbooks/lideranca.txt §5 e §6",
+    fonte: "playbooks/lideranca.md §5 e §6",
     quando: "Os problemas do time só aparecem na avaliação formal, ou ele resolve o problema técnico no lugar de quem deveria.",
     metodo: [
       "Quatro práticas e suas cadências: 1:1 individual (semanal ou quinzenal, com a agenda da pessoa); alinhamento de expectativas (no início de cada ciclo ou projeto); reconhecimento específico (no momento do resultado, não em lote); correção de rota (assim que o desvio aparece, nunca represada).",
@@ -304,7 +304,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "bluf",
     nome: "BLUF e escrita executiva",
-    fonte: "playbooks/comunicacao-executiva.txt §1 e §5",
+    fonte: "playbooks/comunicacao-executiva.md §1 e §5",
     quando: "Ele traz um e-mail, uma mensagem ou um slide para quem decide.",
     metodo: [
       "A conclusão vem primeiro: a primeira frase carrega o que a pessoa precisa saber ou decidir. Se ela pode ser cortada sem perda, está no lugar errado.",
@@ -316,7 +316,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "leitura-recomendacao-risco",
     nome: "Leitura → Recomendação → Risco de não agir",
-    fonte: "playbooks/comunicacao-executiva.txt §4.1",
+    fonte: "playbooks/comunicacao-executiva.md §4.1",
     quando: "Ele vai apresentar uma ideia, uma análise ou uma recomendação.",
     metodo: [
       "Leitura: o diagnóstico objetivo, apoiado em dado, em uma ou duas frases.",
@@ -329,7 +329,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "contexto-decisao-numero",
     nome: "Contexto → Decisão → Número",
-    fonte: "playbooks/comunicacao-executiva.txt §4.2",
+    fonte: "playbooks/comunicacao-executiva.md §4.2",
     quando: "Ele precisa contar uma história ou justificar uma decisão passada.",
     metodo: [
       "Contexto: as restrições no momento da decisão, sem retrospectiva injusta.",
@@ -341,7 +341,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "calibragem-por-audiencia",
     nome: "Calibragem por audiência",
-    fonte: "playbooks/comunicacao-executiva.txt §3",
+    fonte: "playbooks/comunicacao-executiva.md §3",
     quando: "A mesma mensagem vai para públicos diferentes, ou ele leva detalhe técnico para a liderança.",
     metodo: [
       "Par técnico quer o como, os trade-offs e o detalhe de implementação.",
@@ -354,7 +354,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "perguntas-dificeis",
     nome: "Perguntas difíceis em tempo real",
-    fonte: "playbooks/comunicacao-executiva.txt §6",
+    fonte: "playbooks/comunicacao-executiva.md §6",
     quando: "Ele teme uma pergunta numa reunião, ou saiu mal de uma.",
     metodo: [
       "Responder à pergunta feita antes de acrescentar contexto — contexto não pedido soa como fuga.",
@@ -367,7 +367,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "reuniao-de-alto-stakes",
     nome: "Preparação de reunião de alto stakes",
-    fonte: "playbooks/preparacao-para-reunioes.txt §3 a §6",
+    fonte: "playbooks/preparacao-para-reunioes.md §3 a §6",
     quando: "Ele tem uma reunião com liderança, board ou cliente executivo.",
     metodo: [
       "Você investiga a preparação dele; não entrega o roteiro da reunião. Cada item abaixo é uma pergunta a ele.",
@@ -383,7 +383,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "matriz-poder-interesse",
     nome: "Matriz poder × interesse",
-    fonte: "playbooks/gestao-de-stakeholders.txt §3 a §5",
+    fonte: "playbooks/gestao-de-stakeholders.md §3 a §5",
     quando: "Ele trata todos os stakeholders igual, ou foi surpreendido pela reação de alguém.",
     metodo: [
       "Quatro quadrantes: alto poder e alto interesse (envolvimento direto e frequente); alto poder e baixo interesse (resumos objetivos, sem sobrecarregar); baixo poder e alto interesse (manter informado — influencia quem decide); baixo poder e baixo interesse (esforço mínimo).",
@@ -395,7 +395,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "quatro-circulos",
     nome: "Rede de percepção: quatro círculos",
-    fonte: "playbooks/networking.txt §3 a §5",
+    fonte: "playbooks/networking.md §3 a §5",
     quando: "Ele não sabe quem falaria por ele numa sala fechada, ou só procura a rede quando precisa.",
     metodo: [
       "Quatro círculos: mentores (orientam decisões de carreira), patrocinadores (têm poder de decisão e apostam a própria reputação por ele), pares (mesmo nível, dentro ou fora da empresa) e mercado (ampliam a visibilidade externa).",
@@ -407,7 +407,7 @@ const EXECUTIVE: AgentSkill[] = [
   {
     id: "arco-de-autoridade",
     nome: "Arco de autoridade",
-    fonte: "playbooks/posicionamento.txt §6",
+    fonte: "playbooks/posicionamento.md §6",
     quando: "Ele esconde um erro por medo de parecer menos competente, ou quer sustentar uma recomendação com a própria experiência.",
     metodo: [
       "Seis etapas: competência (o domínio antes do evento), erro (a decisão equivocada, nomeada sem eufemismo), perda de confiança (o custo real — financeiro, relacional, reputacional), aprendizado (o que mudou na forma de decidir), reconstrução (as ações concretas para reverter) e nova autoridade (por que essa experiência o qualifica hoje, e para quê).",

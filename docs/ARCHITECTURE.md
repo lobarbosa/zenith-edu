@@ -2732,3 +2732,138 @@ colunas são as da `0009`.
 Visto renderizado: a autorização na tela e no painel estreito. Não visto:
 o fluxo com banco de verdade.
 
+## 35. Playbooks aprofundados, visuais e com caminho de publicação (04/12)
+
+Pedido do dono do produto: os playbooks estavam rasos; aprofundar, deixar
+mais visuais e pôr no visual da marca.
+
+### 35.1 O que estava raso, e por quê
+
+Os dez playbooks somavam cerca de 9 mil palavras — entre 700 e 1.400 cada.
+Eram, na maior parte, tabelas: o framework enunciado, sem o uso. E a
+Biblioteca os exibia como texto corrido, porque o arquivo era a extração de
+um `.docx` com as tabelas achatadas em linhas soltas: "Dimensão",
+"Pergunta", "Como preencher", um por linha.
+
+Três consequências, uma para cada leitor do mesmo arquivo:
+
+- **O mentorado** lia uma lista de frases sem estrutura.
+- **O copiloto** recebia, como material de apoio, o enunciado do método sem
+  nenhum exemplo de aplicação.
+- **As skills** (§30) tinham sido destiladas desse material e herdavam o
+  teto dele.
+
+### 35.2 O conteúdo
+
+Os dez foram reescritos, de 8,9 mil para 23,9 mil palavras. A regra foi a
+de sempre: complementar, nunca apagar. Conferi por máquina — toda linha do
+original aparece na versão nova; as únicas ausências são a linha de marca
+do cabeçalho e a palavra "Sumário", que a tela passa a gerar.
+
+O que entrou, em cada um:
+
+- um resumo de uma página no topo;
+- em cada framework, como preencher: resposta fraca ao lado de resposta
+  forte, e o que mudou entre as duas;
+- casos ilustrativos e frases prontas;
+- como reconhecer cada erro em si mesmo ("a frase que denuncia");
+- o exercício em branco **e** preenchido, para calibrar a especificidade;
+- o que levar ao copiloto, e o que ele não faz.
+
+Três cuidados que valem registro:
+
+- **Os casos são fictícios.** Estão rotulados "caso ilustrativo" e o README
+  dos playbooks diz isso. Não descrevem ninguém.
+- **Nenhuma estatística nova.** As tabelas "o que os dados revelam" são as
+  do original, com as fontes que ele citava. Não as reconferi e não
+  acrescentei número. Os conceitos que citei de terceiros são os já
+  estabelecidos e atribuídos — laços fracos (Granovetter), a equação de
+  confiança (Maister, Green e Galford), empatia ruinosa (Kim Scott), o
+  macaco (Oncken e Wass).
+- **A numeração das seções não mudou.** As skills citam `§N`. Todo conteúdo
+  novo entrou como subseção (`3.1`, `3.2`), nunca como seção nova no meio.
+
+Uma coisa que fiz e que é decisão do dono do método: no playbook de valor,
+a seção 3.1 escreve a conciliação que eu já tinha posto na skill — as cinco
+dimensões servem para achar o valor, e ele se afirma em receita, custo ou
+risco. Era uma das três divergências registradas na `SPEC-AGENTS.md` §15.
+Agora está no texto que o mentorado lê; se a decisão for outra, é ali que
+muda.
+
+O texto novo é meu. Precisa da leitura de quem é dono do método antes de
+ser tratado como o método.
+
+### 35.3 O formato e a tela
+
+O arquivo virou Markdown — um subconjunto pequeno, lido por
+`src/lib/playbook/parse.ts`, sem biblioteca. Escolhi escrever o leitor em
+vez de trazer um pacote de Markdown pelas razões de sempre (`CLAUDE.md`
+pede perguntar antes de dependência nova) e por uma específica: o formato é
+fechado e nosso, e o que sai do leitor são blocos tipados que o React
+desenha. Nenhum HTML é interpretado em lugar nenhum.
+
+A tela (`/biblioteca/[id]`) segue a apresentação comercial: número de seção
+em lima, título em serifa, sumário lateral fixo, tabela com cabeçalho em
+caixa alta, a provocação num painel com a barra lima, checklist com caixa.
+Tabela de exercício — a que tem célula vazia — desenha a linha tracejada
+onde se escreve.
+
+Os dezenove diagramas são dado, não desenho: `figures.ts` diz o que cada um
+mostra, e nove formas (cartões, etapas, degraus, matriz, anéis, curvas,
+divisão, pirâmide, fases) os desenham. Quase tudo em HTML e CSS — texto em
+HTML quebra linha e acompanha a tela; em SVG, cada rótulo seria uma posição
+fixa. Só as duas curvas e os anéis são SVG.
+
+Regra que os testes seguram: toda figura citada num playbook existe, toda
+figura definida é usada, e nenhuma traz informação que não esteja também em
+texto ou tabela — o copiloto nunca vê figura.
+
+### 35.4 Editar um playbook não chegava a ninguém
+
+O conteúdo mora em dois lugares: o arquivo, versionado, e
+`knowledge_documents`, que é o que a plataforma lê. A única ponte era
+`scripts/ingest-playbooks.js`, que exige terminal, `.env.local` e só sabe
+**criar** — pula título que já existe. Reescrever os dez playbooks e
+mesclar não mudaria uma vírgula na Biblioteca.
+
+`POST /api/knowledge/sync-playbooks`, só para mentor, com um botão no
+Console da turma. Três decisões:
+
+- **Embedding antes de tocar no banco, numa chamada só.** Se a Voyage
+  falhar, nada mudou. E uma chamada cabe no limite de requisições por
+  minuto da conta gratuita, que dez chamadas estourariam.
+- **Trechos novos entram antes de os antigos saírem.** Falha no meio deixa
+  material repetido para o copiloto, nunca material ausente.
+- **O id do documento é preservado.** Links da Biblioteca continuam
+  valendo.
+
+Os arquivos são lidos em tempo de execução, então precisam estar no pacote
+da função: `outputFileTracingIncludes` no `next.config.ts`. Conferi no
+build — o `.nft.json` da rota lista os dez playbooks e o manifesto.
+
+Os trechos vão para o embedding sem a marcação de figura e de destaque
+(`stripForCorpus`); o documento guarda o texto com ela.
+
+### 35.5 O que foi visto e o que não foi
+
+Visto renderizado, numa rota temporária que lia os arquivos direto: os dez
+playbooks inteiros em desktop, as nove formas de diagrama, a tabela de
+exercício, e dois playbooks em largura de celular — sem rolagem lateral,
+sem marcação crua na tela, sem erro de console.
+
+Não visto, por falta de credencial: a Biblioteca lendo do banco, e a
+sincronização — nem a chamada à Voyage, nem a gravação. O botão é a peça
+menos testada desta entrega, e é por ele que tudo chega à turma.
+
+Enquanto ele não for clicado, a Biblioteca mostra a versão antiga, em texto
+corrido, e os copilotos recuperam os trechos antigos. As skills já citam os
+arquivos novos; a numeração é a mesma, então não há referência quebrada.
+
+### 35.6 O que isso muda no custo
+
+Os trechos continuam com 600 palavras, até cinco por turno; o corpus maior
+não aumenta o que entra em cada mensagem. O que muda é o que há para
+recuperar: com cerca de três vezes mais texto por pilar, o piso de
+similaridade (§27.1) passa a ter mais candidatos acima dele. Vale olhar o
+evento `rag` depois da sincronização.
+

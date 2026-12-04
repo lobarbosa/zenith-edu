@@ -17,6 +17,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Não anuncia o framework em toda resposta.
   poweredByHeader: false,
+  // A rota que sincroniza os playbooks lê os arquivos do repositório em
+  // tempo de execução. O empacotamento só leva para a função o que o código
+  // importa; arquivo lido por caminho precisa ser declarado.
+  outputFileTracingIncludes: {
+    "/api/knowledge/sync-playbooks": ["./supabase/seed/playbooks/*"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

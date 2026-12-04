@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §34) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §35) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -190,6 +190,30 @@ rotulado como material relevante. Cada busca registra os scores que
 vieram e quantos passaram — é o dado para calibrar o piso. A chamada de
 embedding tem prazo de seis segundos; se a Voyage falhar ou demorar, o
 turno segue sem material de apoio.
+
+**De onde vem o conteúdo.** Os dez playbooks moram no repositório, em
+`supabase/seed/playbooks/*.md`, num subconjunto pequeno de Markdown: seção
+numerada, tabela, lista, checklist, destaque e figura. O banco é uma cópia,
+e é a cópia que a plataforma lê. A ponte é o botão **Atualizar playbooks**
+no Console do mentor (`POST /api/knowledge/sync-playbooks`): ele grava o
+texto em `knowledge_documents`, refaz os trechos com embedding e preserva o
+id de cada documento. Sem clicar depois de uma alteração, a plataforma
+continua na versão anterior.
+
+O documento guarda o texto com a marcação, que é o que a Biblioteca
+desenha. Os trechos que vão para o embedding saem sem a marcação de figura
+e de destaque (`stripForCorpus`) — o copiloto nunca vê figura, e nenhuma
+figura traz informação que não esteja também em texto ou tabela.
+
+**Na tela.** `/biblioteca/[id]` lê o formato com `src/lib/playbook/parse.ts`
+e desenha no visual da marca: número de seção em lima, sumário lateral,
+tabelas, destaques de provocação e de caso, checklist e dezenove diagramas
+dos frameworks (`src/lib/playbook/figures.ts`). Documento ingerido antes do
+formato existir aparece como texto corrido, como antes.
+
+A numeração das seções é referência: as skills dos agentes (§2.2) citam
+`playbooks/arquivo.md §N`, e um teste confere que a seção existe e que a
+numeração não tem buraco.
 
 ### 3.4 Observação do mentor
 

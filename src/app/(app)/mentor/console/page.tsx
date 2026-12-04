@@ -4,6 +4,7 @@ import { getAuthUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMentor } from "@/lib/mentor";
 import { StatusPill } from "@/components/status-pill";
+import { SyncPlaybooksButton } from "./sync-playbooks-button";
 import { StatTile } from "@/components/stat-tile";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
@@ -161,6 +162,19 @@ export default async function MentorConsolePage() {
               </TableRow>
             </TableBody>
           </Table>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Biblioteca</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Os playbooks moram no repositório e são publicados junto com a plataforma. Este
+            botão leva a versão publicada para a Biblioteca dos mentorados e para o material
+            que os copilotos consultam. Use depois de qualquer alteração nos playbooks.
+          </p>
+          <SyncPlaybooksButton />
         </CardContent>
       </Card>
     </main>

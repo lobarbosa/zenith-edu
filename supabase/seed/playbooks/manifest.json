@@ -1,69 +1,69 @@
 [
   {
-    "file": "carreira.txt",
+    "file": "carreira.md",
     "titulo": "Playbook de Carreira",
     "tipo": "playbook",
     "pilar": "CAREER",
     "etapas": ["FIND"]
   },
   {
-    "file": "posicionamento.txt",
+    "file": "posicionamento.md",
     "titulo": "Playbook de Posicionamento Executivo",
     "tipo": "playbook",
     "pilar": "CAREER",
     "etapas": ["FIND"]
   },
   {
-    "file": "analise-de-negocio.txt",
+    "file": "analise-de-negocio.md",
     "titulo": "Playbook de Análise de Negócio",
     "tipo": "playbook",
     "pilar": "BUSINESS",
     "etapas": ["UNDERSTAND"]
   },
   {
-    "file": "geracao-de-valor.txt",
+    "file": "geracao-de-valor.md",
     "titulo": "Playbook de Geração de Valor",
     "tipo": "playbook",
     "pilar": "VALUE",
     "etapas": ["CREATE"]
   },
   {
-    "file": "lideranca.txt",
+    "file": "lideranca.md",
     "titulo": "Playbook de Liderança",
     "tipo": "playbook",
     "pilar": "PEOPLE",
     "etapas": ["LEAD"]
   },
   {
-    "file": "delegacao.txt",
+    "file": "delegacao.md",
     "titulo": "Playbook de Delegação",
     "tipo": "playbook",
     "pilar": "PEOPLE",
     "etapas": ["LEAD"]
   },
   {
-    "file": "comunicacao-executiva.txt",
+    "file": "comunicacao-executiva.md",
     "titulo": "Playbook de Comunicação Executiva",
     "tipo": "playbook",
     "pilar": "COMMUNICATION",
     "etapas": ["INFLUENCE", "MOVE"]
   },
   {
-    "file": "networking.txt",
+    "file": "networking.md",
     "titulo": "Playbook de Networking Executivo",
     "tipo": "playbook",
     "pilar": "COMMUNICATION",
     "etapas": ["INFLUENCE", "MOVE"]
   },
   {
-    "file": "preparacao-para-reunioes.txt",
+    "file": "preparacao-para-reunioes.md",
     "titulo": "Playbook de Preparação para Reuniões",
     "tipo": "playbook",
     "pilar": "COMMUNICATION",
     "etapas": ["INFLUENCE", "MOVE"]
   },
   {
-    "file": "gestao-de-stakeholders.txt",
+    "file": "gestao-de-stakeholders.md",
     "titulo": "Playbook de Gestão de Stakeholders",
     "tipo": "playbook",
     "pilar": "COMMUNICATION",

@@ -279,6 +279,21 @@ estiver no mês 4.
 Conteúdo do programa — playbooks e material de apoio — filtrado pelas
 etapas que você já liberou. O que ainda não abriu não aparece.
 
+Cada playbook abre com um resumo de uma página e um sumário lateral, e
+segue a mesma ordem: por que o tema importa, o que os dados mostram, o
+método (com diagrama), os erros mais comuns, um exercício e um checklist.
+Três coisas valem atenção:
+
+- **As provocações** são perguntas para responder antes de seguir lendo.
+- **Os casos ilustrativos** mostram o método em uso. São exemplos
+  fictícios, escritos para calibrar o nível de especificidade esperado.
+- **O exercício** tem sempre uma versão em branco e uma preenchida. Leve a
+  sua, com as lacunas, para a conversa com o copiloto e para o encontro —
+  lacuna nomeada é o ponto de partida do trabalho.
+
+O copiloto conhece esses métodos e os aplica sobre o seu caso. Ler o
+playbook antes deixa a conversa mais curta e mais funda.
+
 ---
 
 ## O seu Perfil Executivo
