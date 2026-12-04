@@ -179,3 +179,20 @@ test("a rota de sincronização é só do mentor e leva os arquivos no pacote", 
   assert.ok(rota.indexOf("isMentor(user.email)") < rota.indexOf("createAdminClient()"));
   assert.ok(readFileSync(path.join(root, "next.config.ts"), "utf8").includes("./supabase/seed/playbooks/*"));
 });
+
+test("a sincronização vai um playbook por vez e cada um cabe no limite por minuto", () => {
+  const root = path.resolve(DIR, "../../..");
+  const sync = readFileSync(path.join(root, "src/lib/knowledge/sync-playbooks.ts"), "utf8");
+  // Os dez juntos passam do limite da conta gratuita da Voyage (10 mil
+  // tokens por minuto) e a chamada nunca passa — foi o que aconteceu em
+  // produção (ARCHITECTURE §36).
+  assert.ok(sync.includes("export async function syncPlaybook("));
+  assert.ok(!sync.includes("flatMap"));
+
+  // Um playbook sozinho precisa caber: a 2 tokens por palavra, 4.500
+  // palavras ficam abaixo dos 10 mil.
+  for (const { file, content } of playbooks) {
+    const palavras = stripForCorpus(content).split(/\s+/).filter(Boolean).length;
+    assert.ok(palavras < 4500, `${file} tem ${palavras} palavras — não cabe numa chamada de embedding`);
+  }
+});

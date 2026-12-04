@@ -14,6 +14,17 @@ const BATCH_SIZE = 100;
 const QUERY_TIMEOUT_MS = 6_000;
 const INGEST_TIMEOUT_MS = 60_000;
 
+// O status vai junto para quem chama poder distinguir limite de taxa (429),
+// que se resolve esperando, de qualquer outra falha.
+export class VoyageError extends Error {
+  readonly status: number;
+
+  constructor(status: number, detail: string) {
+    super(`Voyage embeddings falhou: ${status} ${detail}`);
+    this.status = status;
+  }
+}
+
 export async function embedChunks(chunks: string[]): Promise<number[][]> {
   const embeddings: number[][] = [];
   for (let i = 0; i < chunks.length; i += BATCH_SIZE) {
@@ -51,7 +62,7 @@ async function embedBatch(
   });
 
   if (!response.ok) {
-    throw new Error(`Voyage embeddings falhou: ${response.status} ${await response.text()}`);
+    throw new VoyageError(response.status, await response.text());
   }
 
   const data = await response.json();

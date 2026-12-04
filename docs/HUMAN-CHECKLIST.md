@@ -12,6 +12,16 @@ diagramas e a Biblioteca passou a exibi-los no visual da marca
       copilotos continuam consultando os trechos antigos. Leva até um
       minuto. Se der erro, nada é apagado — me mande a mensagem que
       aparecer.
+      **04/12:** os dois primeiros cliques falharam — limite da conta
+      gratuita da Voyage (`docs/ARCHITECTURE.md` §36). Corrigido: agora vai
+      um playbook por vez e leva em torno de dez minutos com a página
+      aberta. Clicar de novo depois do deploy da correção.
+- [ ] **Decidir: cadastrar meio de pagamento na Voyage.** Sem ele a conta
+      aceita 3 requisições por minuto, e a busca de material de apoio do
+      copiloto usa uma por mensagem — com a turma conversando ao mesmo
+      tempo, parte das respostas sai sem material de apoio, em silêncio. A
+      Voyage informa que a franquia gratuita continua valendo depois do
+      cadastro. Em dashboard.voyageai.com → Billing.
 - [ ] **Abrir um playbook na Biblioteca**, como mentorado, depois do
       clique: tem que aparecer o sumário lateral, as tabelas e os
       diagramas.

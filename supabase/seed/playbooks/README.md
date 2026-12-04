@@ -49,6 +49,8 @@ acrescentar conteúdo, prefira subseção (`### 3.5`) a seção nova no meio.
 2. Depois do deploy, entrar como mentor, abrir **Console da turma** e clicar
    em **Atualizar playbooks**. Isso leva o texto para a Biblioteca e refaz
    os trechos que os copilotos consultam.
+   Vai um playbook por vez e pode levar em torno de dez minutos; se parar
+   no meio, clicar de novo continua de onde parou.
 
 Sem o passo 2 a plataforma continua mostrando a versão anterior: o que ela
 lê é o banco, não o arquivo.

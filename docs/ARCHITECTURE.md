@@ -2832,6 +2832,9 @@ Console da turma. Três decisões:
 - **Embedding antes de tocar no banco, numa chamada só.** Se a Voyage
   falhar, nada mudou. E uma chamada cabe no limite de requisições por
   minuto da conta gratuita, que dez chamadas estourariam.
+  **Correção (§36):** a conta era por requisição e o limite que pegou foi
+  o de tokens. A chamada única nunca passou em produção; hoje vai um
+  playbook por chamada.
 - **Trechos novos entram antes de os antigos saírem.** Falha no meio deixa
   material repetido para o copiloto, nunca material ausente.
 - **O id do documento é preservado.** Links da Biblioteca continuam
@@ -2867,3 +2870,81 @@ recuperar: com cerca de três vezes mais texto por pilar, o piso de
 similaridade (§27.1) passa a ter mais candidatos acima dele. Vale olhar o
 evento `rag` depois da sincronização.
 
+
+
+
+---
+
+## 36. A sincronização dos playbooks falhou no primeiro uso (04/12)
+
+### 36.1 O que aconteceu
+
+Com o PR #40 em produção, o mentor clicou em **Atualizar playbooks** duas
+vezes. As duas chamadas a `POST /api/knowledge/sync-playbooks` terminaram
+em 502. No log da Vercel, a causa:
+
+```
+Voyage embeddings falhou: 429 — reduced rate limits of 3 RPM and 10K TPM
+```
+
+A conta da Voyage está sem meio de pagamento, e nesse estado aceita 3
+requisições e **10 mil tokens por minuto**. A §35.4 desenhou a rota para o
+primeiro limite — uma requisição só — e ignorou o segundo: os dez playbooks
+juntos são cerca de 26 mil palavras, bem acima de 40 mil tokens. A chamada
+não tinha como passar, em tentativa nenhuma.
+
+O que funcionou como desenhado: o embedding vinha antes de qualquer escrita,
+então nada foi apagado nem alterado. A Biblioteca seguiu com o texto antigo.
+
+O erro foi de quem escreveu a rota. O limite de 3 RPM estava anotado em
+`scripts/ingest-playbooks.js`; o de tokens não, e não foi procurado. E a
+rota foi mesclada sem nunca ter sido exercitada contra a Voyage — estava
+declarado como não testado, e o primeiro uso real foi o teste.
+
+### 36.2 A correção
+
+- **Um playbook por chamada.** A rota recebe `{ indice }` e devolve
+  `{ total, titulo, acao, trechos }`. O botão percorre a lista e mostra
+  "Atualizando 3 de 10". O maior playbook tem cerca de 3 mil palavras, que
+  cabem no limite por minuto.
+- **Espera em vez de falha.** Em 429 a função espera 25 segundos e tenta de
+  novo, até cinco vezes. O limite é por minuto; esperar resolve.
+  `VoyageError` passa a carregar o status, para distinguir limite de taxa
+  de qualquer outra falha.
+- **Retomada.** Playbook cujo texto no banco já é igual ao do arquivo, com
+  o mesmo número de trechos, é pulado sem gastar embedding
+  (`acao: "sem_mudanca"`). Um clique repetido continua de onde o anterior
+  parou. Para isso valer, o texto do documento passa a ser a **última**
+  escrita de cada playbook, depois dos trechos.
+- Mantido: embedding antes de tocar no banco, trechos novos antes de os
+  antigos saírem, id do documento preservado.
+
+Com a conta gratuita, a sincronização completa leva em torno de dez
+minutos — cerca de um playbook por minuto. Com meio de pagamento
+cadastrado na Voyage, segundos.
+
+Um teste novo trava as duas coisas: a sincronização é por playbook, e
+nenhum playbook passa de 4.500 palavras de corpus (a 2 tokens por palavra,
+o teto de uma chamada).
+
+E `tests/sync-playbooks.test.ts` roda a sincronização contra um banco e uma
+Voyage de mentira: 429 seguido de sucesso (espera uma vez e conclui), a
+ordem das escritas, o segundo clique pulando sem chamar embedding, e uma
+falha que não é limite de taxa (não espera e não toca no banco). É o teste
+que teria mostrado, antes do merge, que a rota nunca tinha rodado.
+
+### 36.3 O mesmo limite pega a conversa
+
+`embedQuery` roda a cada mensagem do copiloto, para buscar material de
+apoio. Com 3 requisições por minuto na conta inteira, uma turma conversando
+ao mesmo tempo estoura o limite; o turno segue sem material de apoio
+(a degradação da §27), em silêncio. Cadastrar o meio de pagamento na Voyage
+levanta os dois limites, e a própria Voyage informa que a franquia gratuita
+de 200 milhões de tokens continua valendo. É decisão do dono da conta.
+
+### 36.4 O que foi visto e o que não foi
+
+`tsc`, `lint`, `build` e `npm test` (82 testes), incluindo a simulação
+acima. **Ainda não exercitado contra a Voyage de verdade** — não há chave
+nesta sessão. O que a simulação não prova é quantos tokens a Voyage conta
+por playbook; a conferência é o log da Vercel depois do próximo clique.
