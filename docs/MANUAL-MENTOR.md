@@ -98,6 +98,19 @@ pessoa.
 
 ---
 
+### Atualizar os playbooks
+
+No fim do Console da turma há um bloco **Biblioteca** com o botão
+**Atualizar playbooks**. Os playbooks são publicados junto com a
+plataforma, mas o que os mentorados leem e o que os copilotos consultam é
+uma cópia guardada no banco. O botão leva a versão publicada para essa
+cópia.
+
+Clique nele depois de qualquer alteração nos playbooks — e uma vez agora,
+para a versão aprofundada de 04/12 chegar à turma. Leva até um minuto e
+termina com a contagem de playbooks e de trechos. Se falhar, nada é
+apagado: a versão anterior continua no ar e você pode tentar de novo.
+
 ## O ciclo de vida de um participante
 
 ### 1. Chega como prospect

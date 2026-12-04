@@ -13,6 +13,14 @@ const TIPO_LABEL: Record<string, string> = {
   caso: "Caso",
 };
 
+const PILAR_LABEL: Record<string, string> = {
+  CAREER: "Carreira",
+  BUSINESS: "Business Vision",
+  VALUE: "Value Creation",
+  PEOPLE: "People & Relationships",
+  COMMUNICATION: "Communication & Positioning",
+};
+
 export default async function BibliotecaPage() {
   const supabase = await createClient();
   const user = await getAuthUser();
@@ -48,15 +56,20 @@ export default async function BibliotecaPage() {
         <Card className="py-0">
           <CardContent className="px-0">
             <ul>
-              {documents.map((doc) => (
+              {documents.map((doc, index) => (
                 <li key={doc.id} className="border-b border-border last:border-b-0">
                   <Link
                     href={`/biblioteca/${doc.id}`}
-                    className="flex items-center justify-between gap-4 px-6 py-4 outline-none hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-ring/50"
+                    className="flex items-baseline gap-4 px-6 py-5 outline-none hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
-                    <span className="text-sm font-medium text-foreground">{doc.titulo}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {TIPO_LABEL[doc.tipo] ?? doc.tipo}
+                    <span className="w-6 flex-none font-sans text-sm font-bold text-primary">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1 font-serif text-lg leading-snug text-foreground">
+                      {doc.titulo.replace(/^Playbook de /, "")}
+                    </span>
+                    <span className="flex-none text-right font-sans text-[11px] uppercase tracking-widest text-muted-foreground">
+                      {(doc.pilar && PILAR_LABEL[doc.pilar]) ?? TIPO_LABEL[doc.tipo] ?? doc.tipo}
                     </span>
                   </Link>
                 </li>

@@ -1,5 +1,29 @@
 # Checklist de construção humana
 
+## 0000. Playbooks aprofundados — falta um clique seu (04/12)
+
+Os dez playbooks foram reescritos com mais profundidade, ganharam
+diagramas e a Biblioteca passou a exibi-los no visual da marca
+(`docs/ARCHITECTURE.md` §35).
+
+- [ ] **Depois do merge e do deploy: clicar em "Atualizar playbooks".**
+      Entre como mentor → Console da turma → bloco Biblioteca, no fim da
+      página. Sem isso a Biblioteca continua mostrando a versão antiga e os
+      copilotos continuam consultando os trechos antigos. Leva até um
+      minuto. Se der erro, nada é apagado — me mande a mensagem que
+      aparecer.
+- [ ] **Abrir um playbook na Biblioteca**, como mentorado, depois do
+      clique: tem que aparecer o sumário lateral, as tabelas e os
+      diagramas.
+- [ ] **Ler o texto novo.** Triplicou de tamanho e o que entrou é meu:
+      explicações, exemplos, casos ilustrativos (fictícios) e frases
+      prontas. Não acrescentei estatística; as do original não foram
+      reconferidas. Precisa da sua leitura antes de valer como o método.
+- [ ] **Valor: três tipos ou cinco dimensões.** No playbook de geração de
+      valor, a seção 3.1 escreve a conciliação que eu tinha adotado nas
+      skills (as cinco dimensões acham o valor; ele se afirma em receita,
+      custo ou risco). Se a sua decisão for outra, é ali que muda.
+
 ## 000. Consentimento antes do diagnóstico — migration `0009` aplicada (04/12)
 
 O passo de consentimento (`docs/ARCHITECTURE.md` §33) dependia da migration

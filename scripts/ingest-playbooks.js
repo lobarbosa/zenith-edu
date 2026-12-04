@@ -1,4 +1,4 @@
-// Carrega supabase/seed/playbooks/*.txt no corpus (knowledge_documents +
+// Carrega supabase/seed/playbooks/*.md no corpus (knowledge_documents +
 // knowledge_chunks) direto via service_role — sem passar por
 // /api/knowledge/ingest, porque essa rota exige sessão de mentor
 // autenticada e ainda não existe UI (/admin/conhecimento) pra gerar isso;
@@ -8,6 +8,11 @@
 // Chunking espelha src/lib/knowledge/chunking.ts (mesmas constantes) e
 // embedding espelha src/lib/knowledge/embeddings.ts (mesmo modelo) —
 // mantenha os dois em sincronia se um mudar.
+//
+// Este script só CRIA documento que ainda não existe. Para atualizar um
+// playbook já ingerido, o caminho é o botão "Atualizar playbooks" no console
+// do mentor (POST /api/knowledge/sync-playbooks), que troca texto e trechos
+// preservando o id do documento.
 //
 // Uso: node scripts/ingest-playbooks.js
 // Requer no .env.local: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
@@ -98,7 +103,16 @@ async function sb(pathSuffix, options = {}) {
 
 async function ingestOne(entry) {
   const conteudo = fs.readFileSync(path.join(SEED_DIR, entry.file), "utf-8");
-  const chunks = chunkText(conteudo);
+  // Espelha stripForCorpus (src/lib/playbook/parse.ts): a marcação de figura
+  // e o rótulo de destaque não vão para o embedding.
+  const paraCorpus = conteudo
+    .split("\n")
+    .filter((line) => !/^\[\[figura:\s*[\w-]+\]\]$/.test(line.trim()))
+    .map((line) => line.replace(/^>\s*\[!([^\]]+)\]\s*$/, "> $1:").replace(/^:: /, ""))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  const chunks = chunkText(paraCorpus);
 
   console.log(`  chunking: ${chunks.length} trechos`);
   const embeddings = await embedChunks(chunks);

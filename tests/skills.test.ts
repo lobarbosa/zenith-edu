@@ -44,7 +44,7 @@ test("skills: toda fonte existe — playbook do corpus, com a seção citada, ou
   for (const agente of AGENTES) {
     for (const skill of AGENT_SKILLS[agente]) {
       const onde = `${agente}/${skill.id}`;
-      const playbook = skill.fonte.match(/^playbooks\/([\w-]+\.txt) §(\d+)/);
+      const playbook = skill.fonte.match(/^playbooks\/([\w-]+\.md) §(\d+)/);
 
       if (!playbook) {
         assert.match(skill.fonte, /^SPEC-AGENTS\.md §\d+/, `${onde}: fonte desconhecida "${skill.fonte}"`);
@@ -55,7 +55,7 @@ test("skills: toda fonte existe — playbook do corpus, com a seção citada, ou
       assert.ok(manifest.some((m) => m.file === arquivo), `${onde}: ${arquivo} fora do manifest`);
       assert.ok(existsSync(path.join(PLAYBOOKS, arquivo)), `${onde}: ${arquivo} não existe`);
       const texto = readFileSync(path.join(PLAYBOOKS, arquivo), "utf8");
-      assert.match(texto, new RegExp(`^${secao}\\. `, "m"), `${onde}: ${arquivo} não tem a seção ${secao}`);
+      assert.match(texto, new RegExp(`^## ${secao}\\. `, "m"), `${onde}: ${arquivo} não tem a seção ${secao}`);
     }
   }
 });
