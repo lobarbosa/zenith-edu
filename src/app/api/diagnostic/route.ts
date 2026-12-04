@@ -8,6 +8,7 @@ import { synthesizeExecutiveProfile } from "@/lib/agents/executive-profile";
 import { priceUsage } from "@/lib/agents/pricing";
 import { logModelUsage } from "@/lib/agents/usage-log";
 import { normalizeHistory } from "@/lib/agents/history";
+import { hasConsent } from "@/lib/consent";
 
 const anthropic = new Anthropic();
 const CONVERSATION_MODEL = "claude-sonnet-5";
@@ -56,11 +57,28 @@ export async function POST(request: Request) {
   const rawMessage = typeof body.message === "string" ? body.message.trim() : "";
   const hasMessage = rawMessage.length > 0 && rawMessage.length <= MAX_MESSAGE_LENGTH;
 
-  const { data: existingMessages, error: historyError } = await supabase
-    .from("messages")
-    .select("role, content")
-    .eq("session_id", sessionId)
-    .order("created_at", { ascending: true });
+  const [{ data: existingMessages, error: historyError }, { data: consentimento }] =
+    await Promise.all([
+      supabase
+        .from("messages")
+        .select("role, content")
+        .eq("session_id", sessionId)
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("mentees")
+        .select("consentimento_em, consentimento_versao")
+        .eq("id", menteeId)
+        .maybeSingle(),
+    ]);
+
+  // A tela já não abre a conversa sem consentimento; esta é a trava que vale,
+  // porque a rota pode ser chamada sem passar pela tela. Sem registro na
+  // versão em vigor, nenhuma mensagem é gravada nem enviada ao modelo.
+  if (!hasConsent(consentimento)) {
+    return new Response("Autorize o tratamento dos dados para continuar o diagnóstico.", {
+      status: 403,
+    });
+  }
 
   if (historyError) {
     return new Response("Falha ao carregar o histórico.", { status: 500 });

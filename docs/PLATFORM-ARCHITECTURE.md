@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §30) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §33) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -157,7 +157,8 @@ Quatorze tabelas, em quatro grupos. Todas com RLS ativo.
 ### 3.1 Fase 0 — diagnóstico
 
 ```
-mentees                 uma linha por pessoa; papel, turma, identificação
+mentees                 uma linha por pessoa; papel, turma, identificação,
+                        consentimento (data e versão do texto)
 diagnostic_sessions     uma sessão de diagnóstico; bloco atual, status, custo
 messages                mensagens do diagnóstico e dos copilotos
 executive_profiles      Perfil Executivo em JSON, versionado, com status
@@ -294,7 +295,9 @@ A consequência prática é uma pergunta a fazer para cada policy de escrita:
 **que colunas ela deixa a pessoa escolher, e alguma rota ou tela confia
 nessa coluna?** Foi essa pergunta que achou os três buracos fechados pela
 migration `0008`: papel em `mentees`, caminho em `attachments` e tamanho
-de conteúdo em `messages`.
+de conteúdo em `messages`. A `0009` aplicou a mesma pergunta ao registro de
+consentimento antes de ele existir: a policy de insert não deixa a pessoa
+escolher a data nem a versão.
 
 Um ponto segue aberto, registrado e não resolvido: as rotas gravam *como o
 usuário*, então a pessoa consegue inserir direto uma mensagem com
@@ -375,11 +378,37 @@ Quem já concluiu os oito blocos antes do formulário existir **não** é
 devolvido ao começo — a sessão concluída manda mais que o formulário, e o
 lugar de completar é `/conta`.
 
+**Consentimento.** A mesma tela termina com uma caixa de marcação
+obrigatória: a pessoa declara que leu a política de privacidade e autoriza
+o tratamento dos dados que informar, inclusive os sensíveis. É o
+"consentimento explícito, obtido antes do início do primeiro diagnóstico"
+que a política promete — e que até 04/12 não existia em tela nenhuma.
+
+O registro fica em `mentees`: `consentimento_em` e `consentimento_versao`
+(migration `0009`). A versão identifica o texto com que a pessoa concordou
+(`CONSENT_VERSION`, em `src/lib/consent.ts`, a mesma data exibida no rodapé
+da política). Mudar a versão faz quem consentiu com a anterior ser
+perguntado de novo. Três garantias, cada uma com teste:
+
+- **A conversa não roda sem ele.** `/diagnostico` mostra a identificação
+  enquanto não houver consentimento na versão em vigor — inclusive para
+  quem já tinha começado — e `/api/diagnostic` responde 403 antes de gravar
+  mensagem ou chamar o modelo.
+- **Data e versão são do servidor.** O corpo da requisição só diz se a
+  pessoa marcou. O consentimento já registrado não é regravado: vale a data
+  da primeira vez.
+- **A REST API não aceita consentimento pronto.** A policy de insert de
+  `mentees` exige as duas colunas nulas, como já exigia `papel` e aceite.
+
+O mentor vê a data e a versão na ficha, em "Quem é". Revogar é excluir a
+conta, em `/conta` — a linha de `mentees` vai junto.
+
 ### 6.2 Escrita da identificação
 
 `POST /api/mentee/perfil`, com lista fechada de seis campos de texto mais
-data de nascimento e ano de carreira. `papel`, `cohort_id`, `aceito_em` e
-`aceito_por` ficam de fora de propósito. É por isso que não existe policy
+data de nascimento e ano de carreira — e o consentimento, quando o corpo o
+traz marcado (§6.1). `papel`, `cohort_id`, `aceito_em` e `aceito_por` ficam
+de fora de propósito. É por isso que não existe policy
 de UPDATE em `mentees`: a escrita passa por aqui, com admin e lista
 fechada, em vez de por RLS que não sabe restringir coluna.
 

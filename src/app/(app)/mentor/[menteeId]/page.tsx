@@ -101,7 +101,7 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
   const { data: mentee } = await admin
     .from("mentees")
     .select(
-      "id, email, created_at, papel, aceito_em, nome, sobrenome, data_nascimento, cargo, empresa, linkedin, telefone, carreira_inicio_ano, cohorts(nome)"
+      "id, email, created_at, papel, aceito_em, nome, sobrenome, data_nascimento, cargo, empresa, linkedin, telefone, carreira_inicio_ano, consentimento_em, consentimento_versao, cohorts(nome)"
     )
     .eq("id", menteeId)
     .maybeSingle();
@@ -121,6 +121,12 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
     { label: "Carreira desde", value: anosDesde(mentee.carreira_inicio_ano) },
     { label: "LinkedIn", value: mentee.linkedin },
     { label: "Telefone", value: mentee.telefone },
+    {
+      label: "Consentimento",
+      value: mentee.consentimento_em
+        ? `${formatDate(mentee.consentimento_em)} · versão ${mentee.consentimento_versao ?? "—"}`
+        : "não registrado",
+    },
   ];
 
   // Esta é a tela mais pesada do produto — a que o mentor abre antes de cada

@@ -3,23 +3,34 @@ import { MenteeIdentityForm, type MenteeIdentityValues } from "@/components/ment
 
 // Antes do bloco 1. Sem isso o perfil chegava ao mentor identificado por
 // endereço de e-mail, e o agente abria a conversa sem saber com quem fala.
-export function DiagnosticOnboarding({ initial }: { initial: MenteeIdentityValues }) {
+export function DiagnosticOnboarding({
+  initial,
+  jaIdentificado = false,
+}: {
+  initial: MenteeIdentityValues;
+  jaIdentificado?: boolean;
+}) {
   return (
     <main className="shell-narrow px-6 py-12">
       <p className="text-xs font-bold uppercase tracking-widest text-primary">
         Executive Diagnostic
       </p>
       <h1 className="mt-1 font-serif text-3xl font-normal leading-tight text-foreground">
-        Antes de começar
+        {jaIdentificado ? "Antes de continuar" : "Antes de começar"}
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">
-        São oito blocos de conversa sobre a sua trajetória. Comece se apresentando — é o que
-        o seu mentor lê junto com o diagnóstico.
+        {jaIdentificado
+          ? "A conversa trata de assuntos sensíveis — remuneração, liderança, a sua relação com a empresa. Confira os seus dados e autorize o tratamento para seguir de onde parou."
+          : "São oito blocos de conversa sobre a sua trajetória. Comece se apresentando — é o que o seu mentor lê junto com o diagnóstico."}
       </p>
 
       <Card className="mt-8">
         <CardContent>
-          <MenteeIdentityForm initial={initial} submitLabel="Começar o diagnóstico" />
+          <MenteeIdentityForm
+            initial={initial}
+            submitLabel={jaIdentificado ? "Continuar o diagnóstico" : "Começar o diagnóstico"}
+            requireConsent
+          />
         </CardContent>
       </Card>
     </main>

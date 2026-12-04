@@ -2600,3 +2600,83 @@ Consequências a lembrar:
   entrar em Site URL e Redirect URLs do projeto no Supabase.
 
 `tests/landing.test.ts` trava a tabela acima.
+
+## 33. O consentimento que a política prometia e a tela não pedia (04/12)
+
+Achado ao descrever para o dono do produto o caminho que um lead percorre.
+A política de privacidade diz, em "Base legal", que os dados sensíveis da
+conversa são tratados "sob consentimento explícito, obtido antes do início
+do primeiro diagnóstico". Não havia caixa, tela nem registro. A pessoa
+entrava, dizia o nome e começava a falar de remuneração e de como a chefia
+a avalia.
+
+### 33.1 O que entrou
+
+A tela de identificação, que já vinha antes do bloco 1, termina com uma
+caixa de marcação obrigatória e o texto do consentimento, com link para a
+política. Escolhi essa tela, e não uma tela a mais, porque é o último ponto
+antes da conversa e porque cada tela a mais na porta de entrada custa lead.
+
+O registro são duas colunas em `mentees` — `consentimento_em` e
+`consentimento_versao` (migration `0009`). Em `mentees`, e não em tabela
+própria, porque o vínculo é um para um e porque a exclusão de conta já
+apaga a linha: revogar é excluir, que é o que a política diz.
+
+### 33.2 Consentimento que não se prova não serve
+
+Três decisões saem dessa frase.
+
+- **A versão.** Guardar só a data não diz com que texto a pessoa concordou.
+  `CONSENT_VERSION` identifica o texto, a política exibe a mesma data no
+  rodapé, e `hasConsent` só vale na versão em vigor — mudar a constante faz
+  o produto perguntar de novo. É para mudar quando o sentido do texto muda,
+  não quando se corrige uma vírgula.
+- **Quem escreve a data.** O corpo da requisição só carrega um booleano. A
+  data e a versão são postas pelo servidor, e o consentimento já registrado
+  não é regravado: vale a primeira vez.
+- **A REST API.** A mesma pergunta da §29.2 — que colunas a policy deixa a
+  pessoa escolher. Sem mexer na policy de insert, a conta recém-criada
+  gravaria a própria linha com um consentimento de data e versão
+  arbitrárias. A `0009` exige as duas colunas nulas no insert.
+
+### 33.3 A trava é no servidor
+
+A página deixa de abrir a conversa sem consentimento, mas página não é
+trava: `/api/diagnostic` pode ser chamada direto. A rota confere antes de
+gravar a mensagem e antes de chamar o modelo, e responde 403. A leitura do
+consentimento vai em paralelo com a do histórico — não acrescenta uma ida
+ao banco em série a cada turno.
+
+Quem já tinha começado o diagnóstico antes de o passo existir vê a tela de
+identificação de novo, preenchida, com o título "Antes de continuar" e o
+consentimento por dar. Depois de marcar, segue de onde parou.
+
+### 33.4 O que não foi feito
+
+- **Quem já concluiu o diagnóstico não tem consentimento registrado**, e
+  não é perguntado: a sessão concluída continua mandando mais que o
+  formulário. Hoje são contas de teste; se houver pessoa real nessa
+  situação, a decisão do que fazer é de quem responde pelos dados.
+- **O copiloto não confere consentimento.** A política fala em "antes do
+  primeiro diagnóstico", e todo mundo que chega ao copiloto passou por ele —
+  mas quem passou antes de hoje não deixou registro. Estender a trava a
+  `/api/chat` trancaria esses mentorados até consentirem; é decisão de
+  produto.
+- **Revisão jurídica.** O texto do consentimento e a política foram
+  escritos por mim para serem coerentes entre si. Não substituem a leitura
+  de quem responde juridicamente pelo programa — item que já estava no
+  checklist.
+
+### 33.5 Ordem de entrega
+
+A migration vem antes do merge: `/diagnostico` e `/api/mentee/perfil` leem
+as colunas novas, e sem elas quebram. O conector do Supabase desta sessão
+continua ligado a outra conta, então a aplicação é manual. O dono do
+produto aplicou a `0009` pelo SQL Editor em 04/12 e pediu o merge; não
+consegui conferir o banco por leitura direta, e a conferência ficou no
+checklist.
+
+Visto renderizado: a tela de identificação com o consentimento, em
+desktop e em largura de celular, e o envio barrado sem a marcação. Não
+visto: o fluxo com banco de verdade.
+

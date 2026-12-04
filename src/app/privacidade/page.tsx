@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONSENT_VERSION } from "@/lib/consent";
 
 export default function PrivacidadePage() {
   return (
@@ -38,7 +39,9 @@ export default function PrivacidadePage() {
           <p>
             Dados sensíveis compartilhados na conversa — remuneração, avaliação de liderança,
             relação com a empresa, insatisfação profissional — são tratados sob consentimento
-            explícito, obtido antes do início do primeiro diagnóstico.
+            explícito, obtido antes do início do primeiro diagnóstico. O consentimento é
+            registrado com a data e a versão desta política, e pode ser revogado a qualquer
+            momento com a exclusão da conta.
           </p>
         </section>
 
@@ -109,6 +112,10 @@ export default function PrivacidadePage() {
           </p>
         </section>
       </div>
+
+      <p className="mt-12 font-sans text-xs text-muted-foreground">
+        Versão de {CONSENT_VERSION.split("-").reverse().join("/")}.
+      </p>
     </main>
   );
 }

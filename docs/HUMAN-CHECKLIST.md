@@ -1,5 +1,37 @@
 # Checklist de construção humana
 
+## 000. Consentimento antes do diagnóstico — migration `0009` aplicada (04/12)
+
+O passo de consentimento (`docs/ARCHITECTURE.md` §33) dependia da migration
+`0009`, que acrescenta `consentimento_em` e `consentimento_versao` a
+`mentees` e fecha a policy de insert.
+
+- [x] **Aplicar a `0009`** — feito por você em 04/12, pelo SQL Editor.
+- [x] Mesclar e publicar — feito em seguida, a seu pedido.
+- [ ] **Conferir por leitura direta.** Eu não consegui: o conector do
+      Supabase desta sessão segue ligado a outra conta. As duas consultas
+      devem devolver linha:
+      ```sql
+      select column_name, data_type
+      from information_schema.columns
+      where table_name = 'mentees' and column_name like 'consentimento%';
+
+      select with_check
+      from pg_policies
+      where tablename = 'mentees' and policyname = 'mentees_insert_own';
+      ```
+      A primeira lista `consentimento_em` e `consentimento_versao`. O
+      `with_check` da segunda tem que mencionar `consentimento_em`.
+- [ ] **Abrir `/diagnostico` logado como prospect** — é a tela que quebra
+      se a coluna não existir. Tem que aparecer a identificação com a
+      autorização no fim.
+- [ ] **Revisão jurídica** do texto do consentimento (na tela de
+      identificação) e da política em `/privacidade`. Escrevi os dois para
+      serem coerentes entre si; não substitui a leitura de quem responde
+      pelos dados.
+- [ ] Decidir o que fazer com quem já concluiu o diagnóstico sem
+      consentimento registrado, e se o copiloto também deve exigir (§33.4).
+
 ## 00. Estado em 03/12 — produção de volta, rodada de skills e custo na branch
 
 > Esta seção é a mais recente. A seção 0, logo abaixo, fica como registro
