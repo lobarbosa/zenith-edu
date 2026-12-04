@@ -59,6 +59,14 @@ Não é burocracia. É o que faz o seu mentor abrir a sua ficha e ver uma
 pessoa, com nome e cargo, em vez de um endereço de e-mail. Leva menos de
 um minuto e você corrige depois em **Conta**, quando quiser.
 
+No fim dessa tela há uma autorização a marcar. A conversa do diagnóstico
+trata de assuntos sensíveis — remuneração, avaliação de liderança, a sua
+relação com a empresa — e a plataforma só os trata com o seu consentimento.
+Sem marcar, a conversa não começa. A autorização fica registrada com a data
+e a versão da política de privacidade, e você a revoga quando quiser
+excluindo a conta, em **Conta**. Se a política mudar de forma relevante, a
+plataforma pergunta de novo antes de continuar.
+
 ---
 
 ## O Executive Diagnostic

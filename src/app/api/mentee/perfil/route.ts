@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { CONSENT_VERSION, hasConsent } from "@/lib/consent";
 
 // Só estes campos. `papel`, `cohort_id`, `aceito_em` e `aceito_por` ficam
 // de fora de propósito: se o mentorado pudesse escrever neles, se aceitaria
@@ -61,12 +62,21 @@ export async function POST(request: Request) {
 
   const { data: mentee } = await supabase
     .from("mentees")
-    .select("id")
+    .select("id, consentimento_em, consentimento_versao")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (!mentee) {
     return new Response("Mentorado não encontrado.", { status: 404 });
+  }
+
+  // O corpo só diz SE a pessoa consentiu. Quando e a que versão do texto são
+  // dados do servidor — vindos do cliente, o registro não provaria nada. E o
+  // consentimento já registrado nesta versão não é regravado: a data que
+  // vale é a da primeira vez.
+  if ((body as Record<string, unknown>).consentimento === true && !hasConsent(mentee)) {
+    patch.consentimento_em = new Date().toISOString();
+    patch.consentimento_versao = CONSENT_VERSION;
   }
 
   const admin = createAdminClient();

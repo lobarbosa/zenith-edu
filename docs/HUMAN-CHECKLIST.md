@@ -1,5 +1,34 @@
 # Checklist de construção humana
 
+## 000. BLOQUEANTE para o próximo merge — migration `0009` (04/12)
+
+O passo de consentimento antes do diagnóstico está na branch
+(`docs/ARCHITECTURE.md` §32) e **não foi mesclado**: o código lê duas
+colunas que só existem depois desta migration. Mesclar antes quebra
+`/diagnostico` e o salvar de `/conta`.
+
+- [ ] **Aplicar a `0009`.** Dashboard do Supabase → SQL Editor → colar o
+      conteúdo de `supabase/migrations/0009_consentimento.sql` → Run.
+- [ ] **Conferir que pegou** — as duas consultas devem devolver linha:
+      ```sql
+      select column_name, data_type
+      from information_schema.columns
+      where table_name = 'mentees' and column_name like 'consentimento%';
+
+      select with_check
+      from pg_policies
+      where tablename = 'mentees' and policyname = 'mentees_insert_own';
+      ```
+      A primeira lista `consentimento_em` e `consentimento_versao`. O
+      `with_check` da segunda tem que mencionar `consentimento_em`.
+- [ ] Me avisar, para eu abrir o PR e mesclar.
+- [ ] **Revisão jurídica** do texto do consentimento (na tela de
+      identificação) e da política em `/privacidade`. Escrevi os dois para
+      serem coerentes entre si; não substitui a leitura de quem responde
+      pelos dados.
+- [ ] Decidir o que fazer com quem já concluiu o diagnóstico sem
+      consentimento registrado, e se o copiloto também deve exigir (§32.4).
+
 ## 00. Estado em 03/12 — produção de volta, rodada de skills e custo na branch
 
 > Esta seção é a mais recente. A seção 0, logo abaixo, fica como registro
