@@ -1,5 +1,23 @@
 # Checklist de construção humana
 
+## 00000. Depois do stress test (04/12)
+
+Detalhe em `docs/ARCHITECTURE.md` §38. Nada foi corrigido; são decisões suas.
+
+- [ ] **Síntese do perfil sem caminho de volta** (§38.3, item 1) — autorizar
+      o conserto: um botão de "gerar de novo" para o mentor, ou nova
+      tentativa automática.
+- [ ] **Custo no Console para de somar depois de mil linhas** (item 2) —
+      conferir no painel do Supabase (Settings → API → Max rows) e autorizar
+      o conserto da soma.
+- [ ] **Corrida de primeiro acesso** (item 4) — autorizar o conserto.
+- [ ] **Duas sessões de diagnóstico para a mesma pessoa** (item 5) — pede
+      migration com índice único.
+- [ ] **Meio de pagamento na Voyage** — o teste mediu 21 de 24 turnos sem
+      material de apoio no limite gratuito.
+- [ ] Decidir se o equipamento do teste entra no repositório (está fora:
+      teste E2E é item da lista do que não construir sem perguntar).
+
 ## 0000. Playbooks aprofundados — falta um clique seu (04/12)
 
 Os dez playbooks foram reescritos com mais profundidade, ganharam

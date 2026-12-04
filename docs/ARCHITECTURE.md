@@ -3002,3 +3002,110 @@ As legendas conferem com o que os prints mostram. Um ajuste: a do roster
 dizia que cai no e-mail "quem entrou antes dela existir"; o print mostra o
 prospect que ainda não preencheu a identificação, e a legenda passou a
 dizer isso também.
+
+
+---
+
+## 38. Stress test local com os três perfis (04/12)
+
+### 38.1 Como foi feito, e o que isso prova
+
+O app rodou em build de produção (`next build` + `next start`) numa máquina
+de 4 núcleos, contra três serviços de mentira: um Supabase (o de
+`docs/site/fake-supabase`, estendido com as regras de unicidade do schema
+real, latência por consulta e contadores), uma Anthropic (streaming e saída
+estruturada sintéticos) e uma Voyage. Nenhum token real foi gasto e a
+produção não foi tocada. O equipamento ficou fora do repositório — teste
+E2E está na lista do que não construir sem perguntar.
+
+Perfis: anônimo, prospect novo, prospect com perfil em rascunho,
+mentorado, mentorado sem consentimento e mentor. Dados: 8 mentorados (um
+com 3 mil mensagens), 3 prospects concluídos, 40 contas novas, os dez
+playbooks.
+
+**O que isso prova:** o comportamento do código da aplicação — gates,
+ordem de escritas, corridas, degradação quando um serviço falha. **O que
+não prova:** limites da Vercel e cold start, o Supabase real (RLS de
+verdade, pool de conexões, latência), os limites de taxa e o comportamento
+do modelo real, upload de anexo (não exercitado) e a interface no
+navegador (o teste fala HTTP). Os números de vazão são da máquina local e
+servem para comparar entre si, não como capacidade da produção.
+
+### 38.2 O que aguentou
+
+- **Matriz de acesso:** 18 telas e 15 rotas de API para cada um dos seis
+  perfis, mais 14 casos cruzados (mentorado no diagnóstico de outro,
+  prospect validando o próprio perfil, corpo inválido, mensagem de 200 mil
+  caracteres). Nenhum perfil alcançou o que não devia. Os casos de "sessão
+  de outra pessoa" dependem do RLS real, que aqui é imitado.
+- **Telas sob carga:** 1.200 requisições em cada nível, até 256
+  simultâneas, com os três perfis misturados: zero erro. A vazão local
+  satura perto de 100 req/s; a 32 simultâneas, p50 de 275 ms.
+- **Copiloto:** 8 mentorados com 6 turnos cada em paralelo e uma rajada de
+  80 mensagens simultâneas: todas respondidas, todas gravadas, marcador de
+  cache em todo turno.
+- **Ciclo completo:** 20 prospects novos ao mesmo tempo — identificação,
+  consentimento, oito blocos, síntese, validação, aceite, avanço de etapa,
+  primeiro turno do copiloto. Os 20 chegaram ao fim. Duplo clique em
+  validar e em avançar é barrado como desenhado (200 + 404, 200 + 409).
+- **Modelo instável:** com 30% das chamadas devolvendo 529, os 24 turnos
+  completaram — as novas tentativas do SDK absorveram, ao custo de p95 de
+  2,5 s até o primeiro byte.
+
+### 38.3 O que apareceu
+
+Em ordem de importância para a operação:
+
+1. **Síntese do perfil que falha não tem caminho de volta.** Se as três
+   tentativas falham ao fechar o bloco 8, a sessão fica concluída sem
+   perfil. O prospect vê "Aguardando validação", o roster do mentor mostra
+   "Aguardando validação" — e a fila de validação não tem nada dessa
+   pessoa. Nenhuma tela chama `POST /api/profile`, que é o único caminho de
+   recuperação (testado: funciona, quando alguém chama). O alerta do
+   Console só dispara com cinco amostras.
+2. **O custo no Console para de somar depois de mil linhas.**
+   `getCustoPorMentee` lê `agent_runs` sem limite, e a API do Supabase
+   devolve no máximo mil linhas por consulta no padrão. Cada turno do
+   copiloto grava três linhas — o teto chega com cerca de 330 turnos da
+   turma inteira. Reproduzido com o teto ligado: 1.165 linhas, custo real
+   US$ 41,89, Console US$ 40,76; a diferença só cresce. Depende da
+   configuração "Max rows" do projeto, que não foi conferida.
+3. **Voyage na conta gratuita:** com 3 requisições por minuto, 21 de 24
+   turnos saíram sem material de apoio, em silêncio. Com a Voyage sem
+   responder, cada turno espera os 6 s do prazo antes do primeiro byte
+   (6,7 s medidos).
+4. **Corrida de primeiro acesso.** `ensureMentee` e `ensureJourneyState`
+   leem e depois inserem; quando dois pedidos chegam juntos, o segundo
+   estoura a unicidade e a exceção vira 500. Dez contas novas abrindo cinco
+   telas ao mesmo tempo: 13 de 50 respostas com erro. Duplo clique em
+   "Aceitar": o segundo devolve 500 (o estado fica certo). O conserto é
+   reler em caso de conflito.
+5. **Duas abas no diagnóstico criam duas sessões.** Não há unicidade em
+   `diagnostic_sessions.mentee_id`: três aberturas simultâneas deixaram 7
+   de 10 pessoas com três sessões. Três envios simultâneos na mesma sessão
+   gravam a conversa intercalada, pulam bloco e perdem tokens na soma da
+   sessão (5.324 contra 8.632 reais — `agent_runs` guarda o certo).
+6. **Pedido em dobro de síntese ou de artefato paga Opus em dobro.** A
+   guarda "já existe rascunho" é lida antes da chamada; quatro pedidos
+   simultâneos fizeram quatro chamadas a Opus e gravaram uma versão (a
+   unicidade do banco segura a integridade).
+7. **Conversas duplicadas.** Dez primeiras mensagens simultâneas num
+   território novo abriram dez conversas para o mesmo copiloto. O histórico
+   não se perde — é lido por copiloto, não por conversa.
+8. **Modelo fora do ar:** a conexão do turno cai sem mensagem de erro no
+   corpo, a mensagem do usuário fica gravada sem resposta, e a falha não
+   entra em `agent_runs` (só no log) — o Console não enxerga taxa de falha
+   de conversa.
+9. **Enum vai como dica, não como restrição.** O `zodOutputFormat` do SDK
+   instalado (0.124.0) tira `enum` do schema e o escreve na descrição do
+   campo. `nitidez` e `confianca_do_diagnostico` não são restritos pela
+   gramática; se o modelo escrever "média", o zod recusa e a tentativa é
+   refeita. Visto no código do SDK e na requisição que ele monta, não
+   medido contra o modelo real. Alimenta o item 1.
+10. Miúdos: nota do mentor aceita 500 mil caracteres; cada tela faz de 4 a
+    6 idas ao Supabase em série (6 a 14 consultas no total), o que põe um
+    piso de 4 a 6 vezes a latência do banco em toda navegação.
+
+Nada disso foi corrigido aqui: o pedido foi o teste. Os itens 1, 2 e 4 são
+consertos pequenos e sem decisão de produto; o 5 pede migration.
+
