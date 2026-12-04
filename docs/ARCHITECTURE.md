@@ -2948,3 +2948,12 @@ de 200 milhões de tokens continua valendo. É decisão do dono da conta.
 acima. **Ainda não exercitado contra a Voyage de verdade** — não há chave
 nesta sessão. O que a simulação não prova é quantos tokens a Voyage conta
 por playbook; a conferência é o log da Vercel depois do próximo clique.
+
+**Confirmado em produção (04/12).** Com a correção no ar, o mentor
+recarregou o Console, clicou e a sincronização percorreu os dez playbooks
+até a mensagem de conclusão; a Biblioteca passou a exibir o visual novo.
+Nenhum erro no log da Vercel depois do deploy da correção. Um clique feito
+antes de recarregar a página saiu pelo botão antigo e recebeu 400
+("Informe qual playbook atualizar") — sem efeito no banco. O que segue sem
+conferência direta: a contagem de trechos em `knowledge_chunks` e o evento
+`rag` de uma conversa real depois da troca.

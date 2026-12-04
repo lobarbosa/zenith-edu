@@ -6,7 +6,9 @@ Os dez playbooks foram reescritos com mais profundidade, ganharam
 diagramas e a Biblioteca passou a exibi-los no visual da marca
 (`docs/ARCHITECTURE.md` §35).
 
-- [ ] **Depois do merge e do deploy: clicar em "Atualizar playbooks".**
+- [x] **Depois do merge e do deploy: clicar em "Atualizar playbooks".**
+      *(Feito em 04/12, depois da correção da §36 — mensagem de conclusão
+      na tela e Biblioteca no visual novo.)*
       Entre como mentor → Console da turma → bloco Biblioteca, no fim da
       página. Sem isso a Biblioteca continua mostrando a versão antiga e os
       copilotos continuam consultando os trechos antigos. Leva até um
