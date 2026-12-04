@@ -1,19 +1,30 @@
 import { chromium } from "playwright";
-import { readFileSync, mkdirSync } from "node:fs";
+import { readFileSync, mkdirSync, existsSync } from "node:fs";
 
 // A sessão é injetada como cookie porque o browser do container não alcança
 // o Supabase pelo proxy — login pela UI não completa. O token vem de um
 // grant de senha via curl, então o cookie é real, não forjado.
-const env = Object.fromEntries(
-  readFileSync(new URL("../../.env.local", import.meta.url).pathname, "utf8")
-    .split("\n")
-    .filter((l) => l.includes("=") && !l.trim().startsWith("#"))
-    .map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()])
-);
+//
+// Sem `.env.local` (ou com as variáveis já no ambiente), vale o ambiente: é
+// assim que o script roda contra um Supabase local de dados sintéticos, sem
+// nenhuma chave real. SHOTS_MENTOR_EMAIL troca a conta do mentor.
+const envFile = new URL("../../.env.local", import.meta.url).pathname;
+const env = {
+  ...(existsSync(envFile)
+    ? Object.fromEntries(
+        readFileSync(envFile, "utf8")
+          .split("\n")
+          .filter((l) => l.includes("=") && !l.trim().startsWith("#"))
+          .map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()])
+      )
+    : {}),
+  ...process.env,
+};
+const MENTOR_EMAIL = env.SHOTS_MENTOR_EMAIL ?? "lo.debarbosa+mentor@gmail.com";
 
 const SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL;
 const ANON = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const REF = SUPABASE_URL.replace("https://", "").split(".")[0];
+const REF = new URL(SUPABASE_URL).hostname.split(".")[0];
 const PASSWORD = "TShapedTeste2026!";
 const OUT = new URL("../images", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
@@ -45,14 +56,13 @@ function sessionCookies(session) {
   return chunks;
 }
 
-const browser = await chromium.launch({
-  executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-});
+const browser = await chromium.launch();
 
 async function contextFor(email) {
   const ctx = await browser.newContext({
     viewport: { width: 1320, height: 860 },
     deviceScaleFactor: 2,
+    locale: "pt-BR",
     colorScheme: "light",
   });
   await ctx.addCookies(sessionCookies(await sessionFor(email)));
@@ -118,7 +128,7 @@ await shot(prospect, "/", "prospect-home");
 await prospect.close();
 
 // ---------- mentor ----------
-const mentor = await contextFor("lo.debarbosa+mentor@gmail.com");
+const mentor = await contextFor(MENTOR_EMAIL);
 await shot(mentor, "/mentor", "mentor-roster", { full: true });
 await shot(mentor, "/mentor/console", "mentor-console", { full: true });
 await shot(mentor, "/mentor/0855d5be-c6c0-4ea3-8d5f-68c26eab22b1", "mentor-ficha", { full: true });

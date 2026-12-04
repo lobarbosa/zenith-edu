@@ -34,6 +34,11 @@ python3 docs/site/build.py           # HTML
 O `shots.mjs` usa a mesma injeção de cookie da skill `test-as-user` —
 leia ela se algo falhar na autenticação.
 
+**Sem `.env.local`** (a situação normal numa sessão na nuvem): use o
+Supabase de mentira, `docs/site/fake-supabase/`, com dados sintéticos — o
+passo a passo está em `docs/site/README.md`, "Capturar sem credenciais".
+Não peça a service role do banco real para fotografar tela.
+
 Os `.html` gerados ficam fora do repositório (`.gitignore`). Os `.png`
 entram, porque o GitHub os renderiza no markdown.
 

@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §36) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §37) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -72,7 +72,7 @@ de aceite (§6.3). A fronteira do mentor é a variável de ambiente
 `MENTOR_EMAILS`, não uma tabela de permissões — escopo mínimo deliberado
 para um programa com um único consultor.
 
-![A fila de validação do mentor, com o roster acima. Quem preencheu a identificação aparece com nome e cargo; quem entrou antes dela existir cai no e-mail.](images/mentor-roster.png)
+![A fila de validação do mentor, com o roster acima. Quem preencheu a identificação aparece com nome e cargo; quem ainda não preencheu — ou entrou antes dela existir — cai no e-mail.](images/mentor-roster.png)
 
 ---
 

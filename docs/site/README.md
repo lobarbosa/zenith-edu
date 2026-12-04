@@ -31,3 +31,25 @@ python3 docs/site/build.py      # HTML
 `shots.mjs` esconde o selo de dev do Next e troca os e-mails pessoais reais
 do roster por endereços de exemplo — os prints vão para documentação que
 pode ser compartilhada.
+
+## Capturar sem credenciais
+
+`shots.mjs` aceita as variáveis no ambiente, então roda contra o banco real
+(com `.env.local`) ou contra `fake-supabase/`, que serve dados sintéticos
+(Ana Ribeiro, Rafael Tavares, Carolina Menezes) e não precisa de chave
+nenhuma. É o caminho para quando não há `.env.local` — e o que evita pôr
+dado real de pessoa em documentação que vai para cliente.
+
+```bash
+node docs/site/fake-supabase/server.mjs &          # :54321
+export NO_PROXY=127.0.0.1,localhost
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=anon-fake \
+  SUPABASE_SERVICE_ROLE_KEY=service-role-fake MENTOR_EMAILS=mentor@exemplo.com npm run dev &
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=anon-fake \
+  SHOTS_MENTOR_EMAIL=mentor@exemplo.com node docs/site/shots.mjs
+```
+
+Reinicie o servidor de mentira antes de cada rodada: a captura de
+`/diagnostico` cria uma sessão e o estado fica na memória. `shots.mjs`
+precisa achar o `playwright`; quando ele não está no projeto, um link
+temporário em `docs/site/node_modules/` resolve — apague depois.

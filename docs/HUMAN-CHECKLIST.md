@@ -6,7 +6,9 @@ Os dez playbooks foram reescritos com mais profundidade, ganharam
 diagramas e a Biblioteca passou a exibi-los no visual da marca
 (`docs/ARCHITECTURE.md` §35).
 
-- [ ] **Depois do merge e do deploy: clicar em "Atualizar playbooks".**
+- [x] **Depois do merge e do deploy: clicar em "Atualizar playbooks".**
+      *(Feito em 04/12, depois da correção da §36 — mensagem de conclusão
+      na tela e Biblioteca no visual novo.)*
       Entre como mentor → Console da turma → bloco Biblioteca, no fim da
       página. Sem isso a Biblioteca continua mostrando a versão antiga e os
       copilotos continuam consultando os trechos antigos. Leva até um
@@ -119,9 +121,9 @@ logada.
 - [ ] Passar pelas telas logadas no visual novo — como prospect, como
       mentorado e como mentor — e me dizer onde algo ficou ilegível, pesado
       ou fora do tom da apresentação.
-- [ ] Os prints dos três documentos ainda são da interface branca. Para eu
-      regenerar preciso de um `.env.local` nesta sessão; ou rode
-      `node docs/site/shots.mjs` aí.
+- [x] Os prints dos três documentos eram da interface branca. *(Refeitos em
+      04/12 com dados sintéticos, sem credenciais — `docs/ARCHITECTURE.md`
+      §37.)*
 
 **Três divergências entre prompt e playbook** que achei ao montar as
 skills (`SPEC-AGENTS.md` §15). Não bloqueiam; são suas:
