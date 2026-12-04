@@ -8,7 +8,7 @@ import { synthesizeExecutiveProfile } from "@/lib/agents/executive-profile";
 import { priceUsage } from "@/lib/agents/pricing";
 import { logModelUsage } from "@/lib/agents/usage-log";
 import { normalizeHistory } from "@/lib/agents/history";
-import { hasConsent } from "@/lib/consent";
+import { CONSENT_COLUMNS, CONSENT_REQUIRED_MESSAGE, hasConsent } from "@/lib/consent";
 
 const anthropic = new Anthropic();
 const CONVERSATION_MODEL = "claude-sonnet-5";
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
         .order("created_at", { ascending: true }),
       supabase
         .from("mentees")
-        .select("consentimento_em, consentimento_versao")
+        .select(CONSENT_COLUMNS)
         .eq("id", menteeId)
         .maybeSingle(),
     ]);
@@ -75,9 +75,7 @@ export async function POST(request: Request) {
   // porque a rota pode ser chamada sem passar pela tela. Sem registro na
   // versão em vigor, nenhuma mensagem é gravada nem enviada ao modelo.
   if (!hasConsent(consentimento)) {
-    return new Response("Autorize o tratamento dos dados para continuar o diagnóstico.", {
-      status: 403,
-    });
+    return new Response(CONSENT_REQUIRED_MESSAGE, { status: 403 });
   }
 
   if (historyError) {

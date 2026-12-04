@@ -2661,7 +2661,7 @@ consentimento por dar. Depois de marcar, segue de onde parou.
   primeiro diagnóstico", e todo mundo que chega ao copiloto passou por ele —
   mas quem passou antes de hoje não deixou registro. Estender a trava a
   `/api/chat` trancaria esses mentorados até consentirem; é decisão de
-  produto.
+  produto. *(Decidido e feito no mesmo dia — §34.)*
 - **Revisão jurídica.** O texto do consentimento e a política foram
   escritos por mim para serem coerentes entre si. Não substituem a leitura
   de quem responde juridicamente pelo programa — item que já estava no
@@ -2679,4 +2679,56 @@ checklist.
 Visto renderizado: a tela de identificação com o consentimento, em
 desktop e em largura de celular, e o envio barrado sem a marcação. Não
 visto: o fluxo com banco de verdade.
+
+## 34. O copiloto também exige o consentimento (04/12)
+
+Decisão do dono do produto, tomada sobre a pendência da §33.4: a trava do
+diagnóstico passa a valer no copiloto. Com isso some o caso que tinha
+ficado aberto — quem concluiu o diagnóstico antes de o passo existir não
+tinha registro e seguia conversando.
+
+### 34.1 Onde trava
+
+- **`/api/chat`** responde 403 antes de rotear, gravar a mensagem ou chamar
+  o modelo. A leitura do consentimento vai no mesmo `Promise.all` do
+  histórico e da jornada — nenhuma ida ao banco a mais em série.
+- **`/api/attachments`** responde 403 antes de o arquivo ir para o Storage.
+  Um arquivo é dado entregue à plataforma tanto quanto uma mensagem.
+
+Geração de artefato (`/api/artifact`) ficou de fora: ela não recebe dado
+novo, trabalha sobre a conversa que já existe. Se a leitura jurídica for
+de que o tratamento também pede a trava, é uma linha.
+
+### 34.2 Onde a pessoa consente
+
+A rota recusar não basta — sem um lugar para consentir, o mentorado
+escreveria uma mensagem e receberia um erro. A tela `/copiloto` e o painel
+do widget mostram a autorização no lugar da conversa enquanto não houver
+registro, com o mesmo texto do diagnóstico. Depois de marcar, a conversa
+abre no mesmo lugar.
+
+O painel descobre o consentimento na primeira abertura, junto com o
+histórico, pelo mesmo motivo de antes: o layout roda em toda navegação e
+não paga consulta que só interessa a quem abre o copiloto.
+
+`POST /api/mentee/consentimento` registra. Ela e `/api/mentee/perfil`
+gravam pelo mesmo `consentPatch()`: data e versão do servidor, primeira
+data preservada.
+
+### 34.3 Um texto, um arquivo
+
+A versão identifica o texto com que a pessoa concordou. Com dois lugares
+exibindo o consentimento, duas cópias do parágrafo divergiriam no dia em
+que alguém editasse só uma — e a versão passaria a apontar para dois textos.
+O parágrafo mora em `src/components/consent-checkbox.tsx` e um teste falha
+se a frase aparecer em outro arquivo.
+
+### 34.4 Efeito imediato
+
+Todo mentorado já aceito no programa vê a autorização na próxima vez que
+abrir o copiloto. É uma marcação e um clique, uma vez. Sem migration: as
+colunas são as da `0009`.
+
+Visto renderizado: a autorização na tela e no painel estreito. Não visto:
+o fluxo com banco de verdade.
 

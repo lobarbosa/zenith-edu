@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ConsentCheckbox } from "@/components/consent-checkbox";
 import type { MenteeIdentityValues } from "@/lib/mentee-identity";
 
 export type { MenteeIdentityValues };
@@ -109,33 +109,8 @@ export function MenteeIdentityForm({
       </div>
 
       {requireConsent && (
-        <div className="flex items-start gap-3 border-t border-border pt-5">
-          <input
-            id="identidade-consentimento"
-            name="consentimento"
-            type="checkbox"
-            required
-            checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
-            className="mt-1 size-4 flex-none accent-primary outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-          />
-          <label
-            htmlFor="identidade-consentimento"
-            className="font-serif text-sm leading-relaxed text-foreground"
-          >
-            Li a{" "}
-            <Link
-              href="/privacidade"
-              target="_blank"
-              className="text-primary hover:underline"
-            >
-              Política de privacidade
-            </Link>{" "}
-            e autorizo o tratamento dos dados que eu informar aqui e na conversa — inclusive
-            os sensíveis, como remuneração, avaliação de liderança e relação com a empresa —
-            para conduzir o diagnóstico, gerar o meu Perfil Executivo e dar contexto ao
-            mentor. Posso revogar a qualquer momento excluindo a conta.
-          </label>
+        <div className="border-t border-border pt-5">
+          <ConsentCheckbox id="identidade-consentimento" checked={consent} onChange={setConsent} />
         </div>
       )}
 
