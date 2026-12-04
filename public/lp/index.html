@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-Shaped Executive™ | Programa de 6 meses para especialistas técnicos</title>
+<meta name="description" content="Você chegou ao topo da curva técnica. A próxima curva é outra. Um programa de seis meses para especialistas técnicos que querem ser avaliados por decisão, não por entrega.">
+<link rel="canonical" href="https://tshapedexecutive.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="T-Shaped Executive™">
+<meta property="og:description" content="Você chegou ao topo da curva técnica. A próxima curva é outra.">
+<meta property="og:url" content="https://tshapedexecutive.com.br/">
+<meta property="og:image" content="https://tshapedexecutive.com.br/lp/img/hero.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* Plano: mesma identidade do deck comercial. Preto editorial, serifa Spectral, rótulos em caixa alta
+   espaçada, um único acento verde-lima. Coluna de 1160px, texto à esquerda, fotos sangrando à direita. */
+:root{
+  color-scheme:dark;
+  --bg:#0E0E0E; --panel:#17181A; --line:#2A2A26; --mute:#96968E; --ink:#F4F4F0; --lime:#CDDA7E;
+  --serif:'Spectral',Georgia,'Times New Roman',serif;
+  --sans:'Helvetica Neue',Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-weight:400;text-wrap:balance;letter-spacing:-.005em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+.lbl{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+.lbl.q{color:var(--mute);font-weight:500}
+.rule{display:block;width:44px;height:2px;background:var(--lime);margin-bottom:28px}
+.lime{color:var(--lime)}
+.sec{padding:112px 0;border-top:1px solid var(--line)}
+.sec-alt{background:var(--panel)}
+.h2{font-size:clamp(28px,3.6vw,44px);line-height:1.18;max-width:21ch}
+.lead{color:var(--mute);max-width:58ch;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:17px 26px;border:1px solid var(--lime);transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+.btn-fill{background:var(--lime);color:#0E0E0E}
+.btn-fill:hover{background:#DDE89A;transform:translateY(-2px)}
+.btn-line{color:var(--lime)}
+.btn-line:hover{background:var(--lime);color:#0E0E0E}
+/* entradas: o estado de repouso é visível; o script só esconde o que ainda está abaixo da dobra */
+.rv{transition:opacity .9s var(--ease),transform .9s var(--ease),clip-path 1.1s var(--ease);transition-delay:var(--d,0s)}
+.rv.wait{opacity:0;transform:translateY(22px)}
+.rv.ph.wait{opacity:1;transform:none;clip-path:inset(0 0 100% 0)}
+.rv.ph{clip-path:inset(0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:720px){body{font-size:17px}.wrap{padding:0 20px}.sec{padding:76px 0}}
+</style>
+</head>
+<body>
+
+<style>
+.prog{position:fixed;top:0;left:0;right:0;height:2px;background:var(--lime);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+.nav{position:sticky;top:0;z-index:50;background:rgba(14,14,14,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav .btn{padding:11px 16px;font-size:11px}
+@media (max-width:900px){.nav-links{display:none}}
+</style>
+<div class="prog" id="prog"></div>
+<header class="nav">
+  <div class="wrap">
+    <a href="#topo" class="lbl" style="text-decoration:none">T-Shaped Executive™</a>
+    <nav class="nav-links" aria-label="Seções">
+      <a href="#curvas">As duas curvas</a>
+      <a href="#metodo">Método</a>
+      <a href="#portal">Portal</a>
+      <a href="#quem">Quem conduz</a>
+      <a href="#proximo">Diagnostic</a>
+    </nav>
+    <a class="btn btn-line" href="#proximo">Agendar Diagnostic</a>
+  </div>
+</header>
+
+<style>
+.hero-top{position:relative;overflow:hidden}
+.hero-top>.wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);min-height:640px}
+.hero-txt{padding:96px 0 88px;position:relative;z-index:2}
+.hero h1{font-size:clamp(38px,5.4vw,68px);line-height:1.1;max-width:13ch;margin-bottom:28px}
+.hero p.sub{color:var(--mute);max-width:44ch;font-size:19px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+.hero-note{font-family:var(--sans);font-size:12px;color:var(--mute);margin-top:16px;letter-spacing:.02em}
+.hero-ph{position:absolute;top:0;bottom:0;right:0;width:50%;z-index:1}
+.hero-ph img{width:100%;height:100%;object-fit:cover;object-position:60% 18%;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 26%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 26%);mask-composite:intersect}
+.hero-in>*{animation:rise 1s var(--ease) both}
+.hero-in>*:nth-child(2){animation-delay:.1s}.hero-in>*:nth-child(3){animation-delay:.22s}.hero-in>*:nth-child(4){animation-delay:.34s}.hero-in>*:nth-child(5){animation-delay:.46s}.hero-in>*:nth-child(6){animation-delay:.56s}
+.hero-ph{animation:fade 1.6s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.facts{border-top:1px solid var(--line);position:relative;z-index:2;background:var(--bg)}
+.facts .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+.fact{padding:30px 0;display:flex;align-items:baseline;gap:16px}
+.fact+.fact{border-left:1px solid var(--line);padding-left:32px}
+.fact b{font-weight:400;font-size:44px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
+@media (max-width:860px){
+  .hero-top>.wrap{grid-template-columns:1fr;min-height:0}
+  .hero-ph{position:relative;width:auto;height:340px}
+  .hero-ph img{object-position:50% 16%;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 45%);mask-image:linear-gradient(to top,transparent 0,#000 45%)}
+  .hero-txt{padding:8px 0 64px;margin-top:-56px}
+  .facts .wrap{grid-template-columns:1fr}
+  .fact{padding:20px 0}.fact+.fact{border-left:0;border-top:1px solid var(--line);padding-left:0}
+}
+</style>
+<section class="hero" id="topo">
+  <div class="hero-top">
+  <div class="hero-ph"><img src="/lp/img/hero.jpg" alt="Leonardo Barbosa, de perfil, olhando para a direita"></div>
+  <div class="wrap">
+    <div class="hero-txt hero-in">
+      <p class="lbl q" style="margin-bottom:36px">Programa de 6 meses · Founding Cohort</p>
+      <span class="rule"></span>
+      <h1>Você chegou ao topo da curva técnica. <span class="lime">A próxima curva é outra.</span></h1>
+      <p class="sub">Um programa de seis meses para especialistas técnicos que querem ser avaliados por decisão, não por entrega.</p>
+      <div class="hero-cta">
+        <a class="btn btn-fill" href="#proximo">Agendar o Executive Diagnostic™</a>
+        <a class="btn btn-line" href="#leitura">Ver em que curva você está</a>
+      </div>
+      <p class="hero-note">Conduzido por Leonardo Barbosa. Turma de 5 a 8 pessoas.</p>
+    </div>
+  </div>
+  </div>
+  <div class="facts">
+    <div class="wrap">
+      <div class="fact"><b>6</b><span class="lbl q">Meses de percurso</span></div>
+      <div class="fact"><b>5–8</b><span class="lbl q">Pessoas por turma</span></div>
+      <div class="fact"><b>1</b><span class="lbl q">Etapa por mês</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="mq" data-dir="1" aria-hidden="true"><div class="mq-t"><span>FIND<i>→</i>UNDERSTAND<i>→</i>CREATE<i>→</i>LEAD<i>→</i>INFLUENCE<i>→</i><b>MOVE</b><i>→</i></span><span>FIND<i>→</i>UNDERSTAND<i>→</i>CREATE<i>→</i>LEAD<i>→</i>INFLUENCE<i>→</i><b>MOVE</b><i>→</i></span><span>FIND<i>→</i>UNDERSTAND<i>→</i>CREATE<i>→</i>LEAD<i>→</i>INFLUENCE<i>→</i><b>MOVE</b><i>→</i></span><span>FIND<i>→</i>UNDERSTAND<i>→</i>CREATE<i>→</i>LEAD<i>→</i>INFLUENCE<i>→</i><b>MOVE</b><i>→</i></span></div></div>
+
+<style>
+.curv{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:72px;align-items:center}
+.curv blockquote{border-left:1px solid var(--line);padding-left:24px;margin-top:36px;color:var(--mute)}
+.curv blockquote em{color:var(--ink);display:block;margin-top:10px}
+.leg{display:grid;gap:4px;margin-top:36px}
+.leg button{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 12px;margin-left:-12px;font-size:16px;color:var(--mute);transition:color .25s,background .25s}
+.leg button i{width:28px;height:2px;background:var(--mute);flex:none;transition:width .3s var(--ease)}
+.leg button[data-c="2"] i{background:var(--lime)}
+.leg button:hover,.leg button.on{color:var(--ink);background:rgba(255,255,255,.03)}
+.leg button.on i{width:44px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:var(--sans);font-size:11px;letter-spacing:.18em;fill:var(--mute)}
+.chart path.c{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 2.2s var(--ease),opacity .35s}
+.chart path.c1{stroke:var(--mute)}
+.chart path.c2{stroke:var(--lime);transition-delay:.5s,0s}
+.chart[data-hl="1"] .c2,.chart[data-hl="1"] .here2{opacity:.18}
+.chart[data-hl="2"] .c1,.chart[data-hl="2"] .here{opacity:.18}
+.here,.here2{transition:opacity .35s}
+.here circle.p{animation:pulse 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+@media (max-width:860px){.curv{grid-template-columns:1fr;gap:44px}.chart text{font-size:22px;letter-spacing:.12em}}
+</style>
+<section class="sec" id="curvas">
+  <div class="wrap curv">
+    <div class="rv">
+      <p class="lbl" style="margin-bottom:24px">O ponto de partida</p>
+      <h2 class="h2">Depois de certo ponto, a curva achata.</h2>
+      <blockquote>Você estuda o mesmo tanto e o retorno cai. Não porque você piorou.
+        <em>Porque o mercado passou a te avaliar por outra coisa.</em></blockquote>
+      <div class="leg" role="group" aria-label="Destacar curva">
+        <button type="button" data-c="1"><i></i>Profundidade técnica. Achata.</button>
+        <button type="button" data-c="2"><i></i>Negócio, pessoas, influência. Não achata.</button>
+      </div>
+    </div>
+    <div class="chart rv" id="chart" data-hl="0">
+      <svg viewBox="0 0 900 540" role="img" aria-label="Duas curvas de retorno ao longo do tempo: a técnica achata, a de negócio continua subindo">
+        <line x1="70" y1="40" x2="70" y2="470" stroke="#2A2A26" stroke-width="2"/>
+        <line x1="70" y1="470" x2="870" y2="470" stroke="#2A2A26" stroke-width="2"/>
+        <text x="70" y="24">RETORNO</text>
+        <text x="70" y="506">TEMPO · ESFORÇO</text>
+        <path class="c c1" pathLength="1" d="M70 452 C 230 440, 300 210, 470 186 S 760 172, 870 170"/>
+        <path class="c c2" pathLength="1" d="M70 464 C 400 462, 520 410, 640 290 S 800 96, 870 62"/>
+        <g class="here">
+          <circle class="p" cx="560" cy="178" r="6" fill="#F4F4F0"/>
+          <circle cx="560" cy="178" r="6" fill="#F4F4F0"/>
+          <text x="560" y="150" text-anchor="middle" style="fill:#F4F4F0">VOCÊ ESTÁ AQUI</text>
+        </g>
+        <g class="here2">
+          <circle cx="870" cy="62" r="6" fill="#CDDA7E"/>
+          <text x="858" y="42" text-anchor="end" style="fill:#CDDA7E">A PRÓXIMA CADEIRA</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+.cost{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:64px}
+.cost div{border-top:1px solid var(--line);padding-top:24px;transition:border-color .4s}
+.cost div:hover{border-color:var(--lime)}
+.cost b{display:block;font-weight:400;font-size:40px;line-height:1;color:var(--lime);margin-bottom:22px;font-variant-numeric:tabular-nums}
+.cost p{max-width:30ch}
+@media (max-width:860px){.cost{grid-template-columns:1fr;gap:32px;margin-top:44px}}
+</style>
+<section class="sec sec-alt">
+  <div class="wrap">
+    <p class="lbl rv" style="margin-bottom:24px">O custo de ficar</p>
+    <h2 class="h2 rv" style="max-width:24ch">Ficar na primeira curva não é estabilidade. É um preço pago em silêncio.</h2>
+    <div class="cost">
+      <div class="rv"><b>01</b><p>Você é chamado para executar. A decisão acontece em outra sala.</p></div>
+      <div class="rv" style="--d:.12s"><b>02</b><p>Sua senioridade cresce e seu salário passa a subir por inflação.</p></div>
+      <div class="rv" style="--d:.24s"><b>03</b><p>A cadeira que você queria é ocupada por alguém que explica melhor o negócio.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.def h2{font-size:clamp(30px,4.2vw,52px);line-height:1.16;max-width:24ch}
+.tee{margin-top:72px}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pil{position:relative;text-align:left;padding:20px 20px 22px;border:1px solid var(--line);background:var(--panel);min-height:138px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;transition:background .35s var(--ease),color .35s var(--ease),border-color .35s,transform .35s var(--ease)}
+.pil .n{font-family:var(--sans);font-size:11px;letter-spacing:.18em;color:var(--mute);transition:color .35s}
+.pil .t{font-family:var(--sans);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.35}
+.pil:hover{border-color:var(--lime);transform:translateY(-3px)}
+.pil[aria-selected="true"]{background:var(--lime);border-color:var(--lime);color:#0E0E0E}
+.pil[aria-selected="true"] .n{color:#0E0E0E}
+.stem{width:min(560px,100%);margin:0 auto;border:1px solid var(--line);border-top:0;background:var(--panel);padding:36px 36px 32px;position:relative}
+.stem-body{min-height:150px}
+.stem-body h3{font-size:26px;line-height:1.25;margin-bottom:14px}
+.stem-body p{color:var(--mute)}
+.stem-body.sw{animation:sw .5s var(--ease)}
+@keyframes sw{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stem-foot{border-top:1px solid var(--line);margin-top:28px;padding-top:20px;font-size:15px;color:var(--mute)}
+.stem-foot .lbl{display:block;margin-bottom:8px}
+@media (max-width:860px){.bar{grid-template-columns:1fr 1fr}.pil{min-height:112px}.stem{padding:28px 22px}}
+</style>
+<section class="sec def" id="pilares">
+  <div class="wrap">
+    <p class="lbl rv" style="margin-bottom:24px">A definição</p>
+    <span class="rule rv"></span>
+    <h2 id="defH">T-Shaped Executive não é o técnico que aprendeu negócio. <span class="lime">É o técnico que passou a ser lido como decisor.</span></h2>
+    <p class="lead rv">A haste vertical continua sendo sua profundidade. A barra horizontal é o que faz ela valer. Uma sem a outra não move cadeira. Toque em cada pilar.</p>
+    <div class="tee rv">
+      <p class="lbl q" style="margin-bottom:14px">A barra horizontal</p>
+      <div class="bar" role="tablist" aria-label="Os quatro pilares">
+        <button class="pil" role="tab" aria-selected="true" data-i="0"><span class="n">01</span><span class="t">Business Vision</span></button>
+        <button class="pil" role="tab" aria-selected="false" data-i="1"><span class="n">02</span><span class="t">Value Creation</span></button>
+        <button class="pil" role="tab" aria-selected="false" data-i="2"><span class="n">03</span><span class="t">People &amp; Relationships</span></button>
+        <button class="pil" role="tab" aria-selected="false" data-i="3"><span class="n">04</span><span class="t">Communication &amp; Positioning</span></button>
+      </div>
+      <div class="stem">
+        <div class="stem-body" id="pilBody" role="tabpanel">
+          <h3>Ler o negócio antes de ler o requisito.</h3>
+          <p>Receita, custo, margem e eficiência. Quando você entende a conta, muda o valor percebido do seu trabalho.</p>
+        </div>
+        <div class="stem-foot"><span class="lbl">A haste vertical</span>Sua profundidade técnica continua sendo a base. É a barra horizontal que faz ela valer.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.met-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.met-head h2 em{display:block;font-size:.5em;color:var(--mute);margin-top:12px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:56px}
+.io div{border:1px solid var(--line);padding:16px 20px;display:flex;gap:16px;align-items:baseline;font-size:16px}
+.io div:last-child{border-color:var(--lime)}
+.track{position:relative;display:grid;grid-template-columns:repeat(6,1fr);margin-top:44px}
+.track::before,.track i{content:"";position:absolute;left:8.33%;top:39px;height:1px;background:var(--line);width:83.34%}
+.track i{background:var(--lime);width:0;transition:width .7s var(--ease)}
+.stp{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 4px 10px;color:var(--mute);transition:color .3s}
+.stp .m{font-family:var(--sans);font-size:11px;letter-spacing:.18em}
+.stp .dot{width:15px;height:15px;border-radius:50%;border:1px solid var(--mute);background:var(--panel);position:relative;z-index:1;transition:background .35s,border-color .35s,transform .35s var(--ease)}
+.stp .nm{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.14em}
+.stp:hover{color:var(--ink)}
+.stp.done .dot{background:var(--lime);border-color:var(--lime)}
+.stp[aria-selected="true"]{color:var(--lime)}
+.stp[aria-selected="true"] .dot{background:var(--lime);border-color:var(--lime);transform:scale(1.5)}
+.stp-panel{margin-top:28px;border:1px solid var(--line);background:var(--bg);padding:40px;display:grid;grid-template-columns:auto 1fr auto;gap:40px;align-items:center;min-height:180px}
+.stp-panel .big{font-size:84px;line-height:.9;color:var(--lime);font-variant-numeric:tabular-nums}
+.stp-panel h3{font-size:30px;line-height:1.2;max-width:26ch}
+.stp-panel .ph{margin-top:14px}
+.stp-panel .tag{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--lime);color:var(--lime);padding:9px 12px;white-space:nowrap}
+.stp-panel .tag[hidden]{display:none}
+.stp-panel.sw>*{animation:sw .5s var(--ease)}
+.met-nav{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+.met-nav button{width:46px;height:46px;border:1px solid var(--line);font-family:var(--sans);font-size:18px;transition:border-color .25s,color .25s}
+.met-nav button:hover{border-color:var(--lime);color:var(--lime)}
+@media (max-width:860px){
+  .io{grid-template-columns:1fr}.io div{flex-direction:column;gap:6px}
+  .track{grid-template-columns:repeat(3,1fr);row-gap:18px}.track::before,.track i{display:none}
+  .stp-panel{grid-template-columns:1fr;gap:18px;padding:28px 22px}.stp-panel .big{font-size:60px}.stp-panel .tag{justify-self:start}
+}
+</style>
+<section class="sec sec-alt" id="metodo">
+  <div class="wrap">
+    <div class="met-head rv">
+      <div>
+        <p class="lbl" style="margin-bottom:24px">O método · seis etapas, seis meses</p>
+        <span class="rule"></span>
+        <h2 class="h2">Next Chair Method™ <em>Estrutura fixa. Caminho personalizado.</em></h2>
+      </div>
+    </div>
+    <div class="io rv">
+      <div><span class="lbl">Entrada</span><span>Executive Diagnostic™. Onde você está nas duas curvas.</span></div>
+      <div><span class="lbl">Saída</span><span>Executive Movement Plan. Cadeira, lacunas e provas.</span></div>
+    </div>
+    <div class="track rv" role="tablist" aria-label="Etapas do método" id="track">
+      <i id="trackFill"></i>
+      <button class="stp" role="tab" aria-selected="true" data-i="0"><span class="m">MÊS 1</span><span class="dot"></span><span class="nm">FIND</span></button>
+      <button class="stp" role="tab" aria-selected="false" data-i="1"><span class="m">MÊS 2</span><span class="dot"></span><span class="nm">UNDERSTAND</span></button>
+      <button class="stp" role="tab" aria-selected="false" data-i="2"><span class="m">MÊS 3</span><span class="dot"></span><span class="nm">CREATE</span></button>
+      <button class="stp" role="tab" aria-selected="false" data-i="3"><span class="m">MÊS 4</span><span class="dot"></span><span class="nm">LEAD</span></button>
+      <button class="stp" role="tab" aria-selected="false" data-i="4"><span class="m">MÊS 5</span><span class="dot"></span><span class="nm">INFLUENCE</span></button>
+      <button class="stp" role="tab" aria-selected="false" data-i="5"><span class="m">MÊS 6</span><span class="dot"></span><span class="nm">MOVE</span></button>
+    </div>
+    <div class="stp-panel rv" id="stpPanel" role="tabpanel">
+      <div class="big" id="stpN">01</div>
+      <div>
+        <h3 id="stpT">Qual é a próxima cadeira e o que ela realmente exige de você.</h3>
+        <p class="lbl q ph" id="stpP">Fase 1 · Ler o negócio e provar valor</p>
+      </div>
+      <span class="tag" id="stpTag" hidden>Encontro presencial com a turma</span>
+    </div>
+    <div class="met-nav">
+      <button type="button" id="stpPrev" aria-label="Etapa anterior">←</button>
+      <button type="button" id="stpNext" aria-label="Próxima etapa">→</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.inc{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-top:60px}
+.inc div{border-top:1px solid var(--line);padding-top:22px}
+.inc .lbl{display:block;margin-bottom:14px}
+.inc p{font-size:16px;color:var(--mute)}
+@media (max-width:860px){.inc{grid-template-columns:1fr 1fr;gap:28px}}
+@media (max-width:520px){.inc{grid-template-columns:1fr}}
+</style>
+<section class="sec">
+  <div class="wrap">
+    <p class="lbl rv" style="margin-bottom:24px">O que está incluído</p>
+    <h2 class="h2 rv">Seis meses de percurso, quatro camadas de apoio.</h2>
+    <div class="inc">
+      <div class="rv"><span class="lbl">Encontros</span><p>Um encontro principal por mês com a turma inteira, mais aplicação prática no intervalo.</p></div>
+      <div class="rv" style="--d:.1s"><span class="lbl">1:1 e Hot Seats</span><p>Sessões individuais e casos reais da turma trabalhados ao vivo, com o seu caso incluído.</p></div>
+      <div class="rv" style="--d:.2s"><span class="lbl">Mapas e playbooks</span><p>Três mapas de diagnóstico e os playbooks de cada etapa do método, para usar no trabalho real.</p></div>
+      <div class="rv" style="--d:.3s"><span class="lbl">AI OS</span><p>Copilotos de IA que continuam o trabalho entre os encontros, sem você esperar o próximo mês.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.portal{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:start}
+.portal .aside{border-left:1px solid var(--lime);padding-left:20px;margin-top:32px;font-style:italic}
+.win{border:1px solid var(--line);background:var(--bg);box-shadow:0 40px 80px -30px rgba(0,0,0,.8);transition:transform .6s var(--ease)}
+.win:hover{transform:translateY(-4px)}
+.win-top{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.win-top u{display:flex;gap:6px;text-decoration:none}
+.win-top u b{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.win-top span{font-family:var(--sans);font-size:11px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.win-top .demo{margin-left:auto;border:1px solid var(--line);padding:4px 8px;font-size:10px}
+.wtabs{display:flex;border-bottom:1px solid var(--line)}
+.wtabs button{flex:1;padding:14px 8px;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .25s,border-color .25s}
+.wtabs button:hover{color:var(--ink)}
+.wtabs button[aria-selected="true"]{color:var(--lime);border-color:var(--lime)}
+.scr{display:none;padding:24px;min-height:420px;font-family:var(--sans);font-size:13px;line-height:1.5}
+.scr.on{display:block;animation:sw .5s var(--ease)}
+.scr h4{font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:4px}
+.scr .sub{color:var(--mute);margin-bottom:20px}
+/* trilha */
+.tr{display:grid;gap:8px}
+.tr li{list-style:none;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);padding:12px 14px;background:var(--panel)}
+.tr .k{color:var(--mute);letter-spacing:.1em}
+.tr .nm{font-weight:700;letter-spacing:.12em;font-size:12px}
+.tr small{display:block;color:var(--mute);font-size:12px;letter-spacing:0;font-weight:400;margin-top:2px}
+.tr .st{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.tr .ok .st{color:var(--lime)}
+.tr .now{border-color:var(--lime)}
+.tr .now .st{background:var(--lime);color:#0E0E0E;padding:4px 7px;font-weight:700}
+.tr .mbar{grid-column:2/4;height:3px;background:var(--line)}
+.tr .mbar i{display:block;height:100%;width:0;background:var(--lime);transition:width 1.2s var(--ease) .2s}
+.scr.on .mbar i{width:60%}
+.tr .lock{opacity:.5}
+/* agentes */
+.ag{display:grid;grid-template-columns:168px 1fr;gap:16px;min-height:372px}
+.ag-l{display:grid;gap:6px;align-content:start}
+.ag-l div{border:1px solid var(--line);padding:10px 12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ag-l .on{border-color:var(--lime);color:var(--lime);background:var(--panel)}
+.chat{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);padding:16px;background:var(--panel)}
+.msg{max-width:88%;padding:11px 13px;border:1px solid var(--line);background:var(--bg);opacity:0;transform:translateY(8px)}
+.msg.me{align-self:flex-end;background:#22241f;border-color:#3a3d33}
+.msg b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:3px}
+.scr.on .msg{animation:rise .6s var(--ease) forwards}
+.scr.on .msg:nth-child(2){animation-delay:.7s}.scr.on .msg:nth-child(3){animation-delay:1.3s}.scr.on .msg:nth-child(4){animation-delay:1.9s}
+.inp{margin-top:auto;border:1px solid var(--line);padding:10px 12px;color:var(--mute);display:flex;justify-content:space-between}
+.inp::after{content:"";width:1px;height:16px;background:var(--lime);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* mapas */
+.mp{display:grid;gap:8px}
+.mp-c{border:1px solid var(--line);padding:16px;background:var(--panel)}
+.mp-c h5{font-family:var(--serif);font-weight:400;font-size:17px}
+.mp-c>p{color:var(--mute);font-size:12px}
+.seat{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:16px 0 14px}
+.seat div{border:1px solid var(--line);padding:10px 12px;background:var(--bg)}
+.seat div:last-child{border-color:var(--lime)}
+.seat small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.seat span{color:var(--lime)}
+.pb{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-top:7px}
+.pb u{display:block;height:5px;background:var(--line)}
+.pb u i{display:block;height:100%;background:var(--lime);width:0;transition:width 1.1s var(--ease) .15s}
+.scr.on .pb u i{width:var(--w)}
+.cap{font-family:var(--sans);font-size:11px;color:var(--mute);margin-top:12px;letter-spacing:.02em}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:72px}
+.agents div{border-top:1px solid var(--line);padding-top:20px}
+.agents .lbl{display:block;margin-bottom:10px}
+.agents p{font-size:16px;color:var(--mute)}
+@media (max-width:960px){.portal{grid-template-columns:1fr;gap:40px}.agents{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.ag{grid-template-columns:1fr}.ag-l{grid-template-columns:1fr 1fr}.pb{grid-template-columns:110px 1fr}.scr{padding:16px}.agents{grid-template-columns:1fr}.wtabs button{letter-spacing:.08em}}
+</style>
+<section class="sec sec-alt" id="portal">
+  <div class="wrap">
+    <div class="portal">
+      <div class="rv">
+        <p class="lbl" style="margin-bottom:24px">Portal · AI OS</p>
+        <span class="rule"></span>
+        <h2 class="h2" style="font-size:clamp(26px,3vw,38px)">O portal é onde o método continua rodando entre os encontros.</h2>
+        <p class="lead">Trilha das seis etapas, playbooks, gravações e os mapas preenchidos ficam no mesmo lugar. Os agentes de IA são treinados no Next Chair Method™ e trabalham com o seu contexto, não com resposta genérica.</p>
+        <p class="aside">E quando o problema não cabe num agente, você fala comigo. Canal direto, 24/7, pelos seis meses inteiros.</p>
+      </div>
+      <div class="rv" style="--d:.15s">
+        <div class="win">
+          <div class="win-top"><u><b></b><b></b><b></b></u><span>Portal · T-Shaped Executive™</span><span class="demo">Prévia ilustrativa</span></div>
+          <div class="wtabs" role="tablist" aria-label="Telas do portal">
+            <button role="tab" aria-selected="true" data-s="0">Trilha</button>
+            <button role="tab" aria-selected="false" data-s="1">Agentes</button>
+            <button role="tab" aria-selected="false" data-s="2">Mapas</button>
+          </div>
+          <div class="scr on" role="tabpanel">
+            <h4>Sua trilha</h4>
+            <p class="sub">Próximo encontro: Mês 3 · CREATE</p>
+            <ul class="tr">
+              <li class="ok"><span class="k">M1</span><span class="nm">FIND<small>Next Chair Map™ preenchido</small></span><span class="st">Concluída</span></li>
+              <li class="ok"><span class="k">M2</span><span class="nm">UNDERSTAND<small>Playbook e gravação disponíveis</small></span><span class="st">Concluída</span></li>
+              <li class="now"><span class="k">M3</span><span class="nm">CREATE<small>Value Creation Map™ em preenchimento</small></span><span class="st">Em curso</span><span></span><span class="mbar"><i></i></span></li>
+              <li class="lock"><span class="k">M4</span><span class="nm">LEAD<small>Imersão presencial</small></span><span class="st">A seguir</span></li>
+              <li class="lock"><span class="k">M5</span><span class="nm">INFLUENCE</span><span class="st">Bloqueada</span></li>
+              <li class="lock"><span class="k">M6</span><span class="nm">MOVE<small>Executive Movement Plan</small></span><span class="st">Bloqueada</span></li>
+            </ul>
+          </div>
+          <div class="scr" role="tabpanel">
+            <div class="ag">
+              <div class="ag-l"><div>Diagnóstico</div><div class="on">Valor</div><div>Posicionamento</div><div>Movimentação</div></div>
+              <div class="chat">
+                <div class="msg me">Entreguei a migração do faturamento no prazo. Como levo isso para a diretoria?</div>
+                <div class="msg"><b>Leitura</b>Do jeito que está, o projeto será lembrado como entrega técnica no prazo.</div>
+                <div class="msg"><b>Recomendação</b>Apresente pelo efeito no custo operacional e no ciclo de caixa. Abra com o número, depois a decisão que ele permite.</div>
+                <div class="msg"><b>Risco de não agir</b>O ganho fica sem dono e a próxima prioridade é definida sem você na sala.</div>
+                <div class="inp">Pergunte ao Agente de Valor</div>
+              </div>
+            </div>
+          </div>
+          <div class="scr" role="tabpanel">
+            <div class="mp">
+              <div class="mp-c">
+                <h5>Next Chair Map™</h5>
+                <p>Qual é a cadeira e qual é a distância real até ela.</p>
+                <div class="seat"><div><small>Cadeira atual</small>Especialista sênior</div><span>→</span><div><small>Próxima cadeira</small>Head de área</div></div>
+                <div class="pb"><span>Business Vision</span><u><i style="--w:45%"></i></u></div>
+                <div class="pb"><span>Value Creation</span><u><i style="--w:60%"></i></u></div>
+                <div class="pb"><span>People &amp; Relationships</span><u><i style="--w:70%"></i></u></div>
+                <div class="pb"><span>Comm. &amp; Positioning</span><u><i style="--w:30%"></i></u></div>
+              </div>
+              <div class="mp-c"><h5>Value Creation Map™</h5><p>Onde o seu trabalho toca receita, custo e margem.</p></div>
+              <div class="mp-c"><h5>Executive Positioning Map</h5><p>Como você é descrito por quem decide sobre você.</p></div>
+            </div>
+          </div>
+        </div>
+        <p class="cap">Prévia ilustrativa da interface, com dados de exemplo.</p>
+      </div>
+    </div>
+    <div class="agents">
+      <div class="rv"><span class="lbl">Agente de diagnóstico</span><p>Revisita sua posição nos quatro pilares a cada etapa.</p></div>
+      <div class="rv" style="--d:.1s"><span class="lbl">Agente de valor</span><p>Traduz entrega técnica em receita, custo e margem.</p></div>
+      <div class="rv" style="--d:.2s"><span class="lbl">Agente de posicionamento</span><p>Prepara conversa difícil, apresentação e narrativa de carreira.</p></div>
+      <div class="rv" style="--d:.3s"><span class="lbl">Agente de movimentação</span><p>Monta plano, provas e interlocutores da próxima cadeira.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.hs{display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.hs h2{font-size:clamp(24px,2.8vw,34px);line-height:1.22;max-width:22ch}
+.hs ol{list-style:none;margin-top:36px;display:grid;gap:22px}
+.hs ol li{display:grid;grid-template-columns:44px 1fr;gap:8px;border-top:1px solid var(--line);padding-top:20px}
+.hs ol b{font-weight:400;color:var(--lime);font-size:24px;line-height:1.2}
+.hs ol h3{font-size:20px;margin-bottom:4px}
+.hs ol p,.hs ul li{color:var(--mute);font-size:16px}
+.hs ul{list-style:none;margin-top:36px;display:grid;gap:0}
+.hs ul li{display:grid;grid-template-columns:28px 1fr;border-top:1px solid var(--line);padding:18px 0;color:var(--ink)}
+.hs ul li::before{content:"→";color:var(--lime);font-family:var(--sans)}
+.pull{margin-top:72px;border-left:2px solid var(--lime);padding:6px 0 6px 28px;font-style:italic;font-size:clamp(20px,2.4vw,28px);line-height:1.35;max-width:36ch}
+@media (max-width:860px){.hs{grid-template-columns:1fr;gap:64px}}
+</style>
+<section class="sec">
+  <div class="wrap">
+    <div class="hs">
+      <div class="rv">
+        <p class="lbl" style="margin-bottom:24px">Hot Seats</p>
+        <h2>Uma vez por mês, um caso real da turma vai para a mesa. Um deles é o seu.</h2>
+        <ol>
+          <li><b>01</b><div><h3>O caso na mesa</h3><p>Uma situação real: a promoção que não veio, o projeto que não foi comprado, o gestor que não te lê.</p></div></li>
+          <li><b>02</b><div><h3>A leitura ao vivo</h3><p>Leonardo conduz o diagnóstico na frente da turma, nos quatro pilares, sem resposta pronta.</p></div></li>
+          <li><b>03</b><div><h3>A saída aplicada</h3><p>O caso sai com movimento definido, e a turma leva o padrão para o próprio contexto.</p></div></li>
+        </ol>
+      </div>
+      <div class="rv" style="--d:.15s">
+        <p class="lbl" style="margin-bottom:24px">Imersão presencial</p>
+        <h2>Um encontro presencial, no meio do percurso, com a turma inteira na mesma sala.</h2>
+        <p class="lead" style="font-size:16px">É onde a rede deixa de ser uma lista de nomes e passa a ser gente que conhece o seu caso. Sala fechada, casos abertos.</p>
+        <ul>
+          <li>Trabalho presencial sobre o seu Executive Movement Plan.</li>
+          <li>Hot Seat ao vivo, presencial, com a turma completa.</li>
+          <li>Conversa com referências de mercado que já ocuparam a cadeira que você quer.</li>
+          <li>Rede de pares que continua depois do programa.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pull" id="pullQ">A turma é pequena porque Hot Seat com trinta pessoas não é Hot Seat. É plateia.</p>
+  </div>
+</section>
+
+<style>
+.ent{display:grid;grid-template-columns:repeat(4,1fr);margin-top:60px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.ent div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:28px 24px 30px;position:relative;overflow:hidden;transition:background .4s var(--ease)}
+.ent div::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--lime);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.ent div:hover{background:var(--bg)}
+.ent div:hover::after{transform:scaleX(1)}
+.ent .lbl{display:block;margin-bottom:12px;line-height:1.5}
+.ent p{font-size:16px;color:var(--mute)}
+@media (max-width:960px){.ent{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.ent{grid-template-columns:1fr}}
+</style>
+<section class="sec sec-alt">
+  <div class="wrap">
+    <p class="lbl rv" style="margin-bottom:24px">Entregáveis</p>
+    <h2 class="h2 rv">O que você leva ao fim dos seis meses.</h2>
+    <div class="ent rv">
+      <div><span class="lbl">Executive Diagnostic</span><p>Leitura inicial da sua posição nas duas curvas.</p></div>
+      <div><span class="lbl">Os três mapas</span><p>Next Chair, Value Creation e Positioning preenchidos com o seu caso.</p></div>
+      <div><span class="lbl">Seis playbooks</span><p>Um por etapa do método, para usar no trabalho real.</p></div>
+      <div><span class="lbl">Seu Hot Seat</span><p>Seu caso conduzido ao vivo, com registro e encaminhamento.</p></div>
+      <div><span class="lbl">Portal e agentes</span><p>Acesso ao portal, às gravações e aos quatro agentes de IA do método.</p></div>
+      <div><span class="lbl">Acesso direto 24/7</span><p>Canal direto comigo durante todo o percurso, sem fila e sem intermediário.</p></div>
+      <div><span class="lbl">Imersão presencial</span><p>Um encontro presencial com a turma e referências de mercado convidadas.</p></div>
+      <div><span class="lbl">Movement Plan</span><p>O plano final de movimentação: cadeira, lacunas, provas e próximos passos.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.who{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:72px;align-items:center}
+.who h2{font-size:clamp(34px,4.4vw,54px);line-height:1.1;margin-bottom:28px}
+.who p{color:var(--mute);margin-bottom:18px;max-width:54ch}
+.who p.em{color:var(--ink);font-style:italic}
+.who-ph{position:relative;isolation:isolate}
+.who-ph::before{content:"";position:absolute;inset:-14% -18% -10% -8%;z-index:-2;background:radial-gradient(closest-side at 62% 38%,rgba(205,218,126,.28),transparent 72%);filter:blur(26px)}
+.who-ph::after{content:"";position:absolute;inset:18px -18px -18px 18px;border:1px solid rgba(205,218,126,.5);z-index:-1;transition:inset .6s var(--ease)}
+.who-ph:hover::after{inset:26px -26px -26px 26px}
+.who-fr{position:relative;overflow:hidden;aspect-ratio:5/6;box-shadow:0 44px 70px -32px rgba(0,0,0,.95)}
+.who-fr img{width:100%;height:124%;max-width:none;object-fit:cover;object-position:50% 22%;transform:translate3d(0,calc(var(--sy,0)*1px - 10%),0);will-change:transform}
+.who-fr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(14,14,14,.88) 0,transparent 36%),radial-gradient(120% 95% at 68% 22%,transparent 52%,rgba(14,14,14,.6))}
+.who-tag{position:absolute;z-index:2;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:12px 15px;background:rgba(23,24,26,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #3a3b35;color:var(--ink);box-shadow:0 16px 32px -12px rgba(0,0,0,.85);transform:translate3d(0,calc(var(--ty,0)*1px),0);will-change:transform}
+.who-tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lime);margin-right:10px;vertical-align:1px}
+.who-tag.t1{left:-24px;bottom:68px}
+.who-tag.t2{right:-30px;top:-18px}
+#quem{overflow:hidden;overflow:clip}
+.tl-h{margin-top:104px}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);margin-top:48px;border-top:1px solid var(--line)}
+.tl div{padding:24px 22px 26px 0;position:relative;transition:background .4s,padding .4s var(--ease)}
+.tl div::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:var(--mute);transition:background .3s,transform .3s}
+.tl div:hover::before{background:var(--lime);transform:scale(1.6)}
+.tl .lbl{display:block;margin-bottom:14px}
+.tl h3{font-size:19px;margin-bottom:6px}
+.tl p{font-size:15px;color:var(--mute);line-height:1.5}
+.tl .turn{background:var(--panel);padding-left:20px}
+.tl .turn::before{background:var(--lime);left:20px}
+.qt{display:grid;grid-template-columns:240px 1fr;gap:48px;align-items:center;margin-top:96px;border-top:1px solid var(--line);padding-top:64px}
+.qt img{width:240px;height:240px;object-fit:cover;object-position:50% 30%;border-radius:50%}
+.qt blockquote{font-size:clamp(22px,2.8vw,32px);line-height:1.32;font-style:italic;max-width:30ch}
+.qt cite{display:block;margin-top:20px;font-style:normal}
+@media (max-width:960px){.who{grid-template-columns:1fr;gap:44px}.who-ph{order:-1;margin-right:14px}.who-ph::after{inset:12px -12px -12px 12px}.who-tag.t1{left:14px;bottom:22px}.who-tag.t2{right:-10px;top:-16px}.who-tag{font-size:10px;padding:10px 12px}.tl{grid-template-columns:1fr;border-top:0;border-left:1px solid var(--line)}.tl div{padding:0 0 28px 24px}.tl div::before{top:6px;left:-4px}.tl .turn{padding:18px 18px 22px 24px;margin-bottom:28px}.tl .turn::before{left:-4px;top:24px}.tl-h{margin-top:72px}
+  .qt{grid-template-columns:1fr;gap:28px;margin-top:64px;padding-top:48px}.qt img{width:150px;height:150px}}
+</style>
+<section class="sec" id="quem">
+  <div class="wrap">
+    <div class="who">
+      <div class="rv">
+        <p class="lbl" style="margin-bottom:24px">Quem conduz</p>
+        <span class="rule"></span>
+        <h2>Leonardo Barbosa</h2>
+        <p>Comecei onde você está: técnico. Consultor e desenvolvedor, certificado Salesforce e instrutor desde 2016, com a identidade inteira construída sobre profundidade.</p>
+        <p>Depois fundei e escalei a Konecta, consultoria Salesforce, e a vendi em 2024. Foi ali que descobri que a competência técnica que me levou até a mesa não era a que me mantinha nela. Hoje sou diretor de CRM em uma martech.</p>
+        <p class="em">Dentro do M&amp;A, quase perdi o negócio que eu tinha construído. Não por falta de entrega técnica. Por não saber ler a sala onde a decisão estava sendo tomada.</p>
+      </div>
+      <div class="who-ph rv" style="--d:.1s"><div class="who-fr"><img src="/lp/img/bio.jpg" alt="Leonardo Barbosa sorrindo, de camiseta preta"></div><span class="who-tag t1">Instrutor certificado desde 2016</span><span class="who-tag t2">Fundou e vendeu a Konecta</span></div>
+    </div>
+    <div class="tl-h rv">
+      <p class="lbl" style="margin-bottom:24px">De onde vem o método</p>
+      <h2 class="h2" style="max-width:26ch">O Next Chair Method™ é a engenharia reversa do que eu aprendi tarde.</h2>
+    </div>
+    <div class="tl">
+      <div class="rv"><span class="lbl">Consultor e dev</span><h3>A profundidade</h3><p>Consultoria, código, certificação e sala de aula. Ser o mais técnico era a estratégia.</p></div>
+      <div class="rv" style="--d:.1s"><span class="lbl">Konecta</span><h3>O negócio próprio</h3><p>Fundei e escalei a consultoria. Deixei de vender horas e passei a vender resultado.</p></div>
+      <div class="rv turn" style="--d:.2s"><span class="lbl">O M&amp;A</span><h3>A virada</h3><p>Quase perdi tudo dentro da operação. Reconstruí lendo o negócio, não o requisito.</p></div>
+      <div class="rv" style="--d:.3s"><span class="lbl">2024</span><h3>A saída</h3><p>Vendi a Konecta. E comecei a documentar o caminho que ninguém me mostrou.</p></div>
+      <div class="rv" style="--d:.4s"><span class="lbl">Hoje</span><h3>A cadeira de diretor</h3><p>Diretor de CRM em uma martech. Respondo por decisão, não por entrega.</p></div>
+    </div>
+    <div class="qt rv">
+      <img src="/lp/img/close.jpg" alt="Retrato de Leonardo Barbosa sorrindo">
+      <blockquote>Se alguém tivesse me explicado tudo isso quando eu ainda era um profissional técnico, eu teria economizado tempo.
+        <cite class="lbl q">Leonardo Barbosa</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<style>
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.fit>div{border:1px solid var(--line);padding:40px 36px;background:var(--bg)}
+.fit>div:first-child{border-color:var(--lime)}
+.fit .lbl{display:block;margin-bottom:22px}
+.fit ul{list-style:none}
+.fit li{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:26px 1fr}
+.fit li::before{content:"+";color:var(--lime);font-family:var(--sans)}
+.fit>div:last-child li{color:var(--mute)}
+.fit>div:last-child li::before{content:"–";color:var(--mute)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:72px}
+.why .lbl{display:block;margin-bottom:12px}
+.why p{font-size:16px;color:var(--mute)}
+@media (max-width:860px){.fit{grid-template-columns:1fr}.fit>div{padding:28px 22px}.why{grid-template-columns:1fr;gap:28px}}
+</style>
+<section class="sec sec-alt">
+  <div class="wrap">
+    <p class="lbl rv" style="margin-bottom:24px">Qualificação</p>
+    <h2 class="h2 rv" style="max-width:26ch;margin-bottom:52px">Você não entra num catálogo de aulas. Entra num percurso conduzido sobre o seu caso.</h2>
+    <div class="fit">
+      <div class="rv"><span class="lbl">É para você se</span><ul>
+        <li>Você é especialista sênior e sentiu a curva achatar.</li>
+        <li>Você entrega bem e continua sendo chamado para executar, não para decidir.</li>
+        <li>Você sabe qual cadeira quer e não sabe o que falta.</li></ul></div>
+      <div class="rv" style="--d:.12s"><span class="lbl q">Não é para você se</span><ul>
+        <li>Você procura mais conteúdo para consumir.</li>
+        <li>Você quer promoção sem mudar o que mede o seu trabalho.</li>
+        <li>Você não tem espaço para aplicação prática entre os encontros.</li></ul></div>
+    </div>
+    <div class="why">
+      <div class="rv"><span class="lbl">Acesso direto</span><p>Condução pelo Leonardo, sem intermediário e sem turma grande.</p></div>
+      <div class="rv" style="--d:.1s"><span class="lbl">O seu caso na mesa</span><p>Seu contexto real é o material de trabalho, não um estudo de caso de terceiros.</p></div>
+      <div class="rv" style="--d:.2s"><span class="lbl">Método aplicado</span><p>Seis etapas com entregável em cada uma, não conteúdo para consumir.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.read{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.sl{display:grid;gap:22px;margin-top:40px}
+.sl{gap:26px}
+.sl-k{font-family:var(--sans);font-size:12px;color:var(--mute);margin-bottom:-6px}
+.rt{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px}
+.rt label{font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.rt output{font-size:24px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums;min-width:1ch;text-align:right}
+.rt.first{padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rt input{grid-column:1/3;-webkit-appearance:none;appearance:none;width:100%;height:32px;margin-top:8px;background:transparent;cursor:pointer;--fill:calc(11px + (100% - 22px)*var(--p))}
+.rt input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--lime) var(--fill),#34352f var(--fill))}
+.rt input::-moz-range-track{height:4px;border-radius:2px;background:#34352f}
+.rt input::-moz-range-progress{height:4px;border-radius:2px;background:var(--lime)}
+.rt input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--lime);border:0;box-shadow:0 0 0 5px var(--bg),0 2px 8px rgba(0,0,0,.6);transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.rt input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--lime);border:0;box-shadow:0 0 0 5px var(--bg);transition:box-shadow .25s,transform .25s}
+.rt input:hover::-webkit-slider-thumb,.rt input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--bg),0 0 0 12px rgba(205,218,126,.18)}
+.rt input:active::-webkit-slider-thumb{transform:scale(1.15);box-shadow:0 0 0 4px var(--bg),0 0 0 14px rgba(205,218,126,.26)}
+.rt input:hover::-moz-range-thumb,.rt input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 5px var(--bg),0 0 0 12px rgba(205,218,126,.18)}
+.rt input:focus-visible{outline:none}
+.tk{grid-column:1/3;display:flex;justify-content:space-between;margin-top:-2px}
+.tk button{width:22px;padding:4px 0 6px;font-family:var(--sans);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;transition:color .25s}
+.tk button::before{content:"";display:block;width:1px;height:6px;margin:0 auto 6px;background:#4a4c43;transition:background .25s,height .25s}
+.tk button:hover{color:var(--ink)}
+.tk button.on{color:var(--lime);font-weight:700}
+.tk button.on::before{background:var(--lime);height:9px;margin-bottom:3px}
+.tfig{border:1px solid var(--line);background:var(--panel);padding:36px 32px 32px}
+.tbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:120px;align-items:start;margin-top:22px}
+.tbar div{background:var(--lime);height:var(--h,50%);min-height:10px;transition:height .6s var(--ease),opacity .6s;position:relative}
+.tbar div.low{opacity:.45}
+.tbar span{position:absolute;bottom:100%;left:0;right:0;padding-bottom:8px;font-family:var(--sans);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:center}
+.tstem{width:25%;margin:0 auto;background:#3b3d37;height:var(--h,140px);transition:height .6s var(--ease);margin-top:0;position:relative;top:-120px;margin-bottom:-120px;z-index:0;opacity:.9}
+.tbar{position:relative;z-index:1}
+.tres{margin-top:44px;border-top:1px solid var(--line);padding-top:22px}
+.tres h3{font-size:22px;line-height:1.3;margin-bottom:8px}
+.tres p{font-size:15px;color:var(--mute)}
+@media (max-width:860px){.read{grid-template-columns:1fr;gap:44px}}
+</style>
+<section class="sec" id="leitura">
+  <div class="wrap read">
+    <div class="rv">
+      <p class="lbl" style="margin-bottom:24px">Leitura de 30 segundos</p>
+      <span class="rule"></span>
+      <h2 class="h2">Desenhe o seu T.</h2>
+      <p class="lead">Dê uma nota honesta de 1 a 5 para a sua haste e para cada pilar da barra. Arraste a bolinha ou clique no número. O desenho mostra onde a sua cadeira está travando.</p>
+      <div class="sl">
+        <p class="sl-k">1 é ponto fraco. 5 é ponto forte.</p>
+        <div class="rt first"><label for="s0">Profundidade técnica</label><output id="o0" for="s0">5</output><input type="range" id="s0" min="1" max="5" step="1" value="5" style="--p:1.0"><div class="tk" aria-hidden="true"><button type="button" tabindex="-1" data-n="1">1</button><button type="button" tabindex="-1" data-n="2">2</button><button type="button" tabindex="-1" data-n="3">3</button><button type="button" tabindex="-1" data-n="4">4</button><button type="button" tabindex="-1" data-n="5">5</button></div></div>
+        <div class="rt"><label for="s1">Business Vision</label><output id="o1" for="s1">2</output><input type="range" id="s1" min="1" max="5" step="1" value="2" style="--p:0.25"><div class="tk" aria-hidden="true"><button type="button" tabindex="-1" data-n="1">1</button><button type="button" tabindex="-1" data-n="2">2</button><button type="button" tabindex="-1" data-n="3">3</button><button type="button" tabindex="-1" data-n="4">4</button><button type="button" tabindex="-1" data-n="5">5</button></div></div>
+        <div class="rt"><label for="s2">Value Creation</label><output id="o2" for="s2">3</output><input type="range" id="s2" min="1" max="5" step="1" value="3" style="--p:0.5"><div class="tk" aria-hidden="true"><button type="button" tabindex="-1" data-n="1">1</button><button type="button" tabindex="-1" data-n="2">2</button><button type="button" tabindex="-1" data-n="3">3</button><button type="button" tabindex="-1" data-n="4">4</button><button type="button" tabindex="-1" data-n="5">5</button></div></div>
+        <div class="rt"><label for="s3">People &amp; Relationships</label><output id="o3" for="s3">3</output><input type="range" id="s3" min="1" max="5" step="1" value="3" style="--p:0.5"><div class="tk" aria-hidden="true"><button type="button" tabindex="-1" data-n="1">1</button><button type="button" tabindex="-1" data-n="2">2</button><button type="button" tabindex="-1" data-n="3">3</button><button type="button" tabindex="-1" data-n="4">4</button><button type="button" tabindex="-1" data-n="5">5</button></div></div>
+        <div class="rt"><label for="s4">Communication &amp; Positioning</label><output id="o4" for="s4">2</output><input type="range" id="s4" min="1" max="5" step="1" value="2" style="--p:0.25"><div class="tk" aria-hidden="true"><button type="button" tabindex="-1" data-n="1">1</button><button type="button" tabindex="-1" data-n="2">2</button><button type="button" tabindex="-1" data-n="3">3</button><button type="button" tabindex="-1" data-n="4">4</button><button type="button" tabindex="-1" data-n="5">5</button></div></div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.15s">
+      <div class="tfig">
+        <div class="tbar" id="tbar" aria-hidden="true">
+          <div><span>Business</span></div><div><span>Value</span></div><div><span>People</span></div><div><span>Positioning</span></div>
+        </div>
+        <div class="tstem" id="tstem" aria-hidden="true"></div>
+        <div class="tres" aria-live="polite">
+          <p class="lbl" style="margin-bottom:12px" id="tk">Sua leitura</p>
+          <h3 id="tt"></h3>
+          <p id="tp"></p>
+        </div>
+      </div>
+      <p class="cap">Autoavaliação rápida. Não substitui o Executive Diagnostic™.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.nx{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:start}
+.nx ol{list-style:none;display:grid;gap:0;margin-top:8px}
+.nx ol li{display:grid;grid-template-columns:52px 1fr;align-items:baseline;padding:22px 0;border-top:1px solid var(--line);font-size:20px}
+.nx ol li:last-child{border-bottom:1px solid var(--line)}
+.nx ol b{font-weight:400;color:var(--lime);font-size:30px}
+.nx .how{font-family:var(--sans);font-size:13px;color:var(--mute);margin-top:16px;line-height:1.6}
+.nx .how strong{color:var(--lime);letter-spacing:.1em}
+.pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.pl button{text-align:left;border:1px solid var(--line);background:var(--bg);padding:24px 18px 26px;min-width:0;transition:border-color .35s,transform .35s var(--ease),background .35s}
+.pl button:hover{transform:translateY(-3px);border-color:var(--mute)}
+.pl button[aria-pressed="true"]{border-color:var(--lime);background:#14150f}
+.pl .lbl{display:block;margin-bottom:18px;color:var(--mute);transition:color .3s}
+.pl button[aria-pressed="true"] .lbl{color:var(--lime)}
+.pl b{display:block;font-family:var(--sans);font-weight:700;font-size:clamp(18px,1.75vw,23px);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pl-d{border:1px solid var(--line);border-top:0;padding:18px 22px;color:var(--mute);font-size:16px;min-height:66px}
+.pl-d.sw{animation:sw .45s var(--ease)}
+.pl-n{font-size:15px;color:var(--mute);margin-top:22px;max-width:60ch}
+@media (max-width:960px){.nx{grid-template-columns:1fr;gap:56px}}
+@media (max-width:620px){.pl{grid-template-columns:1fr}.pl b{font-size:24px}}
+</style>
+<section class="sec sec-alt" id="proximo">
+  <div class="wrap nx">
+    <div class="rv">
+      <p class="lbl" style="margin-bottom:24px">Próximo passo</p>
+      <span class="rule"></span>
+      <h2 class="h2">Um passo só: agendar o Executive Diagnostic™.</h2>
+      <p class="lead" style="margin-bottom:36px">Uma conversa estruturada sobre a sua curva. No fim dela, fica claro se o programa é o caminho ou não.</p>
+      <a class="btn btn-fill" href="https://zenith-edu-kappa.vercel.app/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
+      <p class="how">Abre o portal do programa. Você entra, responde o diagnóstico e recebe a leitura na conversa.</p>
+    </div>
+    <div class="rv" style="--d:.15s">
+      <ol>
+        <li><b>1</b>Diagnostic agendado.</li>
+        <li><b>2</b>Leitura da sua posição nos quatro pilares.</li>
+        <li><b>3</b>Decisão sobre entrar no programa.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:72px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;align-items:center;padding:24px 0;font-size:21px;transition:color .25s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--sans);font-weight:300;font-size:26px;color:var(--lime);transition:transform .4s var(--ease);flex:none}
+.faq summary:hover{color:var(--lime)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--mute);padding:0 48px 26px 0;max-width:62ch}
+.faq details[open] p{animation:sw .45s var(--ease)}
+@media (max-width:860px){.faq{grid-template-columns:1fr;gap:36px}.faq summary{font-size:19px}}
+</style>
+<section class="sec">
+  <div class="wrap faq">
+    <div class="rv">
+      <p class="lbl" style="margin-bottom:24px">Perguntas diretas</p>
+      <h2 class="h2">O que costuma travar a decisão.</h2>
+    </div>
+    <div class="rv" style="--d:.1s">
+      <details open><summary>Isso é um curso?</summary><p>Não. Não é curso, MBA, coaching nem treinamento técnico. É um percurso de seis meses conduzido sobre o seu caso, com entregável em cada etapa.</p></details>
+      <details><summary>Vocês garantem promoção ou aumento?</summary><p>Não, e desconfie de quem garante. O programa entrega clareza sobre a próxima cadeira, as competências que ela exige e um plano concreto de movimentação. A movimentação é sua.</p></details>
+      <details><summary>Preciso ser de alguma tecnologia específica?</summary><p>Não. O programa é para especialista técnico sênior de qualquer stack: engenharia, dados, arquitetura, CRM, produto técnico. O problema da curva é o mesmo.</p></details>
+      <details><summary>Quanto tempo isso exige de mim?</summary><p>Um encontro principal por mês e aplicação prática no seu trabalho real entre os encontros. A conta que importa é a qualidade das decisões que você toma no período.</p></details>
+      <details><summary>A IA substitui a condução do Leonardo?</summary><p>Não. Os agentes aumentam a sua capacidade entre os encontros. A leitura do caso, os Hot Seats e o canal direto continuam comigo.</p></details>
+      <details><summary>Por que só 5 a 8 pessoas?</summary><p>Porque cada pessoa precisa ter o próprio caso na mesa. O limite de vagas vem do formato.</p></details>
+      <details><summary>Quanto custa?</summary><p>O investimento é apresentado na conversa, depois do Executive Diagnostic™, quando já está claro se o programa é o caminho para o seu caso. Empresa pode ser a pagadora, com nota fiscal para CNPJ.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="mq it" data-dir="-1" aria-hidden="true"><div class="mq-t"><span>A próxima cadeira começa <b>antes de a vaga existir</b><i>·</i></span><span>A próxima cadeira começa <b>antes de a vaga existir</b><i>·</i></span><span>A próxima cadeira começa <b>antes de a vaga existir</b><i>·</i></span><span>A próxima cadeira começa <b>antes de a vaga existir</b><i>·</i></span></div></div>
+
+<style>
+/* camada de efeitos: tudo aqui é ligado por script e some com "reduzir movimento" */
+.nav{transition:transform .45s var(--ease)}
+.nav.hide{transform:translateY(-100%)}
+.fx-glow{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s;background:radial-gradient(520px circle at var(--mx,50%) var(--my,30%),rgba(205,218,126,.075),transparent 65%)}
+.fx-ring{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border:1px solid rgba(205,218,126,.7);border-radius:50%;pointer-events:none;z-index:100;opacity:0;transition:opacity .3s,width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s}
+.fx-on .fx-glow,.fx-on .fx-ring{opacity:1}
+.fx-ring.big{width:76px;height:76px;margin:-38px 0 0 -38px;background:rgba(205,218,126,.1)}
+.hero-top::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(244,244,240,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(244,244,240,.07) 1px,transparent 1px);background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(380px circle at var(--hx,30%) var(--hy,40%),#000,transparent);mask-image:radial-gradient(380px circle at var(--hx,30%) var(--hy,40%),#000,transparent)}
+.hero-ph img,.end-ph img{transform:translate3d(calc(var(--px,0)*1px),calc(var(--py,0)*1px),0) scale(1.08);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.w{display:inline-block;animation:wd .95s var(--ease) both;animation-delay:calc(var(--i)*70ms + .1s)}
+@keyframes wd{from{opacity:0;transform:translateY(.6em) rotate(4deg);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.sw .sw-w{opacity:.14;transition:opacity .5s}
+.sw .sw-w.lit{opacity:1}
+.mq{overflow:hidden;border-top:1px solid var(--line);padding:28px 0 22px;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.mq-t{display:inline-flex;will-change:transform}
+.mq span{font-size:clamp(54px,9vw,132px);line-height:1;padding-right:.3em;color:transparent;-webkit-text-stroke:1px #55574c}
+.mq b{font-weight:400;color:var(--lime);-webkit-text-stroke:0}
+.mq i{font-style:normal;font-family:var(--sans);font-size:.36em;vertical-align:middle;color:var(--lime);-webkit-text-stroke:0;padding:0 .55em}
+.mq.it span{font-style:italic;font-size:clamp(40px,6vw,88px)}
+.btn{position:relative;overflow:hidden;z-index:0}
+.btn-line::before{content:"";position:absolute;inset:0;background:var(--lime);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--ease);z-index:-1}
+.btn-line:hover{background:transparent;color:#0E0E0E}
+.btn-line:hover::before{transform:scaleX(1)}
+.btn-fill::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);transition:left .7s var(--ease)}
+.btn-fill:hover::after{left:120%}
+.tilt{transition:transform .35s var(--ease);will-change:transform}
+.chart path.c{stroke-dashoffset:calc(1 - var(--dr,1));transition:stroke-dashoffset .25s linear,opacity .35s}
+.chart path.c2{stroke-dashoffset:calc(1 - var(--dr2,1));transition:stroke-dashoffset .25s linear,opacity .35s}
+.chart .here{opacity:var(--h1,1)}.chart .here2{opacity:var(--h2,1)}
+.chart[data-hl="1"] .here2,.chart[data-hl="2"] .here{opacity:.18}
+</style>
+<style>
+.end{border-top:1px solid var(--line)}
+.end-top{position:relative;overflow:hidden}
+.end-top>.wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);min-height:600px;align-items:center}
+.end-t{position:relative;z-index:2;padding:96px 0}
+.end h2{font-size:clamp(34px,5vw,64px);line-height:1.1;max-width:14ch;margin-bottom:40px}
+.end-ph{position:absolute;top:0;bottom:0;right:0;width:48%}
+.end-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 40%);mask-image:linear-gradient(to right,transparent 0,#000 40%);transition:transform 1.4s var(--ease)}
+.foot{border-top:1px solid var(--line);position:relative;z-index:2;background:var(--bg)}
+.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:26px;padding-bottom:26px}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--lime)}
+.mcta{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(14,14,14,.94);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .45s var(--ease);display:none}
+.mcta .btn{width:100%}
+.mcta.show{transform:none}
+@media (max-width:860px){
+  .end-top>.wrap{grid-template-columns:1fr;min-height:0}
+  .end-ph{position:relative;width:auto;height:320px}
+  .end-ph img{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 45%);mask-image:linear-gradient(to top,transparent 0,#000 45%)}
+  .end-t{padding:0 0 72px;margin-top:-40px}
+  .mcta{display:block}.foot{padding-bottom:72px}
+}
+</style>
+<section class="end">
+  <div class="end-top">
+  <div class="end-ph"><img src="/lp/img/final.jpg" alt="Leonardo Barbosa sorrindo, de perfil"></div>
+  <div class="wrap">
+    <div class="end-t rv">
+      <p class="lbl" style="margin-bottom:28px">Fechamento</p>
+      <span class="rule"></span>
+      <h2>Em que curva você investiu suas últimas 100 horas?</h2>
+      <a class="btn btn-fill" href="https://zenith-edu-kappa.vercel.app/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
+    </div>
+  </div>
+  </div>
+  <footer class="foot">
+    <div class="wrap">
+      <span class="lbl q">Leonardo Barbosa · T-Shaped Executive™</span>
+      <a class="lbl q" href="https://www.instagram.com/lobarbosal" target="_blank" rel="noopener">Instagram @lobarbosal</a>
+    </div>
+  </footer>
+</section>
+<div class="mcta" id="mcta"><a class="btn btn-fill" href="#proximo">Agendar o Executive Diagnostic™</a></div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+
+  // barra de progresso + CTA fixo no celular
+  var prog=$('#prog'),mcta=$('#mcta'),tick=false;
+  function onScroll(){
+    if(tick)return;tick=true;
+    requestAnimationFrame(function(){
+      var h=document.documentElement,max=h.scrollHeight-h.clientHeight,y=h.scrollTop||document.body.scrollTop;
+      prog.style.transform='scaleX('+(max>0?y/max:0)+')';
+      var nx=$('#proximo').getBoundingClientRect();
+      mcta.classList.toggle('show',y>520&&(nx.top>innerHeight||nx.bottom<0));
+      tick=false;
+    });
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // entradas: só esconde o que está abaixo da dobra
+  var rv=$$('.rv');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove('wait');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    rv.forEach(function(el){if(el.getBoundingClientRect().top>innerHeight*.92){el.classList.add('wait');io.observe(el)}});
+  }
+
+  // curvas
+  var chart=$('#chart');
+  $$('.leg button').forEach(function(b){
+    function on(){chart.dataset.hl=b.dataset.c;$$('.leg button').forEach(function(x){x.classList.toggle('on',x===b)})}
+    function off(){chart.dataset.hl='0';b.classList.remove('on')}
+    b.addEventListener('mouseenter',on);b.addEventListener('focus',on);b.addEventListener('mouseleave',off);b.addEventListener('blur',off);
+    b.addEventListener('click',function(){chart.dataset.hl===b.dataset.c&&b.classList.contains('on')?0:on()});
+  });
+
+  // pilares
+  var P=[
+    ['Ler o negócio antes de ler o requisito.','Receita, custo, margem e eficiência. Quando você entende a conta, muda o valor percebido do seu trabalho.'],
+    ['Provar impacto em receita, custo e margem.','Produzir bem não basta. A diretoria precisa reconhecer o que foi produzido, na língua dela.'],
+    ['Conduzir pessoas sem depender do cargo.','Delegar é transferir a responsabilidade pelo resultado. Sozinho não existe escala.'],
+    ['Ser entendido por quem assina a decisão.','Comunicação executiva amplia o espaço de decisão que você ocupa. Posicionamento faz o mercado enxergar o valor que você já gera.']
+  ],pb=$('#pilBody'),pils=$$('.pil');
+  pils.forEach(function(b){b.addEventListener('click',function(){
+    pils.forEach(function(x){x.setAttribute('aria-selected',x===b)});
+    var d=P[+b.dataset.i];pb.innerHTML='<h3></h3><p></p>';pb.firstChild.textContent=d[0];pb.lastChild.textContent=d[1];
+    pb.classList.remove('sw');void pb.offsetWidth;pb.classList.add('sw');
+  })});
+
+  // método
+  var S=[
+    'Qual é a próxima cadeira e o que ela realmente exige de você.',
+    'Como o negócio ganha dinheiro e onde o seu trabalho entra nessa conta.',
+    'Transformar entrega técnica em valor que a diretoria reconhece.',
+    'Conduzir pessoas e decisões sem autoridade formal.',
+    'Ser lembrado na sala em que a decisão acontece sem você.',
+    'Executar a movimentação com plano, prova e interlocutor certo.'
+  ],stps=$$('.stp'),cur=0,panel=$('#stpPanel');
+  function step(i){
+    cur=(i+6)%6;
+    stps.forEach(function(b,k){b.setAttribute('aria-selected',k===cur);b.classList.toggle('done',k<cur)});
+    $('#trackFill').style.width=(cur/5*83.34)+'%';
+    $('#stpN').textContent='0'+(cur+1);$('#stpT').textContent=S[cur];
+    $('#stpP').textContent=cur<3?'Fase 1 · Ler o negócio e provar valor':'Fase 2 · Liderar, influenciar e mover';
+    $('#stpTag').hidden=cur!==3;
+    panel.classList.remove('sw');void panel.offsetWidth;panel.classList.add('sw');
+  }
+  stps.forEach(function(b){b.addEventListener('click',function(){step(+b.dataset.i)})});
+  $('#stpPrev').addEventListener('click',function(){step(cur-1)});
+  $('#stpNext').addEventListener('click',function(){step(cur+1)});
+  $('#track').addEventListener('keydown',function(e){if(e.key==='ArrowRight'){step(cur+1);stps[cur].focus()}if(e.key==='ArrowLeft'){step(cur-1);stps[cur].focus()}});
+
+  // portal
+  var wt=$$('.wtabs button'),scr=$$('.scr');
+  wt.forEach(function(b){b.addEventListener('click',function(){
+    wt.forEach(function(x){x.setAttribute('aria-selected',x===b)});
+    scr.forEach(function(s,k){s.classList.toggle('on',k===+b.dataset.s)});
+  })});
+
+  // desenhe o seu T
+  var N=['Business Vision','Value Creation','People & Relationships','Communication & Positioning'],
+      bars=$$('#tbar div'),stem=$('#tstem'),V=[5,2,3,3,2],rts=$$('.rt');
+  function draw(){
+    var v=V;
+    rts.forEach(function(r,i){var inp=$('input',r);inp.value=V[i];inp.style.setProperty('--p',(V[i]-1)/4);
+      $('output',r).textContent=V[i];$$('.tk button',r).forEach(function(b,k){b.classList.toggle('on',k+1===V[i])})});
+    var p=v.slice(1),min=Math.min.apply(null,p),avg=(p[0]+p[1]+p[2]+p[3])/4;
+    bars.forEach(function(b,i){b.style.setProperty('--h',(p[i]*20)+'%');b.classList.toggle('low',p[i]===min&&min<4)});
+    stem.style.setProperty('--h',(120+v[0]*28)+'px');
+    var t,d,low=p.map(function(x,i){return x===min?N[i]:null}).filter(Boolean);
+    if(avg>=4&&v[0]>=4){t='Seu T está quase fechado.';d='Haste e barra sustentam uma à outra. O Diagnostic serve para testar essa leitura com quem decide sobre você.'}
+    else if(v[0]-avg>=1.5){t='Haste longa, barra curta em '+low.join(' e ')+'.';d='É o desenho de quem entrega muito e é chamado para executar. O Diagnostic começa por esse pilar.'}
+    else if(v[0]<=2){t='A barra está à frente da haste.';d='Sem profundidade reconhecida, a barra não tem onde se apoiar. Vale conversar antes de considerar o programa.'}
+    else{t='O pilar que mais trava hoje: '+low.join(' e ')+'.';d='A distância entre haste e barra é pequena, e é nela que a próxima cadeira se decide.'}
+    $('#tt').textContent=t;$('#tp').textContent=d;
+  }
+  rts.forEach(function(r,i){
+    $('input',r).addEventListener('input',function(e){V[i]=+e.target.value;draw()});
+    $('.tk',r).addEventListener('click',function(e){var b=e.target.closest('button');if(b){V[i]=+b.dataset.n;draw()}});
+  });draw();
+
+
+  // ===== camada de efeitos =====
+  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  function clamp(x){return x<0?0:x>1?1:x}
+  function inView(el){var r=el.getBoundingClientRect();return r.top<innerHeight*.8&&r.bottom>innerHeight*.2}
+
+  // etapas e telas do portal avançam sozinhas até a pessoa interagir
+  var autoM=true,autoP=true,pi=0;
+  ['pointerdown','keydown'].forEach(function(ev){
+    $('#track').addEventListener(ev,function(){autoM=false});
+    $('.met-nav').addEventListener(ev,function(){autoM=false});
+    $('.wtabs').addEventListener(ev,function(){autoP=false});
+  });
+  if(!rm){
+    setInterval(function(){if(autoM&&inView($('#stpPanel')))step(cur+1)},3400);
+    setInterval(function(){if(autoP&&inView($('.win'))){pi=(pi+1)%3;wt[pi].click()}},5200);
+  }
+  if(rm)return;
+
+  function split(el,cls){
+    var n=0;(function walk(node){[].slice.call(node.childNodes).forEach(function(c){
+      if(c.nodeType===3){var f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(function(t){
+        if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(' '))}
+        else{var sp=document.createElement('span');sp.className=cls;sp.style.setProperty('--i',n++);sp.textContent=t;f.appendChild(sp)}
+      });node.replaceChild(f,c)}else if(c.nodeType===1)walk(c)})})(el);
+    return $$('.'+cls,el);
+  }
+  split($('.hero h1'),'w');
+  var SW=[$('#defH'),$('#pullQ')].map(function(el){el.classList.add('sw');return {el:el,ws:split(el,'sw-w')}});
+
+  var nav=$('.nav'),heroImg=$('.hero-ph img'),endPh=$('.end-ph'),endImg=$('.end-ph img'),heroTop=$('.hero-top'),
+      whoPh=$('.who-ph'),whoImg=$('.who-fr img'),whoT=$$('.who-tag'),lastY=scrollY,vel=0,mxp=0,myp=0;
+  function fxScroll(){
+    var y=scrollY,vh=innerHeight;
+    vel+=(y-lastY);
+    nav.classList.toggle('hide',y>lastY&&y>400);
+    lastY=y;
+    heroImg.style.setProperty('--px',mxp);heroImg.style.setProperty('--py',myp+Math.min(y,900)*.1);
+    var er=endPh.getBoundingClientRect();
+    if(er.top<vh&&er.bottom>0)endImg.style.setProperty('--py',(er.top/vh)*-34);
+    var wr=whoPh.getBoundingClientRect();
+    if(wr.top<vh&&wr.bottom>0){var wc=((wr.top+wr.height/2)-vh/2)/vh;whoImg.style.setProperty('--sy',wc*-40);whoT[0].style.setProperty('--ty',wc*30);whoT[1].style.setProperty('--ty',wc*-24)}
+    var cr=chart.getBoundingClientRect(),dr=clamp((vh*.92-cr.top)/(vh*.55)),dr2=clamp(dr*1.7-.7);
+    chart.style.setProperty('--dr',dr);chart.style.setProperty('--dr2',dr2);
+    chart.style.setProperty('--h1',dr>.62?1:0);chart.style.setProperty('--h2',dr2>.97?1:0);
+    SW.forEach(function(o){
+      var r=o.el.getBoundingClientRect(),p=clamp((vh*.88-r.top)/(vh*.5+r.height)),k=Math.round(p*o.ws.length);
+      if(o.k===k)return;o.k=k;o.ws.forEach(function(w,i){w.classList.toggle('lit',i<k)});
+    });
+  }
+  addEventListener('scroll',fxScroll,{passive:true});addEventListener('resize',fxScroll);fxScroll();
+
+  // letreiros: andam sozinhos e aceleram com o scroll
+  var MQ=$$('.mq').map(function(m){return {t:$('.mq-t',m),d:+m.dataset.dir,x:0,w:0}});
+  function mqSize(){MQ.forEach(function(m){m.w=m.t.firstElementChild.getBoundingClientRect().width})}
+  mqSize();addEventListener('resize',mqSize);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mqSize);
+
+  // luz e anel que seguem o mouse, botões magnéticos, cartões que inclinam
+  var ring,mx=-100,my=-100,rx=-100,ry=-100;
+  if(fine){
+    var glow=document.createElement('div');glow.className='fx-glow';document.body.appendChild(glow);
+    ring=document.createElement('div');ring.className='fx-ring';document.body.appendChild(ring);
+    addEventListener('mousemove',function(e){
+      mx=e.clientX;my=e.clientY;document.documentElement.classList.add('fx-on');
+      glow.style.setProperty('--mx',mx+'px');glow.style.setProperty('--my',my+'px');
+      var hr=heroTop.getBoundingClientRect();
+      heroTop.style.setProperty('--hx',(mx-hr.left)+'px');heroTop.style.setProperty('--hy',(my-hr.top)+'px');
+      mxp=(mx/innerWidth-.5)*-18;myp=(my/innerHeight-.5)*-12;
+      heroImg.style.setProperty('--px',mxp);heroImg.style.setProperty('--py',myp+Math.min(scrollY,900)*.1);
+      endImg.style.setProperty('--px',mxp);
+    });
+    document.addEventListener('mouseleave',function(){document.documentElement.classList.remove('fx-on')});
+    document.addEventListener('mouseover',function(e){ring.classList.toggle('big',!!(e.target.closest&&e.target.closest('a,button,summary,input,.win,.who-ph')))});
+    $$('.btn-fill').forEach(function(b){
+      b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.22)+'px,'+((e.clientY-r.top-r.height/2)*.35)+'px)'});
+      b.addEventListener('mouseleave',function(){b.style.transform=''});
+    });
+    $$('.win,.who-ph,.tfig,.fit>div,.stp-panel').forEach(function(c){
+      c.classList.add('tilt');
+      c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect(),a=(e.clientX-r.left)/r.width-.5,b=(e.clientY-r.top)/r.height-.5;
+        c.style.transform='perspective(1100px) rotateY('+(a*6)+'deg) rotateX('+(-b*6)+'deg) translateY(-4px)'});
+      c.addEventListener('mouseleave',function(){c.style.transform=''});
+    });
+  }
+  (function loop(){
+    if(ring){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)'}
+    vel*=.88;
+    MQ.forEach(function(m){if(!m.w)return;m.x+=(.7+Math.min(Math.abs(vel),60)*.35)*m.d;m.t.style.transform='translate3d('+(-(((m.x%m.w)+m.w)%m.w))+'px,0,0)'});
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+
+<!-- MEDIÇÃO DE CAMPANHAS
+     Preencha os IDs abaixo. Enquanto estiverem vazios, nada é carregado e nenhum aviso de cookies aparece.
+     Os pixels só funcionam com a página hospedada em domínio próprio. -->
+<script>
+var TSE_TAGS = {
+  meta_pixel: '',            // ID do Pixel do Meta, só números
+  linkedin_partner: '',      // Partner ID da Insight Tag do LinkedIn
+  google_tag: '',            // ID da tag do Google: G-XXXX (GA4) ou AW-XXXX (Google Ads)
+  google_ads_conversao: '',  // opcional: rótulo de conversão do Google Ads, AW-XXXX/YYYY, para o clique no Diagnostic
+  linkedin_conversao: ''     // opcional: ID da conversão do LinkedIn para o clique no Diagnostic
+};
+(function(){
+  var C=TSE_TAGS,has=C.meta_pixel||C.linkedin_partner||C.google_tag,on=false,fila=[],KEY='tse_consent';
+  function js(src){var e=document.createElement('script');e.async=true;e.src=src;document.head.appendChild(e)}
+  function envia(n,p){
+    p=p||{};
+    if(window.gtag){gtag('event',n,p);if(n==='cta_diagnostic'&&C.google_ads_conversao)gtag('event','conversion',{send_to:C.google_ads_conversao})}
+    if(window.fbq){if(n==='view_proximo_passo')fbq('track','ViewContent',{content_name:'Proximo passo'});else fbq('trackCustom',n,p)}
+    if(n==='cta_diagnostic'&&C.linkedin_conversao&&window.lintrk)lintrk('track',{conversion_id:+C.linkedin_conversao});
+  }
+  function track(n,p){if(!has)return;if(on)envia(n,p);else fila.push([n,p])}
+  window.tseTrack=track;
+  function carrega(){
+    if(on||!has)return;on=true;
+    if(C.google_tag){js('https://www.googletagmanager.com/gtag/js?id='+C.google_tag);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',C.google_tag)}
+    if(C.meta_pixel){(function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)})(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',C.meta_pixel);fbq('track','PageView')}
+    if(C.linkedin_partner){window._linkedin_partner_id=C.linkedin_partner;(window._linkedin_data_partner_ids=window._linkedin_data_partner_ids||[]).push(C.linkedin_partner);if(!window.lintrk){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[]}js('https://snap.licdn.com/li.lms-analytics/insight.min.js')}
+    fila.forEach(function(x){envia(x[0],x[1])});fila=[];
+  }
+
+  // 1. leva UTMs e IDs de clique (fbclid, gclid, li_fat_id) da página para o link do Diagnostic
+  var qs=location.search.replace(/^\?/,'');
+  [].forEach.call(document.querySelectorAll('a[href^="https://zenith-edu-kappa.vercel.app"]'),function(a){
+    if(qs)a.href+=(a.href.indexOf('?')<0?'?':'&')+qs;
+  });
+  if(!has)return;
+
+  // 2. consentimento: os pixels só carregam depois do aceite
+  var c=null;try{c=localStorage.getItem(KEY)}catch(e){}
+  if(c==='sim')carrega();
+  else if(c!=='nao'){
+    var b=document.createElement('div');
+    b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies de medição');
+    b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:200;max-width:560px;margin:0 auto;background:#17181A;border:1px solid #2A2A26;padding:18px 20px;font:14px/1.5 "Helvetica Neue",Arial,sans-serif;color:#F4F4F0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 20px 50px rgba(0,0,0,.7)';
+    b.innerHTML='<span style="flex:1 1 260px">Usamos cookies para medir o desempenho desta página e das nossas campanhas.</span><button type="button" data-c="nao" style="padding:10px 14px;border:1px solid #2A2A26;color:#F4F4F0">Recusar</button><button type="button" data-c="sim" style="padding:10px 16px;background:#CDDA7E;color:#0E0E0E;font-weight:700">Aceitar</button>';
+    b.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;try{localStorage.setItem(KEY,t.dataset.c)}catch(x){}b.remove();if(t.dataset.c==='sim')carrega()});
+    document.body.appendChild(b);
+  }
+
+  // 3. eventos
+  function pos(el){return el.closest('.nav')?'menu':el.closest('.hero')?'hero':el.closest('.mcta')?'barra_celular':el.closest('#proximo')?'proximo_passo':el.closest('.end')?'fechamento':'outro'}
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a,button,summary');if(!a)return;
+    var h=a.getAttribute('href')||'';
+    if(h.indexOf('zenith-edu-kappa.vercel.app')>-1)track('cta_diagnostic',{posicao:pos(a)});
+    else if(h==='#proximo')track('cta_ir_para_proximo_passo',{posicao:pos(a)});
+    else if(h==='#leitura')track('cta_desenhe_seu_t',{posicao:pos(a)});
+    else if(h.indexOf('instagram.com')>-1)track('clique_instagram');
+    else if(a.classList.contains('pil'))track('interacao_pilares');
+    else if(a.classList.contains('stp')||a.closest('.met-nav'))track('interacao_metodo');
+    else if(a.closest('.wtabs'))track('interacao_portal',{tela:a.textContent});
+    else if(a.tagName==='SUMMARY')track('faq_aberta',{pergunta:a.textContent});
+  });
+  var usouT=false;
+  [].forEach.call(document.querySelectorAll('.rt'),function(r){
+    function f(){if(usouT)return;usouT=true;track('desenhou_o_t')}
+    r.addEventListener('input',f);r.addEventListener('click',function(e){if(e.target.closest('.tk button'))f()});
+  });
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
+      track('viu_secao',{secao:e.target.id});if(e.target.id==='proximo')track('view_proximo_passo')})},{threshold:.25});
+    ['curvas','pilares','metodo','portal','quem','leitura','proximo'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+  }
+  var marcos={50:false,90:false};
+  addEventListener('scroll',function(){var h=document.documentElement,p=(h.scrollTop||document.body.scrollTop)/(h.scrollHeight-h.clientHeight)*100;
+    [50,90].forEach(function(m){if(p>=m&&!marcos[m]){marcos[m]=true;track('rolagem',{percentual:m})}})},{passive:true});
+  setTimeout(function(){track('engajou_30s')},30000);
+})();
+</script>
+</body>
+</html>

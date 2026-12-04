@@ -2570,3 +2570,33 @@ Os prints em `docs/images/` são da interface antiga e os três documentos
 publicados passam a mostrar telas brancas dentro de páginas escuras.
 Regenerar exige as mesmas credenciais (`docs/site/shots.mjs`).
 
+## 32. A landing page mora no mesmo projeto, separada por domínio (04/12)
+
+A landing page do programa é um HTML estático em `public/lp/`, com as
+fotos em `public/lp/img/`. Ela não é rota do App Router e não usa nenhum
+componente do portal. Entrou aqui porque a conexão usada para publicar não
+tinha permissão de criar um segundo projeto no time da Vercel; a decisão
+foi do Leo, sabendo do acoplamento.
+
+O que separa landing page e portal é o domínio, e a regra vive em
+`src/lib/landing.ts`, consultada pelo `src/proxy.ts` antes da sessão:
+
+| Pedido | O que acontece |
+| --- | --- |
+| `tshapedexecutive.com.br/` (e `www.`) | serve `public/lp/index.html`, sem sessão |
+| qualquer domínio, `/lp/...` | arquivo estático, sem sessão |
+| `tshapedexecutive.com.br/<rota do portal>` | redireciona para `app.tshapedexecutive.com.br` |
+| `app.tshapedexecutive.com.br` e `*.vercel.app` | portal, como antes |
+
+Consequências a lembrar:
+
+- Todo ajuste na landing page é um deploy do portal.
+- A landing page herda os cabeçalhos de segurança do `next.config.ts`.
+- O bloco de medição (`TSE_TAGS`, no fim do HTML) fica desligado enquanto
+  os IDs estiverem vazios.
+- Os botões da landing page apontam para o endereço `*.vercel.app` do
+  portal até o subdomínio `app.` existir no DNS.
+- O magic link do Supabase só funciona em `app.` depois que esse endereço
+  entrar em Site URL e Redirect URLs do projeto no Supabase.
+
+`tests/landing.test.ts` trava a tabela acima.
