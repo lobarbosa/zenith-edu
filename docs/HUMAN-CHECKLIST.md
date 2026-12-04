@@ -2,7 +2,7 @@
 
 ## 000. Consentimento antes do diagnóstico — migration `0009` aplicada (04/12)
 
-O passo de consentimento (`docs/ARCHITECTURE.md` §32) dependia da migration
+O passo de consentimento (`docs/ARCHITECTURE.md` §33) dependia da migration
 `0009`, que acrescenta `consentimento_em` e `consentimento_versao` a
 `mentees` e fecha a policy de insert.
 
@@ -30,7 +30,7 @@ O passo de consentimento (`docs/ARCHITECTURE.md` §32) dependia da migration
       serem coerentes entre si; não substitui a leitura de quem responde
       pelos dados.
 - [ ] Decidir o que fazer com quem já concluiu o diagnóstico sem
-      consentimento registrado, e se o copiloto também deve exigir (§32.4).
+      consentimento registrado, e se o copiloto também deve exigir (§33.4).
 
 ## 00. Estado em 03/12 — produção de volta, rodada de skills e custo na branch
 

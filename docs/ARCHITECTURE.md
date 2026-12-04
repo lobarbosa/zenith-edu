@@ -2570,7 +2570,38 @@ Os prints em `docs/images/` são da interface antiga e os três documentos
 publicados passam a mostrar telas brancas dentro de páginas escuras.
 Regenerar exige as mesmas credenciais (`docs/site/shots.mjs`).
 
-## 32. O consentimento que a política prometia e a tela não pedia (04/12)
+## 32. A landing page mora no mesmo projeto, separada por domínio (04/12)
+
+A landing page do programa é um HTML estático em `public/lp/`, com as
+fotos em `public/lp/img/`. Ela não é rota do App Router e não usa nenhum
+componente do portal. Entrou aqui porque a conexão usada para publicar não
+tinha permissão de criar um segundo projeto no time da Vercel; a decisão
+foi do Leo, sabendo do acoplamento.
+
+O que separa landing page e portal é o domínio, e a regra vive em
+`src/lib/landing.ts`, consultada pelo `src/proxy.ts` antes da sessão:
+
+| Pedido | O que acontece |
+| --- | --- |
+| `tshapedexecutive.com.br/` (e `www.`) | serve `public/lp/index.html`, sem sessão |
+| qualquer domínio, `/lp/...` | arquivo estático, sem sessão |
+| `tshapedexecutive.com.br/<rota do portal>` | redireciona para `app.tshapedexecutive.com.br` |
+| `app.tshapedexecutive.com.br` e `*.vercel.app` | portal, como antes |
+
+Consequências a lembrar:
+
+- Todo ajuste na landing page é um deploy do portal.
+- A landing page herda os cabeçalhos de segurança do `next.config.ts`.
+- O bloco de medição (`TSE_TAGS`, no fim do HTML) fica desligado enquanto
+  os IDs estiverem vazios.
+- Os botões da landing page apontam para o endereço `*.vercel.app` do
+  portal até o subdomínio `app.` existir no DNS.
+- O magic link do Supabase só funciona em `app.` depois que esse endereço
+  entrar em Site URL e Redirect URLs do projeto no Supabase.
+
+`tests/landing.test.ts` trava a tabela acima.
+
+## 33. O consentimento que a política prometia e a tela não pedia (04/12)
 
 Achado ao descrever para o dono do produto o caminho que um lead percorre.
 A política de privacidade diz, em "Base legal", que os dados sensíveis da
@@ -2579,7 +2610,7 @@ do primeiro diagnóstico". Não havia caixa, tela nem registro. A pessoa
 entrava, dizia o nome e começava a falar de remuneração e de como a chefia
 a avalia.
 
-### 32.1 O que entrou
+### 33.1 O que entrou
 
 A tela de identificação, que já vinha antes do bloco 1, termina com uma
 caixa de marcação obrigatória e o texto do consentimento, com link para a
@@ -2591,7 +2622,7 @@ O registro são duas colunas em `mentees` — `consentimento_em` e
 própria, porque o vínculo é um para um e porque a exclusão de conta já
 apaga a linha: revogar é excluir, que é o que a política diz.
 
-### 32.2 Consentimento que não se prova não serve
+### 33.2 Consentimento que não se prova não serve
 
 Três decisões saem dessa frase.
 
@@ -2608,7 +2639,7 @@ Três decisões saem dessa frase.
   gravaria a própria linha com um consentimento de data e versão
   arbitrárias. A `0009` exige as duas colunas nulas no insert.
 
-### 32.3 A trava é no servidor
+### 33.3 A trava é no servidor
 
 A página deixa de abrir a conversa sem consentimento, mas página não é
 trava: `/api/diagnostic` pode ser chamada direto. A rota confere antes de
@@ -2620,7 +2651,7 @@ Quem já tinha começado o diagnóstico antes de o passo existir vê a tela de
 identificação de novo, preenchida, com o título "Antes de continuar" e o
 consentimento por dar. Depois de marcar, segue de onde parou.
 
-### 32.4 O que não foi feito
+### 33.4 O que não foi feito
 
 - **Quem já concluiu o diagnóstico não tem consentimento registrado**, e
   não é perguntado: a sessão concluída continua mandando mais que o
@@ -2636,7 +2667,7 @@ consentimento por dar. Depois de marcar, segue de onde parou.
   de quem responde juridicamente pelo programa — item que já estava no
   checklist.
 
-### 32.5 Ordem de entrega
+### 33.5 Ordem de entrega
 
 A migration vem antes do merge: `/diagnostico` e `/api/mentee/perfil` leem
 as colunas novas, e sem elas quebram. O conector do Supabase desta sessão
