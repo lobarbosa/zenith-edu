@@ -3,44 +3,84 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-type Result = { titulo: string; acao: "atualizado" | "criado"; trechos: number }[];
+type Step = {
+  total: number;
+  titulo: string;
+  acao: "atualizado" | "criado" | "sem_mudanca";
+  trechos: number;
+};
 
 export function SyncPlaybooksButton() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [result, setResult] = useState<Result | null>(null);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [isDone, setIsDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // O servidor atualiza um playbook por chamada (o limite do serviço de
+  // embeddings é por minuto); quem percorre a lista é este botão.
   async function handleClick() {
     setIsSubmitting(true);
     setError(null);
-    setResult(null);
+    setIsDone(false);
+    setSteps([]);
+
+    const done: Step[] = [];
+    let total = 1;
 
     try {
-      const response = await fetch("/api/knowledge/sync-playbooks", { method: "POST" });
-      if (!response.ok) {
-        setError(await response.text());
-      } else {
-        setResult(((await response.json()) as { playbooks: Result }).playbooks);
+      for (let indice = 0; indice < total; indice++) {
+        const response = await fetch("/api/knowledge/sync-playbooks", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ indice }),
+        });
+        if (!response.ok) {
+          setError(await response.text());
+          break;
+        }
+        const step = (await response.json()) as Step;
+        total = step.total;
+        done.push(step);
+        setSteps([...done]);
       }
+      if (done.length === total) setIsDone(true);
     } catch {
-      setError("Não foi possível falar com o servidor. Tente de novo.");
+      setError("Não foi possível falar com o servidor. Clique de novo para continuar de onde parou.");
     }
 
     setIsSubmitting(false);
   }
 
+  const total = steps[0]?.total;
+  const alterados = steps.filter((step) => step.acao !== "sem_mudanca").length;
+  const trechos = steps.reduce((sum, step) => sum + step.trechos, 0);
+
   return (
     <div className="space-y-3">
       <Button onClick={handleClick} disabled={isSubmitting} variant="outline">
-        {isSubmitting ? "Atualizando — pode levar um minuto..." : "Atualizar playbooks"}
+        {isSubmitting
+          ? total
+            ? `Atualizando ${Math.min(steps.length + 1, total)} de ${total}...`
+            : "Atualizando..."
+          : "Atualizar playbooks"}
       </Button>
-      {result && (
-        <p className="text-sm text-good">
-          {result.length} playbooks atualizados, {result.reduce((sum, p) => sum + p.trechos, 0)}{" "}
-          trechos disponíveis para os copilotos.
+      {isSubmitting && (
+        <p className="text-sm text-muted-foreground">
+          Pode levar alguns minutos. Mantenha esta página aberta.
         </p>
       )}
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {isDone && (
+        <p className="text-sm text-good">
+          {steps.length} playbooks conferidos, {alterados} atualizados. {trechos} trechos
+          disponíveis para os copilotos.
+        </p>
+      )}
+      {error && (
+        <p className="text-sm text-destructive">
+          {steps.length > 0 && total ? `${steps.length} de ${total} concluídos. ` : ""}
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §35) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §36) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -199,6 +199,11 @@ no Console do mentor (`POST /api/knowledge/sync-playbooks`): ele grava o
 texto em `knowledge_documents`, refaz os trechos com embedding e preserva o
 id de cada documento. Sem clicar depois de uma alteração, a plataforma
 continua na versão anterior.
+
+O botão percorre os playbooks um a um — uma chamada por playbook — porque o
+serviço de embeddings limita tokens por minuto. Playbook que já está igual
+ao arquivo é pulado, então um clique repetido retoma de onde o anterior
+parou.
 
 O documento guarda o texto com a marcação, que é o que a Biblioteca
 desenha. Os trechos que vão para o embedding saem sem a marcação de figura

@@ -107,9 +107,12 @@ uma cópia guardada no banco. O botão leva a versão publicada para essa
 cópia.
 
 Clique nele depois de qualquer alteração nos playbooks — e uma vez agora,
-para a versão aprofundada de 04/12 chegar à turma. Leva até um minuto e
-termina com a contagem de playbooks e de trechos. Se falhar, nada é
-apagado: a versão anterior continua no ar e você pode tentar de novo.
+para a versão aprofundada de 04/12 chegar à turma. O botão atualiza um
+playbook por vez e mostra em qual está ("Atualizando 3 de 10"); pode levar
+em torno de dez minutos, e a página precisa ficar aberta. Termina com a
+contagem de playbooks e de trechos. Se falhar no meio, nada é apagado:
+clique de novo e ele continua de onde parou, pulando os que já estão
+atualizados.
 
 ## O ciclo de vida de um participante
 
