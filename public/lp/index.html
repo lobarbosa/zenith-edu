@@ -762,7 +762,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <span class="rule"></span>
       <h2 class="h2">Um passo só: agendar o Executive Diagnostic™.</h2>
       <p class="lead" style="margin-bottom:36px">Uma conversa estruturada sobre a sua curva. No fim dela, fica claro se o programa é o caminho ou não.</p>
-      <a class="btn btn-fill" href="https://zenith-edu-kappa.vercel.app/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
+      <a class="btn btn-fill" href="https://app.tshapedexecutive.com.br/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
       <p class="how">Abre o portal do programa. Você entra, responde o diagnóstico e recebe a leitura na conversa.</p>
     </div>
     <div class="rv" style="--d:.15s">
@@ -874,7 +874,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <p class="lbl" style="margin-bottom:28px">Fechamento</p>
       <span class="rule"></span>
       <h2>Em que curva você investiu suas últimas 100 horas?</h2>
-      <a class="btn btn-fill" href="https://zenith-edu-kappa.vercel.app/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
+      <a class="btn btn-fill" href="https://app.tshapedexecutive.com.br/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
     </div>
   </div>
   </div>
@@ -1111,7 +1111,7 @@ var TSE_TAGS = {
 
   // 1. leva UTMs e IDs de clique (fbclid, gclid, li_fat_id) da página para o link do Diagnostic
   var qs=location.search.replace(/^\?/,'');
-  [].forEach.call(document.querySelectorAll('a[href^="https://zenith-edu-kappa.vercel.app"]'),function(a){
+  [].forEach.call(document.querySelectorAll('a[href^="https://app.tshapedexecutive.com.br"]'),function(a){
     if(qs)a.href+=(a.href.indexOf('?')<0?'?':'&')+qs;
   });
   if(!has)return;
@@ -1133,7 +1133,7 @@ var TSE_TAGS = {
   document.addEventListener('click',function(e){
     var a=e.target.closest('a,button,summary');if(!a)return;
     var h=a.getAttribute('href')||'';
-    if(h.indexOf('zenith-edu-kappa.vercel.app')>-1)track('cta_diagnostic',{posicao:pos(a)});
+    if(h.indexOf('app.tshapedexecutive.com.br')>-1)track('cta_diagnostic',{posicao:pos(a)});
     else if(h==='#proximo')track('cta_ir_para_proximo_passo',{posicao:pos(a)});
     else if(h==='#leitura')track('cta_desenhe_seu_t',{posicao:pos(a)});
     else if(h.indexOf('instagram.com')>-1)track('clique_instagram');
