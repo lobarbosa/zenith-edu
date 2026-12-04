@@ -250,7 +250,7 @@ DOCS = [
         "h1_accent": "Como foi construída, e por quê.",
         "standfirst": "O que o T-Shaped Executive é, como está construído e por quê. Técnico e funcional, com o roteiro de validação no fim.",
         "audience": "Referência de engenharia e produto",
-        "stamp": "Fonte: docs/PLATFORM-ARCHITECTURE.md · estado conferido em 03/12/2026 · prints de tela de 26/09/2026",
+        "stamp": "Fonte: docs/PLATFORM-ARCHITECTURE.md · estado conferido em 04/12/2026 · prints de tela de 26/09/2026",
         "foot": "Gerado a partir de <code>docs/PLATFORM-ARCHITECTURE.md</code> no repositório <code>lobarbosa/zenith-edu</code>. O diário de decisões de engenharia, em ordem cronológica, fica em <code>docs/ARCHITECTURE.md</code>.",
     },
     {
@@ -262,7 +262,7 @@ DOCS = [
         "h1_accent": "É aqui.",
         "standfirst": "Como usar a plataforma que acompanha o programa: o que cada tela faz, o que esperar do copiloto, e o que a plataforma deliberadamente não faz.",
         "audience": "Para quem participa do programa",
-        "stamp": "Fonte: docs/MANUAL-MENTEE.md · texto de 10/11/2026 · prints de tela de 26/09/2026",
+        "stamp": "Fonte: docs/MANUAL-MENTEE.md · texto de 04/12/2026 · prints de tela de 26/09/2026",
         "foot": "Gerado a partir de <code>docs/MANUAL-MENTEE.md</code> no repositório <code>lobarbosa/zenith-edu</code>.",
     },
     {

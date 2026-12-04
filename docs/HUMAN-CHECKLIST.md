@@ -1,15 +1,16 @@
 # Checklist de construção humana
 
-## 000. BLOQUEANTE para o próximo merge — migration `0009` (04/12)
+## 000. Consentimento antes do diagnóstico — migration `0009` aplicada (04/12)
 
-O passo de consentimento antes do diagnóstico está na branch
-(`docs/ARCHITECTURE.md` §32) e **não foi mesclado**: o código lê duas
-colunas que só existem depois desta migration. Mesclar antes quebra
-`/diagnostico` e o salvar de `/conta`.
+O passo de consentimento (`docs/ARCHITECTURE.md` §32) dependia da migration
+`0009`, que acrescenta `consentimento_em` e `consentimento_versao` a
+`mentees` e fecha a policy de insert.
 
-- [ ] **Aplicar a `0009`.** Dashboard do Supabase → SQL Editor → colar o
-      conteúdo de `supabase/migrations/0009_consentimento.sql` → Run.
-- [ ] **Conferir que pegou** — as duas consultas devem devolver linha:
+- [x] **Aplicar a `0009`** — feito por você em 04/12, pelo SQL Editor.
+- [x] Mesclar e publicar — feito em seguida, a seu pedido.
+- [ ] **Conferir por leitura direta.** Eu não consegui: o conector do
+      Supabase desta sessão segue ligado a outra conta. As duas consultas
+      devem devolver linha:
       ```sql
       select column_name, data_type
       from information_schema.columns
@@ -21,7 +22,9 @@ colunas que só existem depois desta migration. Mesclar antes quebra
       ```
       A primeira lista `consentimento_em` e `consentimento_versao`. O
       `with_check` da segunda tem que mencionar `consentimento_em`.
-- [ ] Me avisar, para eu abrir o PR e mesclar.
+- [ ] **Abrir `/diagnostico` logado como prospect** — é a tela que quebra
+      se a coluna não existir. Tem que aparecer a identificação com a
+      autorização no fim.
 - [ ] **Revisão jurídica** do texto do consentimento (na tela de
       identificação) e da política em `/privacidade`. Escrevi os dois para
       serem coerentes entre si; não substitui a leitura de quem responde

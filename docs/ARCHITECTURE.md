@@ -2640,8 +2640,10 @@ consentimento por dar. Depois de marcar, segue de onde parou.
 
 A migration vem antes do merge: `/diagnostico` e `/api/mentee/perfil` leem
 as colunas novas, e sem elas quebram. O conector do Supabase desta sessão
-continua ligado a outra conta, então a aplicação é manual. O código está na
-branch e **não foi mesclado**.
+continua ligado a outra conta, então a aplicação é manual. O dono do
+produto aplicou a `0009` pelo SQL Editor em 04/12 e pediu o merge; não
+consegui conferir o banco por leitura direta, e a conferência ficou no
+checklist.
 
 Visto renderizado: a tela de identificação com o consentimento, em
 desktop e em largura de celular, e o envio barrado sem a marcação. Não
