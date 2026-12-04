@@ -2570,6 +2570,8 @@ Os prints em `docs/images/` são da interface antiga e os três documentos
 publicados passam a mostrar telas brancas dentro de páginas escuras.
 Regenerar exige as mesmas credenciais (`docs/site/shots.mjs`).
 
+*(Resolvido na §37.)*
+
 ## 32. A landing page mora no mesmo projeto, separada por domínio (04/12)
 
 A landing page do programa é um HTML estático em `public/lp/`, com as
@@ -2957,3 +2959,46 @@ antes de recarregar a página saiu pelo botão antigo e recebeu 400
 ("Informe qual playbook atualizar") — sem efeito no banco. O que segue sem
 conferência direta: a contagem de trechos em `knowledge_chunks` e o evento
 `rag` de uma conversa real depois da troca.
+
+
+---
+
+## 37. Prints dos manuais no visual novo, sem credenciais (04/12)
+
+Os onze prints de `docs/images/` mostravam a interface branca. Regenerar
+exigia `.env.local` com a chave anônima e a service role do banco de
+produção, que a sessão não tem — e que não vale a pena pedir só para
+fotografar telas.
+
+Em vez de buscar a chave, a captura passou a rodar contra um Supabase de
+mentira, `docs/site/fake-supabase/`: um servidor de Node sem dependência
+que responde ao que as sete telas perguntam (`auth/v1/user`,
+`auth/v1/token` e um recorte do PostgREST — filtros, ordem, limite,
+contagem, objeto único, relações embutidas) com dados sintéticos. O app
+roda como sempre, a sessão entra por cookie, como na skill `test-as-user`.
+
+- **O que muda nos prints:** a interface é a de agora. Os dados são
+  sintéticos — Ana Ribeiro (mentorada, perfil validado, mês 2), Rafael
+  Tavares (prospect, perfil aguardando validação) e Carolina Menezes
+  (prospect que acabou de entrar). Antes saíam do banco real e dependiam de
+  `shots.mjs` trocar e-mails pessoais; agora não há e-mail pessoal para
+  trocar.
+- **O que muda no `shots.mjs`:** lê o ambiente além do `.env.local`, aceita
+  `SHOTS_MENTOR_EMAIL`, calcula o nome do cookie pelo host (antes só valia
+  para `*.supabase.co`), usa o Chromium padrão do Playwright (o caminho
+  fixo apontava para uma versão que não existe mais) e abre com
+  `locale: pt-BR`.
+- **O limite:** o servidor de mentira não é o Supabase. Não valida schema,
+  não aplica RLS, tabela que a fixture não traz devolve vazio. Serve para
+  o que a documentação mostra — a tela renderizada —, não para provar
+  comportamento de banco. Se uma tela passar a ler coluna nova, a fixture
+  acompanha.
+- **O que ficou de fora dos prints:** nenhum artefato gerado (a Jornada e
+  os Mapas aparecem sem mapas validados) e o campo de data do Próximo
+  encontro sai no formato americano, `mm/dd/yyyy`, porque o Chromium sem
+  interface ignora o `locale` no controle nativo.
+
+As legendas conferem com o que os prints mostram. Um ajuste: a do roster
+dizia que cai no e-mail "quem entrou antes dela existir"; o print mostra o
+prospect que ainda não preencheu a identificação, e a legenda passou a
+dizer isso também.

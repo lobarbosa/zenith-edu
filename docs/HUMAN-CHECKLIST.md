@@ -121,9 +121,9 @@ logada.
 - [ ] Passar pelas telas logadas no visual novo — como prospect, como
       mentorado e como mentor — e me dizer onde algo ficou ilegível, pesado
       ou fora do tom da apresentação.
-- [ ] Os prints dos três documentos ainda são da interface branca. Para eu
-      regenerar preciso de um `.env.local` nesta sessão; ou rode
-      `node docs/site/shots.mjs` aí.
+- [x] Os prints dos três documentos eram da interface branca. *(Refeitos em
+      04/12 com dados sintéticos, sem credenciais — `docs/ARCHITECTURE.md`
+      §37.)*
 
 **Três divergências entre prompt e playbook** que achei ao montar as
 skills (`SPEC-AGENTS.md` §15). Não bloqueiam; são suas:
