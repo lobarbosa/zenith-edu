@@ -7,7 +7,7 @@ import { ExecutiveProfileSchema } from "@/lib/agents/executive-profile-schema";
 import { ARTIFACT_TIPOS, ARTIFACT_LABELS, type ArtifactTipo } from "@/lib/agents/artifact-schemas";
 import { StatusPill } from "@/components/status-pill";
 import { ArtifactDetail } from "@/components/artifact-detail";
-import { menteeStatus } from "@/lib/mentee-status";
+import { mentorMenteeStatus, profileGap } from "@/lib/mentee-status";
 import { ensureJourneyState, ETAPA_ORDER } from "@/lib/agents/journey";
 import { ATTACHMENTS_BUCKET } from "@/lib/attachments/limits";
 import { getPreparacaoEncontro } from "@/lib/mentor-console";
@@ -21,6 +21,7 @@ import { AdvanceButton } from "./advance-button";
 import { EncontroForm } from "./encontro-form";
 import { MenteeTabs, isMenteeTab, type MenteeTab } from "./mentee-tabs";
 import { AcceptButton } from "./accept-button";
+import { GenerateProfileButton } from "./generate-profile-button";
 import { menteeDisplayName, menteeSubtitle } from "@/lib/mentees";
 import { NotesForm } from "./notes-form";
 
@@ -216,10 +217,13 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
   const latestProfile = profiles?.[0]
     ? { status: profiles[0].status, version: profiles[0].version }
     : null;
-  const status = menteeStatus(
-    session ? { status: session.status, current_block: session.current_block } : null,
-    latestProfile
-  );
+  const sessionState = session
+    ? { status: session.status, current_block: session.current_block, completed_at: session.completed_at }
+    : null;
+  const status = mentorMenteeStatus(sessionState, latestProfile);
+  // O que falta para haver um perfil a revisar — decide o aviso e o botão
+  // de gerar na aba do perfil.
+  const gap = profileGap(sessionState, latestProfile);
 
   return (
     <main className="shell space-y-8 px-6 py-10">
@@ -275,7 +279,38 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
             }}
           />
 
-          {tab === "perfil" && (
+          {tab === "perfil" && gap && (
+            <Card>
+              <CardContent className="space-y-3">
+                {gap === "gerando" ? (
+                  <p className="text-sm text-muted-foreground">
+                    O diagnóstico acabou de ser concluído e o perfil está sendo gerado. Recarregue
+                    em alguns minutos.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm text-foreground">
+                      {gap === "rejeitado"
+                        ? "O último rascunho foi rejeitado e não há outro para revisar."
+                        : "O diagnóstico foi concluído, mas o perfil não foi gerado."}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      A geração relê a transcrição do diagnóstico e cria uma versão nova, em
+                      rascunho, para a sua revisão. Nada é exibido à pessoa antes de você validar.
+                    </p>
+                    <GenerateProfileButton
+                      menteeId={menteeId}
+                      label={gap === "rejeitado" ? "Gerar nova versão" : "Gerar perfil"}
+                    />
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Sem nenhuma versão e com o aviso acima, "ainda não foi sintetizado"
+              só repetiria o que o aviso já diz. */}
+          {tab === "perfil" && !(gap && (!profiles || profiles.length === 0)) && (
             <Card>
               <CardContent>
                 {!profiles || profiles.length === 0 ? (

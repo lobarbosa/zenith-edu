@@ -3109,3 +3109,89 @@ Em ordem de importância para a operação:
 Nada disso foi corrigido aqui: o pedido foi o teste. Os itens 1, 2 e 4 são
 consertos pequenos e sem decisão de produto; o 5 pede migration.
 
+
+---
+
+## 39. Três correções do stress test: perfil, custo e primeiro acesso (05/12)
+
+Os itens 1, 2 e 4 da §38.3. Sem migration.
+
+### 39.1 Perfil que não foi gerado tem caminho de volta
+
+A síntese roda dentro da requisição que fecha o bloco 8, antes de a
+resposta terminar. Se as três tentativas falham — ou se a pessoa fecha a
+aba antes de ela acabar —, a sessão fica concluída sem perfil. O mesmo beco
+existia depois de uma rejeição: o rascunho saía da fila e nada gerava outro.
+
+- **O mentor passa a ver.** `profileGap` (`src/lib/mentee-status.ts`) diz o
+  que falta entre um diagnóstico concluído e um perfil revisável:
+  `gerando` (concluído há menos de dez minutos, a síntese automática pode
+  estar em curso), `nao_gerado`, `rejeitado`. No roster e na ficha, o
+  status vira "Gerando o perfil" ou "Perfil não gerado". O prospect
+  continua vendo "Aguardando validação": para ele nada muda.
+- **O mentor passa a poder gerar.** `POST /api/mentor/profile`
+  `{ menteeId }`, só para mentor, com o botão "Gerar perfil" (ou "Gerar
+  nova versão", depois de rejeição) na aba do perfil. Recusa com 409 quando
+  há rascunho na fila, quando o perfil já está validado ou dentro da janela
+  de dez minutos — gerar em paralelo à síntese automática pagaria Opus
+  duas vezes pela mesma transcrição.
+- **Regras travadas mantidas.** A rota só chama
+  `synthesizeExecutiveProfile`: o perfil nasce `rascunho_agente`, numa
+  versão nova, e nada é exibido antes da validação. Um teste trava isso.
+
+Decisão tomada aqui: o caminho de volta é do mentor, não uma nova tentativa
+automática. A chamada é a mais cara do sistema; quem decide gastá-la de novo
+é quem vai ler o resultado.
+
+O que não foi tocado: a causa. A síntese continua dentro da requisição do
+último turno, sem `maxDuration` declarado, e enum continua indo ao modelo
+como dica (§38.3, item 9).
+
+### 39.2 O custo no Console soma tudo
+
+`getCustoPorMentee` lia `agent_runs` e `diagnostic_sessions` numa consulta
+só, e a API do Supabase corta em mil linhas no padrão. Agora lê por
+`fetchAllRows` (`src/lib/supabase/fetch-all.ts`): página a página, com
+ordem estável por `id`, até vir uma página vazia. Avança pelo número de
+linhas recebidas, então funciona também se o teto do projeto for menor que
+a página pedida.
+
+Custa uma consulta a mais a cada mil linhas. Quando isso pesar, a soma
+passa para o banco (uma função SQL — pede migration).
+
+### 39.3 Primeiro acesso em paralelo
+
+`ensureMentee` e `ensureJourneyState` leem e depois inserem. Quando o insert
+perde a corrida e bate na unicidade (`23505`), relêem a linha em vez de
+lançar.
+
+Um detalhe que só o teste com o app de pé mostrou: a primeira versão da
+correção funcionava nas rotas e não nas telas. Dentro de um render de
+servidor, o Next devolve para uma leitura idêntica à anterior a resposta
+que já tinha — a releitura recebia o "não existe" da primeira consulta. A
+releitura leva `.limit(1)` para ser uma requisição diferente. O teste
+unitário, com cliente de mentira, não pegaria isso.
+
+### 39.4 Conferido
+
+`tsc`, `lint`, `build` e `npm test` (89 testes, sete novos em
+`tests/resilience.test.ts`). E os cenários da §38 repetidos no mesmo
+equipamento, contra o código corrigido:
+
+| Cenário | Antes | Depois |
+| --- | --- | --- |
+| 30 contas novas abrindo 5 telas juntas | 13 de 50 com erro (10 contas) | 0 de 150 |
+| Mentorado sem jornada abrindo 5 telas | — | 0 erro, 1 jornada |
+| Aceitar com cliques simultâneos | 500 no clique repetido | todos 200, 1 jornada por pessoa |
+| Custo com 2.120 linhas e teto de 1.000 | Console abaixo do real | US$ 47,72 nos dois |
+| Custo com teto de 400 linhas | — | US$ 47,72 |
+| Síntese falha 3× | sem saída | "Perfil não gerado" → mentor gera → rascunho v1 na fila |
+| Rascunho rejeitado | sem saída | "Gerar nova versão" → v2 em rascunho, v1 preservada |
+| Prospect ou anônimo na rota nova | — | 403 |
+
+A tela foi aberta no navegador: o aviso, o botão, o erro quando a síntese
+falha de novo e o rascunho aparecendo depois do clique.
+
+**Não conferido:** contra o Supabase real (em especial o teto de linhas do
+projeto) e contra o Opus real.
+

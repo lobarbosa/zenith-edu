@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isUniqueViolation } from "@/lib/mentees";
 import type { AgentKey } from "./router-prompt";
 
 // SPEC-SOFTWARE.md §4 (jornada) e §6 (etapas_liberadas). "executive" cobre
@@ -80,6 +81,20 @@ export async function ensureJourneyState(
     .insert({ mentee_id: menteeId })
     .select("id, etapa_atual, mes, etapas_liberadas, proximo_encontro")
     .single();
+
+  // Mesma corrida de ensureMentee: duplo clique em "Aceitar", ou duas telas
+  // abrindo juntas, e o segundo insert bate na unicidade de mentee_id.
+  // `.limit(1)` pelo mesmo motivo de lá: a releitura não pode ser idêntica
+  // à primeira leitura, ou o render devolve a resposta antiga.
+  if (error && isUniqueViolation(error)) {
+    const { data: winner } = await admin
+      .from("journey_state")
+      .select("id, etapa_atual, mes, etapas_liberadas, proximo_encontro")
+      .eq("mentee_id", menteeId)
+      .limit(1)
+      .maybeSingle();
+    if (winner) return winner;
+  }
 
   if (error) throw error;
   return created;

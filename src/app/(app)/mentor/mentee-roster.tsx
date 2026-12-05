@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { StatusPill } from "@/components/status-pill";
-import { menteeStatus, type Session, type Profile } from "@/lib/mentee-status";
+import { mentorMenteeStatus, type Session, type Profile } from "@/lib/mentee-status";
 import { menteeDisplayName, menteeSubtitle, type MenteeIdentity } from "@/lib/mentees";
 
 export type RosterEntry = {
@@ -17,7 +17,7 @@ export function MenteeRoster({ roster }: { roster: RosterEntry[] }) {
   return (
     <div>
       {roster.map(({ mentee, session, profile }) => {
-        const status = menteeStatus(session, profile);
+        const status = mentorMenteeStatus(session, profile);
         // Sem nome preenchido, menteeDisplayName já cai no e-mail — repetir
         // o mesmo e-mail embaixo não informa nada.
         const nome = menteeDisplayName(mentee);

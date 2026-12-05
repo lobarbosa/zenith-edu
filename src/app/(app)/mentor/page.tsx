@@ -52,7 +52,7 @@ export default async function MentorPage() {
     admin.from("mentees").select(MENTEE_IDENTITY_COLUMNS).order("created_at", { ascending: true }),
     admin
       .from("diagnostic_sessions")
-      .select("mentee_id, status, current_block, started_at")
+      .select("mentee_id, status, current_block, started_at, completed_at")
       .order("started_at", { ascending: false }),
     admin
       .from("executive_profiles")

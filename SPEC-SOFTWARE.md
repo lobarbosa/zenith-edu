@@ -274,6 +274,7 @@ RLS em todas as tabelas com `mentee_id`. O mentorado lê apenas as próprias lin
 | `POST /api/attachments` | Recebe upload, valida formato/tamanho, grava no Storage e em `attachments`, devolve o `id` para a mensagem referenciar |
 | `POST /api/mentor/validate` | Promove artefato ou perfil a validado |
 | `POST /api/mentor/advance` | Avança etapa da jornada |
+| `POST /api/mentor/profile` | O mentor gera o Perfil Executivo de quem concluiu o diagnóstico e ficou sem perfil para revisar (síntese falhou ou rascunho rejeitado) |
 | `POST /api/knowledge/ingest` | Chunking + embedding do corpus |
 
 ### Fluxo de uma mensagem no `/api/chat`

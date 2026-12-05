@@ -4,13 +4,16 @@
 
 Detalhe em `docs/ARCHITECTURE.md` §38. Nada foi corrigido; são decisões suas.
 
-- [ ] **Síntese do perfil sem caminho de volta** (§38.3, item 1) — autorizar
-      o conserto: um botão de "gerar de novo" para o mentor, ou nova
-      tentativa automática.
-- [ ] **Custo no Console para de somar depois de mil linhas** (item 2) —
-      conferir no painel do Supabase (Settings → API → Max rows) e autorizar
-      o conserto da soma.
-- [ ] **Corrida de primeiro acesso** (item 4) — autorizar o conserto.
+- [x] **Síntese do perfil sem caminho de volta** (§38.3, item 1) —
+      *corrigido em 05/12 (§39.1): o mentor vê "Perfil não gerado" e tem o
+      botão "Gerar perfil" na ficha.*
+- [x] **Custo no Console para de somar depois de mil linhas** (item 2) —
+      *corrigido em 05/12 (§39.2): a soma lê página a página.*
+- [x] **Corrida de primeiro acesso** (item 4) — *corrigido em 05/12
+      (§39.3).*
+- [ ] **Depois do deploy das correções:** abrir Meus mentorados e conferir
+      se alguém aparece como "Perfil não gerado" — é quem ficou sem perfil
+      até hoje. Abrir a ficha e clicar em "Gerar perfil" (chama Opus).
 - [ ] **Duas sessões de diagnóstico para a mesma pessoa** (item 5) — pede
       migration com índice único.
 - [ ] **Meio de pagamento na Voyage** — o teste mediu 21 de 24 turnos sem

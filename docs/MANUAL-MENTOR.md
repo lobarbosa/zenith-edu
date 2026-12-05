@@ -130,6 +130,12 @@ O Perfil Executivo é sintetizado e entra na sua fila de validação como
 rascunho, versão 1. O prospect vê "aguardando validação" e não sabe o que
 o perfil diz.
 
+Enquanto a síntese roda, a pessoa aparece como **Gerando o perfil**. Se
+dez minutos depois o perfil não chegou, o status vira **Perfil não
+gerado** — a síntese falhou ou foi interrompida. Nesse caso abra a ficha:
+a aba Perfil Executivo traz o botão **Gerar perfil**, que relê a
+transcrição e cria o rascunho para você revisar. Leva alguns minutos.
+
 ### 3. Você valida o perfil
 
 Abra a ficha, aba Perfil Executivo. Leia. Duas ações:
@@ -329,6 +335,15 @@ etapa, próxima data.
 **O artefato está bom mas incompleto.**
 Rejeite com motivo específico dizendo o que falta. Ele trabalha mais com o
 copiloto e gera versão nova. Versão nova nunca apaga a anterior.
+
+**A pessoa terminou o diagnóstico e não há perfil na fila.**
+Ela aparece como "Perfil não gerado" em Meus mentorados. Abra a ficha e
+clique em **Gerar perfil**. Se falhar de novo, espere alguns minutos e
+tente outra vez; o prospect continua vendo "aguardando validação".
+
+**Rejeitei o perfil e quero outro.**
+Depois de rejeitar, a aba do perfil mostra **Gerar nova versão**. A versão
+rejeitada continua guardada, com o motivo.
 
 **O perfil não bate com o que eu ouvi na conversa.**
 Rejeite com motivo. Se a divergência for grande, vale checar a aba
