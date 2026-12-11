@@ -1106,17 +1106,31 @@ var TSE_TAGS = {
   function track(n,p){if(!has)return;if(on)envia(n,p);else fila.push([n,p])}
   window.tseTrack=track;
   function carrega(){
-    if(on||!has)return;on=true;
+    if(on||!has)return;on=true;guarda();
     if(C.google_tag){js('https://www.googletagmanager.com/gtag/js?id='+C.google_tag);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',C.google_tag)}
     if(C.meta_pixel){(function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)})(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',C.meta_pixel);fbq('track','PageView')}
     if(C.linkedin_partner){window._linkedin_partner_id=C.linkedin_partner;(window._linkedin_data_partner_ids=window._linkedin_data_partner_ids||[]).push(C.linkedin_partner);if(!window.lintrk){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[]}js('https://snap.licdn.com/li.lms-analytics/insight.min.js')}
     fila.forEach(function(x){envia(x[0],x[1])});fila=[];
   }
 
-  // 1. leva UTMs e IDs de clique (fbclid, gclid, li_fat_id) da página para o link do Diagnostic
-  var qs=location.search.replace(/^\?/,'');
+  // 1. origem da visita. A primeira origem (first) é guardada uma vez e não muda por 180 dias;
+  //    a última (last) acompanha cada chegada com UTM. As duas seguem no link do Diagnostic
+  //    (ft_* e lt_*), junto das UTMs e IDs de clique (fbclid, gclid, li_fat_id) da própria URL.
+  //    Guardar no navegador depende do aceite de cookies; sem aceite, vale só a visita atual.
+  var qs=location.search.replace(/^\?/,''),OK='tse_origem';
+  function par(n){var m=new RegExp('(?:^|&)'+n+'=([^&]*)').exec(qs);if(!m)return '';try{return decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){return ''}}
+  function toque(){var s=par('utm_source');if(!s)return null;return{source:s,medium:par('utm_medium'),campaign:par('utm_campaign'),content:par('utm_content'),term:par('utm_term'),at:new Date().toISOString()}}
+  function salva(){try{var o=JSON.parse(localStorage.getItem(OK)||'null');if(o&&o.exp>Date.now())return o}catch(e){}return null}
+  var agora=toque(),antes=salva(),origem={first:(antes&&antes.first)||null,last:agora||(antes&&antes.last)||null};
+  if(!origem.first&&agora){origem.first={source:agora.source,medium:agora.medium,campaign:agora.campaign,content:agora.content,term:agora.term,at:agora.at,referrer:document.referrer||'',landing:location.origin+location.pathname}}
+  function guarda(){if(!origem.first)return;try{localStorage.setItem(OK,JSON.stringify({first:origem.first,last:origem.last,exp:(antes&&antes.exp)||Date.now()+180*864e5}))}catch(e){}}
+  function monta(p,t){var o=[];if(!t)return o;['source','medium','campaign','content','term','at'].forEach(function(k){if(t[k])o.push(p+k+'='+encodeURIComponent(t[k]))});return o}
+  var extra=monta('ft_',origem.first).concat(monta('lt_',origem.last));
+  if(origem.first&&origem.first.referrer)extra.push('ft_ref='+encodeURIComponent(origem.first.referrer));
+  if(origem.first&&origem.first.landing)extra.push('ft_lp='+encodeURIComponent(origem.first.landing));
+  var leva=(qs?[qs]:[]).concat(extra).join('&');
   [].forEach.call(document.querySelectorAll('a[href^="https://app.tshapedexecutive.com.br"]'),function(a){
-    if(qs)a.href+=(a.href.indexOf('?')<0?'?':'&')+qs;
+    if(leva)a.href+=(a.href.indexOf('?')<0?'?':'&')+leva;
   });
   if(!has)return;
 

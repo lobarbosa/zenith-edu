@@ -3002,3 +3002,61 @@ As legendas conferem com o que os prints mostram. Um ajuste: a do roster
 dizia que cai no e-mail "quem entrou antes dela existir"; o print mostra o
 prospect que ainda não preencheu a identificação, e a legenda passou a
 dizer isso também.
+
+## 38. Origem do cadastro: first-touch imutável e last-touch (11/12)
+
+A landing page já levava as UTMs até o link do Executive Diagnostic, mas o
+portal não guardava nada. Dava para medir clique no CTA por origem, não
+cadastro nem Diagnostic por origem. E quem chegava por anúncio e voltava
+por um link de follow-up aparecia como follow-up.
+
+**Decisão do Leo (11/12):** gravar a primeira origem, imutável, e a última,
+separada. Relatório de aquisição lê `first_*`; follow-up lê `last_*`.
+
+### O caminho da origem
+
+1. **Landing page** (`public/lp/index.html`). Ao chegar com `utm_source`,
+   monta o toque atual. A primeira origem vai para `localStorage`
+   (`tse_origem`, 180 dias) uma única vez; a última é atualizada a cada
+   chegada com UTM. As duas seguem no link do Diagnostic como `ft_*` e
+   `lt_*`, ao lado das UTMs cruas e dos IDs de clique, que continuam indo.
+2. **Proxy** (`src/proxy.ts`). Qualquer GET de página que chegue ao portal
+   com esses parâmetros grava o cookie `tse_origem` (httpOnly, 7 dias). Ele
+   existe para atravessar a ida ao e-mail do link mágico.
+3. **Formulário de login.** Envia a mesma origem como metadado do usuário
+   novo (`options.data`). É o que salva o caso mais comum em tráfego pago:
+   anúncio aberto no navegador interno do Instagram, link mágico aberto no
+   navegador padrão, onde o cookie não existe.
+4. **Criação do cadastro** (`src/lib/mentee-origem.ts`, chamado por
+   `/auth/callback` e pela home). Cookie primeiro, metadado depois, e sem
+   nenhum dos dois o cadastro nasce `direct` / `none`. Quem já tem cadastro
+   só recebe atualização de `last_*`.
+
+### O que é regra, e onde ela mora
+
+- **First-touch imutável: no banco.** A trigger da `0010` recusa update que
+  mude `first_*` já preenchido, inclusive com service role. O código também
+  nunca monta patch com `first_*` (`lastTouchPatch`, coberto por teste).
+- **Sem origem presumida.** Sem UTM, é `direct`/`none`. O referrer só é
+  guardado quando veio junto de uma UTM.
+- **Vocabulário fechado, sem descarte.** `src/lib/origem.ts` tem as listas
+  de source e medium do padrão de UTMs. Valor fora delas entra como
+  recebido e liga `origem_revisar`.
+- **Sem dado pessoal.** Valor com cara de e-mail é trocado por `[removido]`
+  e sinaliza a linha. Referrer e página de entrada perdem a query string.
+- **Medição não barra a entrada.** Se gravar a origem falhar, o cadastro é
+  criado sem ela e o erro vai para o log.
+- **Guardar no navegador depende do aceite de cookies** na landing page.
+  Sem aceite, a origem vale só para a visita em curso — não foi pedido
+  assim, foi a leitura conservadora; ver a pendência de privacidade.
+
+### Limites conhecidos
+
+- A origem é autodeclarada pelo navegador: serve para marketing, não é
+  prova. Por isso a policy de insert não foi endurecida como na `0009`.
+- Last-touch de quem já tem conta depende do cookie: link mágico aberto em
+  outro aparelho perde o toque de follow-up, não o first-touch.
+- Cadastros anteriores ficam com `first_*` nulo. Não há backfill.
+- Não há tela: a leitura é por consulta (`docs/HUMAN-CHECKLIST.md` §00000).
+  Painel de métricas segue fora do escopo.
+

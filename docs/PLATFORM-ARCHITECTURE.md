@@ -419,6 +419,12 @@ O registro fica em `mentees`: `consentimento_em` e `consentimento_versao`
 da política). Mudar a versão faz quem consentiu com a anterior ser
 perguntado de novo. Três garantias, cada uma com teste:
 
+A mesma tabela guarda a origem de aquisição do cadastro (migration
+`0010`): `first_utm_*`, `first_referrer`, `first_landing_page` e
+`first_seen_at`, imutáveis por trigger, e `last_utm_*` com `last_seen_at`,
+atualizados a cada novo toque. Sem UTM, a primeira origem é `direct` /
+`none`. `origem_revisar` marca valor fora do padrão de UTMs.
+
 - **A conversa não roda sem ele.** `/diagnostico` mostra a identificação
   enquanto não houver consentimento na versão em vigor — inclusive para
   quem já tinha começado — e `/api/diagnostic` responde 403 antes de gravar

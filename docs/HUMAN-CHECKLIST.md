@@ -1,5 +1,42 @@
 # Checklist de construção humana
 
+## 00000. Origem do cadastro (first-touch) — migration `0010` antes do merge (11/12)
+
+O portal passa a gravar de onde veio cada cadastro (`docs/ARCHITECTURE.md`
+§38). O código está no PR da branch `claude/first-touch-origin` e **não foi
+mesclado**: ele grava colunas que só existem depois da migration.
+
+- [ ] **Aplicar a migration `0010`.** Supabase → projeto
+      `vyoqtlkklmcdcjpivtgv` → SQL Editor → colar
+      `supabase/migrations/0010_origem_first_touch.sql` → Run. O conector
+      do Supabase desta sessão segue ligado a outra conta, então não
+      consigo aplicar por aqui.
+- [ ] **Avisar que aplicou.** Só então o PR é mesclado.
+- [ ] **Teste de ponta a ponta em produção**, depois do deploy, em aba
+      anônima e aceitando os cookies:
+      1. abrir a landing page com as UTMs da Fase 1, clicar no Diagnostic,
+         criar um cadastro de teste — a linha deve nascer com `first_*` =
+         meta / paid_social / tse_f1_teste_criativo / video_mea;
+      2. voltar pela landing page com UTM de follow-up e entrar de novo —
+         `first_*` igual, `last_*` = whatsapp / mensagem;
+      3. cadastro sem UTM nenhuma — `first_utm_source` = `direct`,
+         `first_utm_medium` = `none`;
+      4. conferir `cta_diagnostic` no "Testar eventos" do pixel
+         1331312622454839;
+      5. apagar os cadastros de teste.
+- [ ] **Decisão: citar a origem de campanha na política de privacidade.**
+      `/privacidade` hoje não menciona cookies de medição nem que a origem
+      da visita fica guardada com a conta. Texto público, então não mexi.
+
+Consulta para conferir:
+
+```sql
+select email, first_utm_source, first_utm_medium, first_utm_campaign,
+       first_utm_content, first_seen_at, last_utm_source, last_utm_medium,
+       last_seen_at, origem_revisar
+from mentees order by created_at desc limit 5;
+```
+
 ## 0000. Playbooks aprofundados — falta um clique seu (04/12)
 
 Os dez playbooks foram reescritos com mais profundidade, ganharam
