@@ -177,7 +177,7 @@ export type Alerta = { tipo: "falha_schema" | "custo_teto" | "latencia"; descric
 
 // SPEC-SOFTWARE.md §13 pede "custo por mentorado acima do teto definido"
 // sem valor numérico — placeholder até virar decisão de produto explícita.
-const CUSTO_TETO_USD = 5;
+export const CUSTO_TETO_USD = 5;
 const LATENCIA_ALERTA_MS = 3000;
 const AGENTES_DE_CONVERSA = ["diagnostic", "career", "business", "value", "leadership", "executive"];
 const FALHA_SCHEMA_LIMIAR = 0.1;

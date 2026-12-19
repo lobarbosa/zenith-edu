@@ -126,7 +126,11 @@ pessoa.
   e ícone (em ritmo até 7 dias, esfriando até 30, parado acima disso) e os artefatos
   concluídos. No topo, a contagem de quantos estão em cada situação. Vem recolhido,
   com o número de pessoas no título.
-- **Custo** — por pessoa e total. Vem recolhido, com o total no título.
+- **Custo** — quatro quadros no topo (total da turma, média por pessoa entre quem usou,
+  maior gasto e quantos passaram do teto de US$ 5,00 por pessoa) e uma linha por pessoa,
+  que leva à ficha: iniciais, uma barra que mostra quanto do teto já foi usado (barra cheia
+  é o teto), o valor e a situação (dentro, perto ou acima do teto). Abaixo de US$ 1 o valor
+  aparece com quatro casas. Vem recolhido, com o total no título.
 
 Cada lista tem a sua própria paginação: avançar os sinais não muda a
 página dos leads.

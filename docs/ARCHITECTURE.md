@@ -4090,3 +4090,23 @@ nenhuma métrica nova, nenhuma tabela nova, nenhuma biblioteca nova.
   por client; `tests/mentor-views.test.ts` confere que os oito batem com ele.
 - **Ícones:** `components/icons.tsx`, SVGs próprios; sem biblioteca de ícones.
 - **Não conferido:** os prints dos manuais publicados não foram regenerados.
+
+---
+
+## 58. Seção Custo do Console no mesmo formato (19/12)
+
+Pedido do dono: tratar o Custo como os Sinais e o Pulso (§57). Só apresentação; os números
+vêm das mesmas consultas (`getCustoPorMentee`) e o teto é o mesmo que dispara o alerta no topo
+(`CUSTO_TETO_USD`, agora exportado de `mentor-console.ts`; segue sendo o placeholder de US$ 5).
+
+- A tabela virou `CustoResumo` (total, média entre quem usou, maior gasto, acima do teto) e
+  `CustoLista` (avatar, barra, valor, situação; cada linha leva à ficha). Paginação mantida.
+- **Barra com o teto como escala**, não o maior gasto da turma: barra cheia quer dizer "chegou
+  no teto". Situação: sem uso, dentro (< 80%), perto (de 80% ao teto) e acima. Lógica pura em
+  `src/lib/cost-view.ts`, com testes; o teste de paginação confere que `CustoLista` recebe
+  `custoPage.items`.
+- **Valor:** quatro casas abaixo de US$ 1 (o gasto por pessoa em geral é de centavos), duas
+  acima. O total da turma passou a ter duas casas no quadro; o título da seção já era assim.
+- **Fora do escopo:** continua sem gráfico de série temporal ou painel de métricas, que o
+  CLAUDE.md deixa fora desta fase; a barra é a leitura de uma pessoa contra o teto.
+- **Não conferido:** prints dos manuais publicados.

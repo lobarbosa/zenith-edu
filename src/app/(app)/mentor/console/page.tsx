@@ -14,7 +14,7 @@ import { IconArrowRight } from "@/components/icons";
 import { SyncPlaybooksButton } from "./sync-playbooks-button";
 import { StatTile } from "@/components/stat-tile";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableRow, TableCell } from "@/components/ui/table";
+import { CustoLista, CustoResumo } from "@/components/custo-lista";
 import {
   getSinaisNaoLidos,
   getPulsoDaTurma,
@@ -228,24 +228,8 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
       <Card id="custo" className="scroll-mt-6 py-2">
         <CardContent>
           <CollapsibleSection title="Custo" meta={`US$ ${custoTotal.toFixed(2)} no total`} defaultOpen={searchParams.custo !== undefined}>
-          <Table>
-            <TableBody>
-              {custoPage.items.map((c) => (
-                <TableRow key={c.menteeId}>
-                  <TableCell>{c.menteeNome}</TableCell>
-                  <TableCell className="text-right font-mono text-muted-foreground">
-                    US$ {c.custoUsd.toFixed(4)}
-                  </TableCell>
-                </TableRow>
-              ))}
-              <TableRow>
-                <TableCell className="font-semibold">Total</TableCell>
-                <TableCell className="text-right font-mono font-semibold text-foreground">
-                  US$ {custoTotal.toFixed(4)}
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
+          <CustoResumo itens={custoPorMentee} />
+          <CustoLista itens={custoPage.items} />
           <Pagination page={custoPage} pathname={PATH} searchParams={searchParams} param="custo" anchor="custo" label="custos" />
           </CollapsibleSection>
         </CardContent>
