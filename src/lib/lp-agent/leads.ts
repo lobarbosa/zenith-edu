@@ -22,6 +22,8 @@ export type LeadDaLp = {
   trava: string | null;
   motivoResumo: string | null;
   tratadoEm: string | null;
+  decisao: "convidado" | "nao_seguir" | null;
+  decisaoMotivo: string | null;
 };
 
 const LIMITE = 30;
@@ -30,7 +32,7 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
   const { data } = await admin
     .from("lp_leads")
     .select(
-      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, motivo_resumo, tratado_em"
+      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, motivo_resumo, tratado_em, decisao, decisao_motivo"
     )
     .in("desfecho", ["qualificado", "limitrofe"])
     // Quem ainda não foi tratado vem primeiro; dentro de cada grupo, o mais recente.
@@ -53,5 +55,7 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
     trava: row.trava as string | null,
     motivoResumo: row.motivo_resumo as string | null,
     tratadoEm: row.tratado_em as string | null,
+    decisao: (row.decisao as LeadDaLp["decisao"]) ?? null,
+    decisaoMotivo: row.decisao_motivo as string | null,
   }));
 }

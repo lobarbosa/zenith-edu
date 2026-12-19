@@ -102,9 +102,13 @@ pessoa.
 - **Alertas** no topo, quando houver.
 - **Leads da landing page** — as conversas do agente de qualificação que pedem
   contato: **Qualificado**, ou **Limítrofe** com a marca **Revisar**. Uma linha por
-  lead (status, data e nome); clicar abre o contato e as respostas. Quem ainda não foi
-  tratado vem primeiro. Responda e marque **Já tratei**: o lead desce para o fim da lista
-  e sai do contador do topo. Qualificado tem retorno prometido em até 24 horas úteis;
+  lead (status, data e nome); clicar abre o contato e as respostas. Quem ainda não tem
+  decisão vem primeiro. Decida: **Convidar para o Diagnostic** (registra que você chamou
+  a pessoa; o contato é seu, pelo e-mail do lead) ou **Não seguir** (com motivo opcional).
+  O lead desce para o fim da lista, ganha a marca **Convidado** ou **Não seguir** e sai
+  do contador do topo; **Desfazer decisão** o devolve à fila. O aceite no programa não
+  é feito aqui: vem depois do diagnóstico e do perfil validado, na ficha da pessoa.
+  Qualificado tem retorno prometido em até 24 horas úteis;
   no limítrofe, que costuma ser quem tem menos de 8 anos de especialidade, você
   decide se entra em contato. Dez por página. Não há aviso por e-mail: esta lista é o
   registro.

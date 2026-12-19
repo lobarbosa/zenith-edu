@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { lerDecisao } from "@/lib/lp-agent/decisao";
 import { lerTurnoDoModelo, precisaRevisaoManual, TOTAL_ETAPAS } from "@/lib/lp-agent/qualificacao";
 import { validarRequisicao, atingiuLimiteDeTurnos, ehSessionId, LIMITES } from "@/lib/lp-agent/validacao";
 import { dentroDoLimiteDeIp } from "@/lib/lp-agent/limites";
@@ -543,4 +544,32 @@ test("migration 0015: remove só as duas colunas de faixa, sem apagar linhas", (
   const sql = readFileSync(path.join(ROOT, "supabase/migrations/0015_lp_leads_sem_faixas.sql"), "utf8").replace(/--.*$/gm, "");
   assert.match(sql, /alter table public\.lp_leads\s+drop column faixa_alvo,\s+drop column faixa_remuneracao;/);
   assert.equal(/\bdelete\b|\btruncate\b|drop table/i.test(sql), false);
+});
+
+const LEAD = "8f0f3c1e-2b8a-4a54-9a43-5a2f5a6f6a11";
+
+test("decisão do lead: convidar, não seguir com motivo e desfazer são aceitos", () => {
+  assert.deepEqual(lerDecisao({ leadId: LEAD, decisao: "convidado" }), { ok: true, leadId: LEAD, decisao: "convidado", motivo: null });
+  assert.deepEqual(lerDecisao({ leadId: LEAD, decisao: "nao_seguir", motivo: "  fora do momento  " }), {
+    ok: true,
+    leadId: LEAD,
+    decisao: "nao_seguir",
+    motivo: "fora do momento",
+  });
+  assert.deepEqual(lerDecisao({ leadId: LEAD, decisao: null }), { ok: true, leadId: LEAD, decisao: null, motivo: null });
+});
+
+test("decisão do lead: o motivo só vale junto de não seguir", () => {
+  const r = lerDecisao({ leadId: LEAD, decisao: "convidado", motivo: "qualquer coisa" });
+  assert.equal(r.ok && r.motivo, null);
+  assert.equal(lerDecisao({ leadId: LEAD, decisao: null, motivo: "x" }).ok && true, true);
+});
+
+test("decisão do lead: id, decisão e motivo inválidos são recusados", () => {
+  assert.equal(lerDecisao({ leadId: "nao-e-uuid", decisao: "convidado" }).ok, false);
+  assert.equal(lerDecisao({ decisao: "convidado" }).ok, false);
+  assert.equal(lerDecisao({ leadId: LEAD, decisao: "aceito" }).ok, false);
+  assert.equal(lerDecisao({ leadId: LEAD, decisao: 1 }).ok, false);
+  assert.equal(lerDecisao({ leadId: LEAD, decisao: "nao_seguir", motivo: "x".repeat(301) }).ok, false);
+  assert.equal(lerDecisao(null).ok, false);
 });

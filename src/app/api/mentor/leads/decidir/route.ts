@@ -1,10 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMentor } from "@/lib/mentor";
-import { ehSessionId } from "@/lib/lp-agent/validacao";
+import { lerDecisao } from "@/lib/lp-agent/decisao";
 
-// "Já tratei" no cartão de leads do Console: o mentor marca o lead que já
-// respondeu, e ele sai do topo da lista. Só mentor.
+// Decisão do mentor no cartão de leads do Console: convidar para o Executive
+// Diagnostic, não seguir, ou desfazer. A decisão tira o lead do topo da fila
+// (tratado_em); desfazer o devolve. Só mentor.
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -15,18 +16,20 @@ export async function POST(request: Request) {
     return new Response("Não autorizado.", { status: 403 });
   }
 
-  const body = await request.json().catch(() => null);
-  const leadId = typeof body?.leadId === "string" ? body.leadId : "";
-  if (!ehSessionId(leadId)) {
-    return new Response("leadId inválido.", { status: 400 });
-  }
-  const tratado = body?.tratado !== false;
+  const lida = lerDecisao(await request.json().catch(() => null));
+  if (!lida.ok) return new Response(lida.erro, { status: 400 });
 
+  const agora = new Date().toISOString();
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("lp_leads")
-    .update({ tratado_em: tratado ? new Date().toISOString() : null })
-    .eq("id", leadId)
+    .update({
+      decisao: lida.decisao,
+      decisao_em: lida.decisao ? agora : null,
+      decisao_motivo: lida.motivo,
+      tratado_em: lida.decisao ? agora : null,
+    })
+    .eq("id", lida.leadId)
     .select("id");
 
   if (error) return new Response("Falha ao salvar.", { status: 500 });
