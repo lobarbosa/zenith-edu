@@ -3520,3 +3520,34 @@ falha de novo e o rascunho aparecendo depois do clique.
 **Não conferido:** contra o Supabase real (em especial o teto de linhas do
 projeto) e contra o Opus real.
 
+
+---
+
+## 43. Uma sessão de diagnóstico por pessoa, garantida pelo banco (19/12)
+
+O item 5 do stress test (§41.3): `getOrCreateDiagnosticSession` lê "já existe?"
+e depois insere, dois passos sem trava. Três aberturas simultâneas deixaram 7
+de 10 pessoas com três sessões, e a conversa, o bloco e a soma de tokens
+ficavam divididos entre linhas diferentes.
+
+- **Migration `0013_sessao_diagnostico_unica.sql`:** índice único em
+  `diagnostic_sessions (mentee_id)`, no lugar do índice comum de `0001`
+  (que ficou redundante). Sem backfill: a produção tinha zero pessoas com mais
+  de uma sessão, conferido por consulta antes de escrever. O `create unique
+  index` falha, em vez de apagar conversa, se aparecer duplicata antes da
+  aplicação; unificar nesse caso é decisão manual.
+- **Código:** quem perde a corrida recebe `23505` e relê a sessão da outra
+  requisição, com a releitura diferente da primeira (sem `order`), pelo mesmo
+  motivo da §41.3: dentro de um render, GET idêntico devolve a resposta antiga.
+- **Aplicada em produção** (projeto `vyoqtlkklmcdcjpivtgv`) antes do merge, e
+  conferida por leitura direta: o índice único existe, o comum saiu, e a
+  migration consta no histórico.
+- **Janela entre aplicar e mesclar:** com o índice no ar e o código antigo
+  ainda publicado, uma abertura simultânea perdedora dá erro em vez de criar
+  sessão duplicada. É o mesmo caso que antes corrompia a conversa, e dura só
+  até o merge.
+
+Teste novo em `tests/resilience.test.ts` (corrida da sessão e conteúdo da
+migration). **Não conferido:** concorrência real contra o Supabase; o teste usa
+um cliente de mentira que responde 23505 na inserção.
+

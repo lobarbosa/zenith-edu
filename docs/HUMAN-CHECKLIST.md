@@ -64,8 +64,9 @@ Detalhe em `docs/ARCHITECTURE.md` §41. Nada foi corrigido; são decisões suas.
 - [ ] **Depois do deploy das correções:** abrir Meus mentorados e conferir
       se alguém aparece como "Perfil não gerado" — é quem ficou sem perfil
       até hoje. Abrir a ficha e clicar em "Gerar perfil" (chama Opus).
-- [ ] **Duas sessões de diagnóstico para a mesma pessoa** (item 5) — pede
-      migration com índice único.
+- [x] **Duas sessões de diagnóstico para a mesma pessoa** (item 5) —
+      *corrigido em 19/12 (§43): índice único aplicado em produção, código
+      relê a sessão de quem ganhou a corrida.*
 - [ ] **Meio de pagamento na Voyage** — o teste mediu 21 de 24 turnos sem
       material de apoio no limite gratuito.
 - [ ] Decidir se o equipamento do teste entra no repositório (está fora:

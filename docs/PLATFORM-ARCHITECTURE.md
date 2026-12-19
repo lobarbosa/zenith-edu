@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §42) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §43) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -159,7 +159,7 @@ Quatorze tabelas, em quatro grupos. Todas com RLS ativo.
 ```
 mentees                 uma linha por pessoa; papel, turma, identificação,
                         consentimento (data e versão do texto)
-diagnostic_sessions     uma sessão de diagnóstico; bloco atual, status, custo
+diagnostic_sessions     uma sessão de diagnóstico por pessoa (índice único); bloco atual, status, custo
 messages                mensagens do diagnóstico e dos copilotos
 executive_profiles      Perfil Executivo em JSON, versionado, com status
 ```
