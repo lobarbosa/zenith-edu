@@ -117,12 +117,18 @@
     aceiteRotulo.appendChild(el("span", null, "Li o aviso de privacidade e concordo com o registro desta conversa."));
     caixa.appendChild(aceiteRotulo);
 
+    // Instrução visível: o campo desabilitado sozinho não explica o que falta.
+    var dica = el("p", "tse-ag-dica", "Para responder, marque o aceite acima.");
+    dica.id = "tse-ag-dica";
+    caixa.appendChild(dica);
+
     var form = el("form", "tse-ag-form");
     var campo = el("textarea", "tse-ag-campo");
     campo.rows = 2;
     campo.maxLength = MAX;
     campo.placeholder = "Marque o aceite acima para responder";
     campo.setAttribute("aria-label", "Sua resposta");
+    campo.setAttribute("aria-describedby", "tse-ag-dica");
     campo.disabled = true;
     var enviar = el("button", "btn btn-fill tse-ag-enviar", "Enviar");
     enviar.type = "submit";
@@ -154,6 +160,7 @@
       var pode = (aceite.checked || aceiteDado) && !encerrado && !aguardando;
       campo.disabled = !pode;
       enviar.disabled = !pode;
+      dica.hidden = aceite.checked || aceiteDado;
       campo.placeholder = encerrado
         ? "Conversa encerrada"
         : aceite.checked || aceiteDado ? "Escreva sua resposta" : "Marque o aceite acima para responder";
@@ -291,7 +298,13 @@
       itens[i].appendChild(document.createTextNode(t));
     });
 
-    [].forEach.call(document.querySelectorAll('a.btn[href^="' + PORTAL + '"]'), function (a) {
+    // Os três passos sobem para a coluna do texto: a conversa fica sozinha na
+    // outra coluna e, no celular, vem logo depois da explicação.
+    var lista = secao.querySelector("ol");
+    var colunaTexto = secao.querySelector(".nx > div");
+    if (lista && colunaTexto && !colunaTexto.contains(lista)) colunaTexto.appendChild(lista);
+
+    [].forEach.call(document.querySelectorAll('a.btn[href^="' + PORTAL + '"], .nav a.btn[href="#proximo"]'), function (a) {
       if (raiz.contains(a)) return;
       a.setAttribute("href", "#conversa");
       a.removeAttribute("target");

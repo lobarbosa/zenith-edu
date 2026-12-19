@@ -9,10 +9,10 @@
 #proximo.tse-on .nx ol li{font-size:17px;padding:16px 0}
 #proximo.tse-on .nx ol b{font-size:24px}
 
-.tse-ag{border:1px solid var(--line);background:var(--bg);font-family:var(--sans);font-size:15px;line-height:1.55;display:flex;flex-direction:column}
+.tse-ag{--tse-borda-campo:color-mix(in srgb,var(--mute) 72%,var(--bg));--tse-erro:#E8A58C;border:1px solid var(--line);background:var(--bg);font-family:var(--sans);font-size:15px;line-height:1.55;display:flex;flex-direction:column}
 .tse-ag-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
 .tse-ag-ia{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.tse-ag-log{display:flex;flex-direction:column;gap:12px;padding:20px;min-height:220px;max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain}
+.tse-ag-log{display:flex;flex-direction:column;gap:12px;padding:20px;min-height:220px;max-height:min(52dvh,460px);overflow-y:auto;overscroll-behavior:contain}
 .tse-ag-msg{max-width:88%;padding:12px 14px;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere}
 .tse-ag-msg p + p{margin-top:10px}
 .tse-ag-visitante{align-self:flex-end;border-color:var(--lime);background:transparent}
@@ -24,12 +24,16 @@
 .tse-ag-aceite{display:flex;gap:10px;align-items:flex-start;padding:12px 20px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
 .tse-ag-aceite input{width:18px;height:18px;margin-top:1px;accent-color:var(--lime);flex:none}
 .tse-ag-form{display:flex;gap:10px;align-items:stretch;padding:14px 20px;border-top:1px solid var(--line)}
-.tse-ag-campo{flex:1;min-width:0;resize:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;border-radius:0}
+.tse-ag-campo{flex:1;min-width:0;resize:none;background:var(--panel);border:1px solid var(--tse-borda-campo);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;border-radius:0}
 .tse-ag-campo::placeholder{color:var(--mute)}
-.tse-ag-campo:disabled{opacity:.55}
+.tse-ag-campo:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-color:var(--lime)}
+.tse-ag-campo:disabled{opacity:.75;border-style:dashed}
+.tse-ag-dica{padding:12px 20px 0;color:var(--ink);font-size:13px}
+.tse-ag-dica[hidden]{display:none}
+.tse-ag-dica + .tse-ag-form{border-top:0}
 .tse-ag-enviar{padding:0 22px}
 .tse-ag-enviar:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.tse-ag-erro{padding:0 20px;color:#E8A58C;font-size:13px}
+.tse-ag-erro{padding:0 20px;color:var(--tse-erro);font-size:13px}
 .tse-ag-erro:empty{display:none}
 .tse-ag-erro:not(:empty){padding-bottom:12px}
 .tse-ag-rodape{padding:12px 20px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
@@ -37,7 +41,8 @@
 .mcta.tse-oculta{transform:translateY(110%)}
 
 @media (max-width:900px){
-  .tse-ag-log{max-height:56vh;padding:16px}
+  .tse-ag-log{min-height:160px;max-height:min(44dvh,340px);padding:16px}
+  .tse-ag-dica{padding-left:16px;padding-right:16px}
   .tse-ag-topo,.tse-ag-form,.tse-ag-aceite{padding-left:16px;padding-right:16px}
   .tse-ag-priv,.tse-ag-rodape,.tse-ag-erro{padding-left:16px;padding-right:16px}
   .tse-ag-msg{max-width:94%}
@@ -47,3 +52,4 @@
 #conversa{display:block;height:0;scroll-margin-top:96px}
 .tse-ag-aceite[hidden]{display:none}
 .tse-ag-contato{white-space:normal;text-align:center}
+#proximo.tse-on .nx > div:first-child > ol{margin-top:40px}

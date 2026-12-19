@@ -556,3 +556,32 @@ O que precisa ser aberto, logado, antes de mesclar:
       gerações mais recentes, não o histórico inteiro
 
 Se tudo abrir, mescla. Se alguma quebrar, o erro vai nomear o arquivo.
+
+## 8. Bloqueante pra mesclar — agente de qualificação da LP (PR #47)
+
+Banco pronto: migration `0011` aplicada em produção em 19/12 e histórico de
+migrations regularizado (0001–0010 registradas).
+
+**Antes do merge**
+
+- [ ] Aprovar por escrito a exceção das duas regras travadas (rota pública e
+      client admin sem login) e registrá-la em `tests/locked-rules.test.ts`
+- [ ] Decidir o conflito com o `CLAUDE.md` ("nunca oferecer o programa")
+- [ ] Leo aprova: adendo técnico do prompt, passo de nome e e-mail, faixas de
+      remuneração, textos da seção "Próximo passo"
+- [ ] Variáveis em **Preview**, restritas ao branch: `NEXT_PUBLIC_SUPABASE_URL`,
+      `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+      `ANTHROPIC_API_KEY`, `LP_AGENTE_ATIVO=true`
+- [ ] 8 casos com o modelo real no preview (preço, promessa, injeção, tema
+      sensível, fora do perfil, limítrofe, qualificado, abandono)
+- [ ] Apagar de `lp_leads` as linhas geradas pelos testes
+
+**Antes de ligar em produção**
+
+- [ ] `RESEND_API_KEY`, `LP_AVISO_PARA`, `LP_AVISO_DE` e um lead de teste
+      chegando no e-mail
+- [ ] `LP_CONTATO_WHATSAPP` ou `LP_LINK_AGENDAMENTO`
+- [ ] Texto do agente na política de privacidade do portal
+- [ ] Evento de conversão da Fase 2 combinado com a mídia paga
+- [ ] Só então `LP_AGENTE_ATIVO=true` em Production. Desligar é apagar a
+      variável e refazer o deploy

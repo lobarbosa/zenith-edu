@@ -3060,3 +3060,57 @@ separada. Relatório de aquisição lê `first_*`; follow-up lê `last_*`.
 - Não há tela: a leitura é por consulta (`docs/HUMAN-CHECKLIST.md` §00000).
   Painel de métricas segue fora do escopo.
 
+
+## 39. Agente de qualificação da landing page (19/12)
+
+Primeiro agente público do projeto: conversa com o visitante da LP, sem login,
+qualifica pelos critérios aprovados e grava o lead. Entra **desligado**: só
+existe para o visitante quando `LP_AGENTE_ATIVO=true`.
+
+### O caminho
+
+1. `public/lp/agente.js` consulta `GET /api/lp-agent/status`. Se `ativo` não
+   for `true`, ou se a chamada falhar, a LP fica exatamente como é hoje.
+2. Ativo, o script monta a conversa em `#tse-agente-raiz` (seção "Próximo
+   passo"), troca os textos da seção e aponta os CTAs para `#conversa`.
+3. Cada resposta do visitante vai para `POST /api/lp-agent` com o histórico, o
+   aceite e as UTMs. O servidor valida, aplica o limite por IP e chama o modelo
+   com `LP_FULL_SYSTEM_PROMPT`.
+4. Quando o modelo fecha um desfecho (bloco `<<QUAL>>`), o servidor grava em
+   `lp_leads` e, se for `qualificado`, avisa por e-mail uma vez por sessão.
+
+`src/lib/landing.ts` serve as duas rotas no domínio da LP em vez de
+redirecionar para o app.
+
+### O que é regra, e onde ela mora
+
+- **Aceite a cada requisição.** `validacao.ts` devolve 403 sem `aceite: true`.
+- **Nada do modelo vira HTML.** O script só usa `textContent`.
+- **O banco não confia na rota.** `lp_leads` tem RLS sem policy e privilégios
+  só para `service_role` (migration 0011). Anônimo e logado não leem nem
+  gravam, mesmo com a chave pública.
+- **Retenção.** Desfecho diferente de `qualificado` recebe `expira_em` de 90
+  dias. A limpeza é manual nesta versão.
+- **Tema sensível.** Se o modelo marcar `tema_sensivel`, trava, motivo e
+  transcrição não são gravados.
+
+### Exceções às regras travadas
+
+Este agente quebra de propósito duas regras de `tests/locked-rules.test.ts`:
+a rota não chama `getUser()` e usa o client admin sem guarda de identidade.
+Não há usuário para autenticar. A proteção é a validação de entrada, o limite
+por IP, o interruptor e o RLS acima. **A exceção precisa ser aprovada e escrita
+no teste antes do merge**; até lá os dois testes falham.
+
+Também diverge do limite "nunca oferecer o programa, preço ou vaga" do
+`CLAUDE.md`: o agente explica o programa e conduz ao Diagnostic. Não fala de
+preço nem promete vaga.
+
+### Limites conhecidos
+
+- O limite por IP vive em memória e não é compartilhado entre instâncias.
+- O histórico vem do navegador a cada chamada; o servidor não o guarda entre
+  turnos.
+- Aviso de lead só por e-mail (Resend). Não há integração de WhatsApp.
+- Os branches do Supabase nascem sem privilégios padrão nas tabelas antigas,
+  então não servem para testar o app inteiro, só migrations.
