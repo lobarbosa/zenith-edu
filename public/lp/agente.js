@@ -26,12 +26,11 @@
     passos: ["Conversa de qualificação.", "Executive Diagnostic™ e leitura nos quatro pilares.", "Decisão sobre entrar no programa."],
   };
 
-  // Faixas mostradas como botões nas perguntas 6 (hoje) e 7 (próxima cadeira).
+  // Faixas mostradas como botões na pergunta 6 (remuneração de hoje).
   // O texto do botão vai como resposta do visitante; o agente enquadra.
-  var TOTAL_ETAPAS = 8;
+  var TOTAL_ETAPAS = 7;
   var FAIXAS = {
     6: ["Até R$ 5 mil", "R$ 5 a 10 mil", "R$ 10 a 15 mil", "R$ 15 a 20 mil", "R$ 20 a 30 mil", "Acima de R$ 30 mil", "Prefiro não informar"],
-    7: ["Até R$ 15 mil", "R$ 15 a 20 mil", "R$ 20 a 30 mil", "R$ 30 a 40 mil", "R$ 40 a 60 mil", "Acima de R$ 60 mil", "Prefiro não informar"],
   };
 
   function sessionId() {

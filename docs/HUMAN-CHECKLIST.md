@@ -590,8 +590,19 @@ abaixo deixam de travar o merge e passam a travar o ligar.
 - [ ] `LP_CONTATO_WHATSAPP` ou `LP_LINK_AGENDAMENTO`
 - [ ] Texto do agente na política de privacidade do portal
 - [ ] Evento de conversão da Fase 2 combinado com a mídia paga
-- [ ] **Decidir a pergunta 7 (faixa alvo).** O conselho recomendou cortar
-      (4 a 1); a 6 ficou sob a mesma suspeita
+- [x] **Decidir a pergunta 7 (faixa alvo).** *Cortada em 19/12 por decisão
+      do dono (`docs/ARCHITECTURE.md` §39).*
+- [ ] **Aprovar o texto que mudou com o corte:** no aviso de privacidade,
+      "Se você escolher, a sua faixa de remuneração atual." (versão do aceite
+      `2026-12-19-lp2`); no roteiro, nome e e-mail viram a pergunta 7
+- [ ] **Rodar de novo os casos do plano de teste com o modelo real** no
+      preview: o prompt mudou
+- [ ] **Decidir a pergunta 6 (faixa de hoje).** O conselho a pôs sob a
+      mesma suspeita: não entra em critério, e "até R$ 5 mil" destoa do
+      público
+- [ ] **Decidir se a coluna `faixa_alvo` sai do banco.** Está vazia e sem
+      uso. É migration destrutiva: só depois de este código estar em
+      produção
 - [ ] **Página dedicada `/conversa`** (conselho: 5 a 0), com a conversa
       guardada no servidor — é o que fecha o recarregar que apaga tudo e o
       lead forjado

@@ -14,18 +14,7 @@ const FAIXAS = [
   "acima_30_mil",
   "prefere_nao_informar",
 ] as const;
-// Faixa que a pessoa associa à próxima cadeira. É referência dela: o agente
-// não comenta nem compara, e o programa não promete remuneração.
-export const FAIXAS_ALVO = [
-  "ate_15_mil",
-  "15_a_20_mil",
-  "20_a_30_mil",
-  "30_a_40_mil",
-  "40_a_60_mil",
-  "acima_60_mil",
-  "prefere_nao_informar",
-] as const;
-export const TOTAL_ETAPAS = 8;
+export const TOTAL_ETAPAS = 7;
 
 // Campo vazio vira undefined. Os enums são nullable porque a saída do modelo
 // pode trazer null; o desfecho é obrigatório e é conferido logo abaixo.
@@ -45,7 +34,6 @@ export const qualificacaoSchema = z.object({
   numero_pessoas: texto(40),
   trava: texto(500),
   faixa_remuneracao: vazioComoAusente(z.enum(FAIXAS).nullable()),
-  faixa_alvo: vazioComoAusente(z.enum(FAIXAS_ALVO).nullable()),
   nome: texto(120),
   email: vazioComoAusente(z.string().trim().max(254).email()),
   motivo_resumo: texto(500),
@@ -63,7 +51,7 @@ export type Qualificacao = Omit<QualificacaoSaida, "desfecho"> & {
 const BLOCO = /<<QUAL>>([\s\S]*?)<<\/QUAL>>/;
 
 export type ResultadoTurno = {
-  // Pergunta do roteiro (1 a 8) que o agente acabou de fazer; null se o modelo
+  // Pergunta do roteiro (1 a 7) que o agente acabou de fazer; null se o modelo
   // não informou. Só alimenta a barra de progresso e os botões de faixa.
   etapa: number | null;
   // true quando o bloco veio num turno que termina em pergunta: o agente ainda

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
             type: "object",
             properties: {
               texto: { type: "string", description: "Mensagem ao visitante, com o bloco de desfecho ao final quando houver." },
-              etapa: { type: "integer", minimum: 1, maximum: TOTAL_ETAPAS, description: "Pergunta do roteiro (1 a 8) feita ou repetida neste turno." },
+              etapa: { type: "integer", minimum: 1, maximum: TOTAL_ETAPAS, description: "Pergunta do roteiro (1 a 7) feita ou repetida neste turno." },
             },
             required: ["texto", "etapa"],
           },
@@ -155,7 +155,6 @@ export async function POST(request: Request) {
       motivo_resumo: sensivel ? null : q.motivo_resumo ?? null,
       transcricao: sensivel ? [] : [...mensagens, { role: "assistant", content: turno.texto }],
       faixa_remuneracao: q.faixa_remuneracao ?? null,
-      faixa_alvo: q.faixa_alvo ?? null,
       nome: q.nome ?? null,
       email: q.email ?? null,
       origem: origem ?? null,
@@ -169,16 +168,7 @@ export async function POST(request: Request) {
         : new Date(agora.getTime() + DIAS_RETENCAO_NAO_QUALIFICADO * 864e5).toISOString(),
     };
 
-  let { error } = await admin.from("lp_leads").upsert(linha, { onConflict: "session_id" });
-
-  // A coluna faixa_alvo chega pela migration 0012. Enquanto ela não estiver
-  // aplicada, o lead é gravado sem a faixa alvo em vez de se perder.
-  if (error && error.message.includes("faixa_alvo")) {
-    console.warn(JSON.stringify({ evento: "lp_agent_sem_coluna_faixa_alvo", sessionId }));
-    const { faixa_alvo: _semColuna, ...semFaixaAlvo } = linha;
-    void _semColuna;
-    ({ error } = await admin.from("lp_leads").upsert(semFaixaAlvo, { onConflict: "session_id" }));
-  }
+  const { error } = await admin.from("lp_leads").upsert(linha, { onConflict: "session_id" });
 
   if (error) {
     console.error(JSON.stringify({ evento: "lp_agent_erro_gravacao", erro: error.message }));

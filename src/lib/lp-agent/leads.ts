@@ -21,7 +21,6 @@ export type LeadDaLp = {
   numeroPessoas: string | null;
   trava: string | null;
   faixaRemuneracao: string | null;
-  faixaAlvo: string | null;
   motivoResumo: string | null;
 };
 
@@ -31,7 +30,7 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
   const { data } = await admin
     .from("lp_leads")
     .select(
-      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, faixa_remuneracao, faixa_alvo, motivo_resumo"
+      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, faixa_remuneracao, motivo_resumo"
     )
     .in("desfecho", ["qualificado", "limitrofe"])
     .order("criado_em", { ascending: false })
@@ -51,7 +50,6 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
     numeroPessoas: row.numero_pessoas as string | null,
     trava: row.trava as string | null,
     faixaRemuneracao: row.faixa_remuneracao as string | null,
-    faixaAlvo: row.faixa_alvo as string | null,
     motivoResumo: row.motivo_resumo as string | null,
   }));
 }
@@ -64,8 +62,4 @@ export const FAIXA_LABEL: Record<string, string> = {
   "20_a_30_mil": "R$ 20 a 30 mil",
   acima_30_mil: "acima de R$ 30 mil",
   prefere_nao_informar: "preferiu não informar",
-  ate_15_mil: "até R$ 15 mil",
-  "30_a_40_mil": "R$ 30 a 40 mil",
-  "40_a_60_mil": "R$ 40 a 60 mil",
-  acima_60_mil: "acima de R$ 60 mil",
 };
