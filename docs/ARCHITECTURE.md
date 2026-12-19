@@ -3663,3 +3663,81 @@ Fontes: [método de contagem de eventos-chave](https://support.google.com/analyt
 [conversão específica de evento no LinkedIn](https://www.linkedin.com/help/lms/answer/a425606),
 [eventos-chave do GA4 como conversão no Google Ads](https://support.google.com/google-ads/answer/10632359).
 
+
+---
+
+## 47. Agente da LP: conversa no servidor, teto de gasto e limite no banco (19/12)
+
+Primeiro pacote das condições para ligar o agente (HUMAN-CHECKLIST §8). Decisões
+do dono em 19/12: teto de US$ 10 por dia; as demais (pergunta 6, critério "lidera
+pessoas") entram no pacote seguinte.
+
+**O que estava errado (§39):** o histórico vinha do navegador (recarregar apagava
+a conversa; quem forjasse o histórico fabricava um lead "qualificado"), e o limite
+por IP e o teto de gasto eram memória de cada instância da Vercel, ou seja, teto
+de nada.
+
+**Migration `0014` (aplicada em produção antes do código):**
+
+- `lp_conversas`: uma linha por sessão, com as mensagens, o número de turnos, a
+  etapa, o desfecho, o custo e o hash do IP. Expira em 7 dias; o que a mentoria
+  guarda é `lp_leads`.
+- `lp_uso` e `lp_custo_dia`, com as funções atômicas `lp_registrar_uso`,
+  `lp_somar_custo` e `lp_custo_de_hoje`. O contador sobe numa instrução só, então
+  instâncias diferentes não perdem contagem.
+- `lp_leads.tratado_em`, para o "já tratei".
+- `lp_limpar()` e uma rotina diária do `pg_cron` (06:17 UTC) que apaga o que
+  expirou: não qualificados com mais de 90 dias, conversas de mais de 7, contadores
+  antigos. É o que o aviso de privacidade já prometia e que era manual.
+- As três tabelas: RLS ligado, sem política, sem privilégio para `anon` e
+  `authenticated`; as funções só executam com a chave de serviço. Conferido por
+  leitura no banco, e as funções testadas em transação revertida (limite, soma do
+  gasto e limpeza deram o esperado; nada ficou gravado).
+
+**Código:**
+
+- O navegador manda `{ sessionId, aceite, mensagem, origem }`. O histórico vem de
+  `lp_conversas`; histórico mandado pelo navegador é descartado pela validação. A
+  transcrição do lead sai do servidor.
+- Duas mensagens da mesma sessão ao mesmo tempo: o update só vale se `turnos` ainda
+  é o que a requisição leu; a segunda recebe 409 e o visitante reenvia. O histórico
+  não intercala.
+- O lead é gravado antes do turno: se a gravação do lead falha, a conversa não fica
+  encerrada sem lead.
+- Tema sensível: nem a conversa nem o lead guardam o texto, só o desfecho.
+- Limite por IP: a barreira em memória continua (rajada de um processo), e a do
+  banco vale entre instâncias: 30 por hora e 100 por dia. O IP vai ao banco como
+  HMAC, nunca em texto. Se o banco falha, a rota recusa (503): sem contagem não há
+  teto.
+- Teto de gasto: `LP_TETO_USD_DIA` (padrão US$ 10, no dia de Brasília). Passou, a
+  rota responde 503 e `/api/lp-agent/status` responde `ativo: false`, e a LP volta
+  sozinha ao CTA que abre o login.
+- `GET /api/lp-agent/status?sessionId=` devolve a conversa guardada, para a página
+  retomar depois de recarregar. O UUID é aleatório e só a própria pessoa o tem.
+  Desligado, o status não toca o banco.
+- "Já tratei" no cartão de leads do Console (rota só para mentor): quem ainda não
+  foi tratado vem primeiro, e o contador do topo conta só os pendentes.
+- Nenhum desfecho vai a pixel: `lp_qualificacao_concluida` saiu sem o parâmetro
+  `desfecho`. Permanece `lp_cta_agendar_clicado`, que só ocorre depois de um
+  qualificado clicar no link de contato (é o evento de conversão combinado, mas
+  implica o desfecho: vale a revisão jurídica do aviso).
+- A exceção em `tests/locked-rules.test.ts` agora lista as tabelas e as funções que
+  o agente público pode tocar; qualquer outra falha o teste. `CLAUDE.md` atualizado.
+
+**Conferido** com o app de produção local, banco e modelo de mentira: conversa
+completa até o desfecho (lead gravado com a transcrição do servidor), retomada
+depois de recarregar no navegador (conversa em andamento e encerrada), histórico
+forjado ignorado, 403 sem aceite, 429 no 31º pedido do mesmo IP, teto estourado
+(503 e `ativo: false`, e volta ao normal quando o gasto baixa), contagem de uso fora
+do ar (503), duas mensagens simultâneas (uma 200, uma 409, histórico sem
+intercalar), e o "já tratei" no Console. `tsc`, lint, build e 150 testes.
+
+**Não conferido:** o modelo real (nada aqui o chama), a concorrência contra o
+Postgres real (a trava otimista é lógica testada em teste e no banco de mentira;
+as funções foram testadas no banco real), e o `pg_cron` rodando (a rotina está
+agendada e ativa; a primeira execução é às 06:17 UTC).
+
+**Falta para ligar:** a página `/conversa`, os textos do aviso de privacidade, a
+pergunta 6 e o critério "lidera pessoas" (decididos, ainda não aplicados), os
+testes com o modelo real e os itens do dono.
+

@@ -664,16 +664,15 @@ abaixo deixam de travar o merge e passam a travar o ligar.
 - [ ] **Decidir se a coluna `faixa_alvo` sai do banco.** Está vazia e sem
       uso. É migration destrutiva: só depois de este código estar em
       produção
-- [ ] **Página dedicada `/conversa`** (conselho: 5 a 0), com a conversa
-      guardada no servidor — é o que fecha o recarregar que apaga tudo e o
-      lead forjado
-- [ ] Teto global de gasto e limite por IP fora da memória da instância
-- [ ] Exclusão automática em 90 dias, ou aviso reescrito para o que de fato
-      acontece
-- [ ] Marcação de "já tratei" no cartão do Console
+- [x] Conversa guardada no servidor — fecha o recarregar que apaga tudo e o
+      lead forjado *(§47)*
+- [ ] **Página dedicada `/conversa`** (conselho: 5 a 0), próximo pacote
+- [x] Teto global de gasto e limite por IP fora da memória da instância *(§47: teto de US$ 10 por dia, `LP_TETO_USD_DIA`; limite no banco)*
+- [x] Exclusão automática em 90 dias *(§47: rotina diária do `pg_cron`; primeira execução às 06:17 UTC, vale conferir `cron.job_run_details` depois)*
+- [x] Marcação de "já tratei" no cartão do Console *(§47)*
 - [ ] Aviso de privacidade: provedor de IA, transferência internacional e
       via de revisão humana para quem é recusado (revisão jurídica)
-- [ ] Conferir que nenhum evento de desfecho ou faixa vai a pixel
+- [x] Conferir que nenhum evento de desfecho ou faixa vai a pixel *(§47; o `lp_cta_agendar_clicado` implica o desfecho: ver §47)*
 - [ ] Investigar a repetição da pergunta 7 vista no teste com o modelo real
 - [ ] Só então `LP_AGENTE_ATIVO=true` em Production. Desligar é apagar a
       variável e refazer o deploy

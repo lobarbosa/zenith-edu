@@ -179,7 +179,6 @@
     rodape.appendChild(entrar);
     caixa.appendChild(rodape);
 
-    var mensagens = [];
     var encerrado = false;
     var iniciou = false;
     var aceiteDado = false;
@@ -238,6 +237,44 @@
       return m;
     }
 
+    // Fim da conversa: o link de contato do qualificado, ou a orientação sem link.
+    // Usado ao concluir e ao retomar uma conversa já encerrada.
+    function finalizar(desfecho, contato, temEmail) {
+      encerrado = true;
+      var c = contato;
+      if (c && typeof c.url === "string" && c.url.indexOf("https://") === 0) {
+        var link = el("a", "btn btn-fill tse-ag-contato",
+          c.tipo === "agendamento" ? "Agendar o Executive Diagnostic™" : "Falar com a mentoria no WhatsApp");
+        link.href = c.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.addEventListener("click", function () {
+          disparar("lp_cta_agendar_clicado", { tipo: c.tipo });
+        });
+        log.appendChild(link);
+      } else if (desfecho === "qualificado") {
+        adicionar("agente", temEmail
+          ? "A mentoria entra em contato pelo e-mail informado, em até 24 horas úteis."
+          : "Para a mentoria retornar, escreva para contato@tshapedexecutive.com.br.");
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // Retomada: a conversa guardada no servidor volta à tela depois de recarregar.
+    function retomar(conversa) {
+      if (!conversa || !conversa.mensagens || !(conversa.mensagens.length || conversa.encerrada)) return;
+      iniciou = true;
+      aceiteDado = true;
+      aceiteRotulo.hidden = true;
+      conversa.mensagens.forEach(function (m) {
+        adicionar(m.role === "user" ? "visitante" : "agente", m.content);
+      });
+      progresso(conversa.etapa, conversa.encerrada === true);
+      if (conversa.encerrada) finalizar(conversa.desfecho, conversa.contato, conversa.temEmail);
+      atualizar();
+      mostrarOpcoes();
+    }
+
     aceite.addEventListener("change", function () {
       atualizar();
       if (aceite.checked) campo.focus();
@@ -264,7 +301,6 @@
       }
 
       var balao = adicionar("visitante", texto);
-      mensagens.push({ role: "user", content: texto });
       campo.value = "";
       aguardando = true;
       atualizar();
@@ -272,9 +308,7 @@
       var espera = adicionar("agente tse-ag-espera", "…");
 
       function falhou(msg) {
-        // A mensagem volta para o campo: nada se perde e o histórico enviado
-        // ao servidor continua terminando em resposta do agente.
-        mensagens.pop();
+        // A mensagem volta para o campo: nada se perde.
         if (balao.parentNode) log.removeChild(balao);
         campo.value = texto;
         erro.textContent = msg;
@@ -286,7 +320,7 @@
         body: JSON.stringify({
           sessionId: idDaSessao(),
           aceite: aceiteDado,
-          mensagens: mensagens,
+          mensagem: texto,
           origem: origemDaVisita(),
         }),
       })
@@ -304,31 +338,14 @@
             return;
           }
           var resposta = res.corpo;
-          mensagens.push({ role: "assistant", content: resposta.texto });
           adicionar("agente", resposta.texto);
 
           progresso(resposta.etapa, resposta.encerrado === true);
 
           if (resposta.encerrado) {
-            encerrado = true;
-            disparar("lp_qualificacao_concluida", { desfecho: resposta.desfecho });
-            var c = resposta.contato;
-            if (c && typeof c.url === "string" && c.url.indexOf("https://") === 0) {
-              var link = el("a", "btn btn-fill tse-ag-contato",
-                c.tipo === "agendamento" ? "Agendar o Executive Diagnostic™" : "Falar com a mentoria no WhatsApp");
-              link.href = c.url;
-              link.target = "_blank";
-              link.rel = "noopener";
-              link.addEventListener("click", function () {
-                disparar("lp_cta_agendar_clicado", { tipo: c.tipo });
-              });
-              log.appendChild(link);
-            } else if (resposta.desfecho === "qualificado") {
-              adicionar("agente", resposta.temEmail
-                ? "A mentoria entra em contato pelo e-mail informado, em até 24 horas úteis."
-                : "Para a mentoria retornar, escreva para contato@tshapedexecutive.com.br.");
-            }
-            log.scrollTop = log.scrollHeight;
+            // Sem o desfecho: o que a pessoa foi classificada como não vai a pixel.
+            disparar("lp_qualificacao_concluida");
+            finalizar(resposta.desfecho, resposta.contato, resposta.temEmail);
           }
           atualizar();
           mostrarOpcoes();
@@ -343,6 +360,8 @@
           campo.focus();
         });
     });
+
+    retomar(status.conversa);
 
     return caixa;
   }
@@ -394,8 +413,14 @@
     }
   }
 
+  // Só lê a sessão que já existe; quem ainda não conversou não ganha uma só por abrir a página.
+  function sessaoGuardada() {
+    try { return sessionStorage.getItem(CHAVE_SESSAO); } catch (e) { return null; }
+  }
+
   function iniciar() {
-    fetch(STATUS, { cache: "no-store" })
+    var id = sessaoGuardada();
+    fetch(id ? STATUS + "?sessionId=" + encodeURIComponent(id) : STATUS, { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (status) {
         if (status && status.ativo === true && status.abertura && status.aviso) acomodar(status);

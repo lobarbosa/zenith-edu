@@ -21,6 +21,7 @@ import {
 import { SinalActions } from "../sinal-actions";
 import { MENTEE_IDENTITY_COLUMNS } from "@/lib/mentees";
 import { getLeadsDaLp, FAIXA_LABEL } from "@/lib/lp-agent/leads";
+import { LeadTratadoButton } from "./lead-tratado-button";
 
 const SINAL_TIPO_LABEL: Record<Sinal["tipo"], string> = {
   contradicao: "Contradição",
@@ -93,7 +94,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Pessoas" value={menteesLite.length} />
-        <StatTile label="Leads da LP para contato" value={leadsDaLp.length} />
+        <StatTile label="Leads da LP para contato" value={leadsDaLp.filter((l) => !l.tratadoEm).length} />
         <StatTile label="Sinais não lidos" value={sinais.length} />
         <StatTile label="Custo total" value={`US$ ${custoTotal.toFixed(2)}`} />
       </div>
@@ -104,8 +105,9 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
         </CardHeader>
         <CardContent>
           <p className="mb-4 text-sm text-muted-foreground">
-            Conversas do agente de qualificação que pedem contato, da mais recente para a mais
-            antiga. Não há aviso por e-mail: esta lista é o registro. Combinado com o visitante:
+            Conversas do agente de qualificação que pedem contato. Quem ainda não foi tratado vem
+            primeiro, do mais recente para o mais antigo; marque «Já tratei» depois de responder.
+            Não há aviso por e-mail: esta lista é o registro. Combinado com o visitante:
             retorno em até 24 horas úteis.
           </p>
           {leadsDaLp.length === 0 ? (
@@ -119,6 +121,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                       {lead.desfecho === "qualificado" ? "Qualificado" : "Limítrofe"}
                     </StatusPill>
                     {lead.revisarManual && <StatusPill tone="warning">Revisar</StatusPill>}
+                    {lead.tratadoEm && <StatusPill tone="neutral">Tratado</StatusPill>}
                     <span className="text-xs text-muted-foreground">
                       {new Date(lead.criadoEm).toLocaleString("pt-BR", {
                         timeZone: "America/Sao_Paulo",
@@ -162,6 +165,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                   </p>
                   {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
                   {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}
+                  <LeadTratadoButton leadId={lead.id} tratado={Boolean(lead.tratadoEm)} />
                   </div>
                 </details>
               ))}
