@@ -104,18 +104,21 @@ test("qualificação: tema_sensivel é false quando ausente e true quando marcad
   );
 });
 
-test("contato: só https em domínio esperado vira link; agendamento tem prioridade", () => {
+test("contato: sem WhatsApp; só agenda https vira link", () => {
   assert.equal(contatoPublico({}), null);
-  assert.equal(contatoPublico({ LP_CONTATO_WHATSAPP: "javascript:alert(1)" }), null);
-  assert.equal(contatoPublico({ LP_CONTATO_WHATSAPP: "http://wa.me/5511" }), null);
-  assert.deepEqual(contatoPublico({ LP_CONTATO_WHATSAPP: "https://wa.me/5511999990000" }), {
-    tipo: "whatsapp",
-    url: "https://wa.me/5511999990000",
+  assert.equal(contatoPublico({ LP_CONTATO_WHATSAPP: "https://wa.me/5511999990000" }), null);
+  assert.equal(contatoPublico({ LP_LINK_AGENDAMENTO: "javascript:alert(1)" }), null);
+  assert.equal(contatoPublico({ LP_LINK_AGENDAMENTO: "http://cal.com/x" }), null);
+  assert.deepEqual(contatoPublico({ LP_LINK_AGENDAMENTO: "https://cal.com/x" }), {
+    tipo: "agendamento",
+    url: "https://cal.com/x",
   });
-  assert.equal(
-    contatoPublico({ LP_CONTATO_WHATSAPP: "https://wa.me/5511", LP_LINK_AGENDAMENTO: "https://cal.com/x" })?.tipo,
-    "agendamento"
-  );
+});
+
+test("prompt: o qualificado é avisado do prazo de 24 horas úteis, sem WhatsApp nem link", () => {
+  assert.match(LP_SYSTEM_PROMPT, /em até 24 horas úteis, pelo e-mail informado/);
+  assert.doesNotMatch(LP_SYSTEM_PROMPT, /wa\.me|WhatsApp|\[LINK\]/);
+  assert.doesNotMatch(LP_SYSTEM_PROMPT, /diretor de CRM em uma martech/);
 });
 
 test("landing: o endpoint do agente é servido no domínio da LP, e só ele", () => {
@@ -527,7 +530,8 @@ test("limítrofe: menos de 8 anos de especialidade vai para revisão do mentor, 
   assert.match(LP_SYSTEM_PROMPT, /ou ficar em limítrofe por tempo de especialidade, peça nome e e-mail/);
   const encerramento = LP_SYSTEM_PROMPT.slice(LP_SYSTEM_PROMPT.indexOf("MENSAGEM DE ENCERRAMENTO"), LP_SYSTEM_PROMPT.indexOf("NOTAS DE OPERAÇÃO"));
   assert.match(encerramento, /- Limítrofe: "Pelo que você descreveu, um mentor vai olhar o seu caso com atenção/);
-  assert.equal(/em até 24 horas/.test(encerramento), false, "a mensagem do limítrofe não promete prazo");
+  const linhaDoLimitrofe = encerramento.split("\n").find((l) => l.includes("- Limítrofe:")) ?? "";
+  assert.equal(/em até 24 horas/.test(linhaDoLimitrofe), false, "a mensagem do limítrofe não promete prazo");
   assert.match(LP_FULL_SYSTEM_PROMPT, /se qualifica ou fica em limítrofe por tempo de especialidade, o último turno vem depois do passo 6/);
 });
 

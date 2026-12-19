@@ -221,8 +221,7 @@
       encerrado = true;
       var c = contato;
       if (c && typeof c.url === "string" && c.url.indexOf("https://") === 0) {
-        var link = el("a", "btn btn-fill tse-ag-contato",
-          c.tipo === "agendamento" ? "Agendar o Executive Diagnostic™" : "Falar com a mentoria no WhatsApp");
+        var link = el("a", "btn btn-fill tse-ag-contato", "Agendar o Executive Diagnostic™");
         link.href = c.url;
         link.target = "_blank";
         link.rel = "noopener";
@@ -230,10 +229,12 @@
           disparar("lp_cta_agendar_clicado", { tipo: c.tipo });
         });
         log.appendChild(link);
-      } else if (desfecho === "qualificado") {
+      }
+      // O qualificado sempre vê o prazo de resposta: decisão do Leo (18/12).
+      if (desfecho === "qualificado") {
         adicionar("agente", temEmail
-          ? "A mentoria entra em contato pelo e-mail informado, em até 24 horas úteis."
-          : "Para a mentoria retornar, escreva para contato@tshapedexecutive.com.br.");
+          ? "A mentoria responde pelo e-mail informado em até 24 horas úteis."
+          : "Para a mentoria retornar, escreva para contato@tshapedexecutive.com.br. A resposta vem em até 24 horas úteis.");
       }
       // Depois do desfecho a pessoa pode conhecer o programa inteiro, que a
       // conversa não explica.
