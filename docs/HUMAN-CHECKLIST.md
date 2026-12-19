@@ -16,7 +16,13 @@ estiver ligado.
 - [ ] **Meta, depois do deploy:** no Gerenciador de Eventos, conferir que
       `Lead` aparece (Testar eventos) antes de usá-lo como objetivo de campanha.
 - [ ] **GA4:** marcar `cta_diagnostic` (e `cta_conversa`, se ligar o agente)
-      como evento-chave.
+      como evento-chave, com a contagem **uma vez por sessão** (Admin, Exibição
+      de dados, Eventos-chave, menu da linha, Alterar método de contagem).
+- [ ] **Google Ads:** vincular o GA4 e importar o evento-chave; deixar
+      `google_ads_conversao` vazio (importar e usar rótulo conta em dobro).
+- [ ] **LinkedIn:** no Campaign Manager, conferir que a Insight Tag aparece
+      como ativa para o Partner ID `10230010` e criar a conversão específica de
+      evento; o número vai para `linkedin_conversao` (§46).
 - [ ] Depois do deploy, abrir a LP no celular e conferir que o banner de
       cookies não tapa a barra "Agendar o Executive Diagnostic".
 

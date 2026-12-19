@@ -1088,7 +1088,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <!-- MEDIÇÃO DE CAMPANHAS
      Preencha os IDs abaixo. Enquanto estiverem vazios, nada é carregado e nenhum aviso de cookies aparece.
-     Os pixels só funcionam com a página hospedada em domínio próprio. -->
+     Os pixels só carregam no domínio de produção (tshapedexecutive.com.br e www): em prévias da Vercel e em localhost nada é carregado. -->
 <script>
 var TSE_TAGS = {
   meta_pixel: '1331312622454839',            // ID do Pixel do Meta, só números
@@ -1098,7 +1098,10 @@ var TSE_TAGS = {
   linkedin_conversao: ''     // opcional: ID da conversão do LinkedIn para o clique no Diagnostic
 };
 (function(){
-  var C=TSE_TAGS,has=C.meta_pixel||C.linkedin_partner||C.google_tag,on=false,lead=false,fila=[],KEY='tse_consent';
+  // Só no domínio de produção: a Vercel serve a mesma página em endereços de prévia e, com o aceite de cookies,
+  // eles mandavam visitas de teste para o pixel real (o Meta recebeu 14 eventos de um .vercel.app em 19/12)
+  var C=TSE_TAGS,PROD=['tshapedexecutive.com.br','www.tshapedexecutive.com.br'].indexOf(location.hostname)>-1;
+  var has=PROD&&(C.meta_pixel||C.linkedin_partner||C.google_tag),on=false,lead=false,fila=[],KEY='tse_consent';
   function js(src){var e=document.createElement('script');e.async=true;e.src=src;document.head.appendChild(e)}
   function envia(n,p){
     p=p||{};
