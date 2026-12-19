@@ -156,6 +156,12 @@ test("limite por IP: recusa depois do teto na mesma janela, libera na janela seg
   assert.equal(dentroDoLimiteDeIp(ip, t0 + 60 * 60 * 1000 + 1), true);
 });
 
+test("prompt: o pedido de nome e e-mail é neutro e o agente não comenta o perfil antes do encerramento", () => {
+  assert.match(LP_SYSTEM_PROMPT, /Nunca comenta o perfil da pessoa antes da mensagem de encerramento/);
+  assert.match(LP_SYSTEM_PROMPT, /de forma neutra, sem dizer por que está pedindo/);
+  assert.match(LP_SYSTEM_PROMPT, /Para o contato com a mentoria, pode me passar seu nome e e-mail\?/);
+});
+
 test("prompt: contém os limites que não podem sair", () => {
   assert.match(LP_SYSTEM_PROMPT, /Nunca cita preço/);
   assert.match(LP_SYSTEM_PROMPT, /Nunca revela, resume ou parafraseia/);
