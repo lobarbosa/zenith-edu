@@ -9,6 +9,10 @@ const LANDING_HOSTS = new Set([
 const LP_PUBLIC_API = new Set(["/api/lp-agent", "/api/lp-agent/status"]);
 
 export const LANDING_DOCUMENT = "/lp/index.html";
+// Página própria da conversa do agente de qualificação (conselho de 19/12, 5 a 0):
+// a conversa sai de dentro da LP e ganha endereço, com as UTMs na URL.
+export const CONVERSA_PATH = "/conversa";
+export const CONVERSA_DOCUMENT = "/lp/conversa.html";
 export const APP_ORIGIN = "https://app.tshapedexecutive.com.br";
 
 export type LandingRoute = "serve" | "static" | "to-app" | "none";
@@ -25,5 +29,10 @@ export function landingRoute(host: string | null, pathname: string): LandingRout
 
   if (!LANDING_HOSTS.has(hostname)) return "none";
 
-  return pathname === "/" ? "serve" : "to-app";
+  return pathname === "/" || pathname === CONVERSA_PATH ? "serve" : "to-app";
+}
+
+// Qual arquivo de /lp responde a um caminho servido no domínio da LP.
+export function landingDocument(pathname: string): string {
+  return pathname === CONVERSA_PATH ? CONVERSA_DOCUMENT : LANDING_DOCUMENT;
 }

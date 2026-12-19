@@ -669,7 +669,7 @@ abaixo deixam de travar o merge e passam a travar o ligar.
       (`faixa_alvo`); `faixa_remuneracao` só depois do merge do PR da pergunta 6
 - [x] Conversa guardada no servidor — fecha o recarregar que apaga tudo e o
       lead forjado *(§47)*
-- [ ] **Página dedicada `/conversa`** (conselho: 5 a 0), próximo pacote
+- [x] **Página dedicada `/conversa`** (conselho: 5 a 0) *(§49; abra `/conversa` no domínio da LP depois do deploy, no computador e no celular)*
 - [x] Teto global de gasto e limite por IP fora da memória da instância *(§47: teto de US$ 10 por dia, `LP_TETO_USD_DIA`; limite no banco)*
 - [x] Exclusão automática em 90 dias *(§47: rotina diária do `pg_cron`; primeira execução às 06:17 UTC, vale conferir `cron.job_run_details` depois)*
 - [x] Marcação de "já tratei" no cartão do Console *(§47)*

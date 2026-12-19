@@ -1,13 +1,6 @@
-/* Conversa de qualificação na seção "Próximo passo". Mesma identidade da LP:
-   painel escuro, linha fina, rótulos em sans, um único acento verde-lima.
-   Nada aqui aparece enquanto o agente estiver desligado. */
+/* Conversa de qualificação, na página /conversa. Mesma identidade da LP:
+   painel escuro, linha fina, rótulos em sans, um único acento verde-lima. */
 #tse-agente-raiz{scroll-margin-top:96px}
-#proximo:not(.tse-on) #tse-agente-raiz{display:none}
-#proximo.tse-on .nx > div:first-child > .btn,
-#proximo.tse-on .nx .how{display:none}
-#proximo.tse-on .nx ol{margin-top:32px}
-#proximo.tse-on .nx ol li{font-size:17px;padding:16px 0}
-#proximo.tse-on .nx ol b{font-size:24px}
 
 .tse-ag{--tse-borda-campo:color-mix(in srgb,var(--mute) 72%,var(--bg));--tse-erro:#E8A58C;border:1px solid var(--line);background:var(--bg);font-family:var(--sans);font-size:15px;line-height:1.55;display:flex;flex-direction:column}
 .tse-ag-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -38,7 +31,6 @@
 .tse-ag-erro:not(:empty){padding-bottom:12px}
 .tse-ag-rodape{padding:12px 20px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 .tse-ag-rodape a{color:var(--ink)}
-.mcta.tse-oculta{transform:translateY(110%)}
 
 @media (max-width:900px){
   .tse-ag-log{min-height:160px;max-height:min(44dvh,340px);padding:16px}
@@ -49,10 +41,8 @@
   .tse-ag-form{flex-direction:column}
   .tse-ag-enviar{padding:15px 22px}
 }
-#conversa{display:block;height:0;scroll-margin-top:96px}
 .tse-ag-aceite[hidden]{display:none}
 .tse-ag-contato{white-space:normal;text-align:center}
-#proximo.tse-on .nx > div:first-child > ol{margin-top:40px}
 .tse-ag-prog{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:baseline;padding:12px 20px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
 .tse-ag-prog-pct{color:var(--ink);font-variant-numeric:tabular-nums}
 .tse-ag-prog-trilho{grid-column:1 / -1;height:3px;background:var(--line);overflow:hidden}

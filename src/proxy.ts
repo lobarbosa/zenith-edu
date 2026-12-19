@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { APP_ORIGIN, LANDING_DOCUMENT, landingRoute } from "@/lib/landing";
+import { APP_ORIGIN, landingDocument, landingRoute } from "@/lib/landing";
 import {
   ORIGEM_COOKIE,
   ORIGEM_COOKIE_MAX_AGE,
@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
   // A landing page é pública: não passa pela sessão nem cai no login.
   if (route === "static") return NextResponse.next();
   if (route === "serve") {
-    return NextResponse.rewrite(new URL(LANDING_DOCUMENT, request.url));
+    return NextResponse.rewrite(new URL(landingDocument(pathname), request.url));
   }
   if (route === "to-app") {
     return NextResponse.redirect(new URL(pathname + search, APP_ORIGIN));

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { landingRoute } from "@/lib/landing";
+import { landingDocument, landingRoute } from "@/lib/landing";
 
 test("landing: o domínio principal serve a landing page na raiz", () => {
   assert.equal(landingRoute("tshapedexecutive.com.br", "/"), "serve");
@@ -24,4 +24,16 @@ test("landing: o portal segue igual nos seus domínios", () => {
   assert.equal(landingRoute(null, "/"), "none");
   // /lp sem a barra final não é arquivo da landing page
   assert.equal(landingRoute("app.tshapedexecutive.com.br", "/lpx"), "none");
+});
+
+test("landing: /conversa é servida no domínio da LP, com o documento próprio, e só lá", () => {
+  assert.equal(landingRoute("tshapedexecutive.com.br", "/conversa"), "serve");
+  assert.equal(landingRoute("www.tshapedexecutive.com.br", "/conversa"), "serve");
+  assert.equal(landingDocument("/conversa"), "/lp/conversa.html");
+  assert.equal(landingDocument("/"), "/lp/index.html");
+  // No portal, /conversa não existe: nada de servir a página da LP lá.
+  assert.equal(landingRoute("app.tshapedexecutive.com.br", "/conversa"), "none");
+  // Variações não viram a página: só o caminho exato.
+  assert.equal(landingRoute("tshapedexecutive.com.br", "/conversa/outra"), "to-app");
+  assert.equal(landingRoute("tshapedexecutive.com.br", "/conversa.html"), "to-app");
 });

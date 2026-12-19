@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tse-conversa>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversa de qualificação | T-Shaped Executive™</title>
+<meta name="description" content="Algumas perguntas sobre a sua cadeira atual e a próxima. No fim, fica claro se o Executive Diagnostic faz sentido agora.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://tshapedexecutive.com.br/conversa">
+<link rel="icon" href="/lp/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/lp/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/lp/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/lp/agente.css">
+<style>
+/* Mesma identidade da landing page: preto editorial, serifa Spectral, rótulos em caixa alta espaçada,
+   um único acento verde-lima. Uma coluna só, para a conversa ter o espaço da página. */
+:root{
+  color-scheme:dark;
+  --bg:#0E0E0E; --panel:#17181A; --line:#2A2A26; --mute:#96968E; --ink:#F4F4F0; --lime:#CDDA7E;
+  --serif:'Spectral',Georgia,'Times New Roman',serif;
+  --sans:'Helvetica Neue',Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100dvh;display:flex;flex-direction:column}
+a{color:inherit}
+h1{font-weight:400;text-wrap:balance;letter-spacing:-.005em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.wrap{max-width:760px;width:100%;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.lbl{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+.rule{display:block;width:44px;height:2px;background:var(--lime);margin-bottom:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:17px 26px;border:1px solid var(--lime);transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+.btn-fill{background:var(--lime);color:#0E0E0E}
+.btn-fill:hover{background:#DDE89A;transform:translateY(-2px)}
+.topo{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.topo .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px}
+.marca{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;text-decoration:none}
+.voltar{font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.voltar:hover{color:var(--lime)}
+main{flex:1;padding-block:56px 80px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin-bottom:20px}
+.lead{color:var(--mute);max-width:58ch;margin-bottom:40px}
+.aviso{border:1px solid var(--line);background:var(--panel);padding:24px}
+.aviso p + p{margin-top:12px}
+.aviso .btn{margin-top:20px}
+.aviso .mute{color:var(--mute);font-size:16px}
+html[data-tse-conversa] .tse-ag-log{min-height:260px;max-height:min(58dvh,560px)}
+@media (max-width:900px){html[data-tse-conversa] .tse-ag-log{max-height:min(54dvh,460px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/">T-Shaped Executive™</a>
+    <a class="voltar" href="/">Voltar ao site</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="lbl" style="margin-bottom:24px">Conversa de qualificação</p>
+  <span class="rule"></span>
+  <h1>Uma conversa curta.</h1>
+  <p class="lead">Algumas perguntas sobre a sua cadeira atual e a próxima. No fim, fica claro se o Executive Diagnostic™ faz sentido agora.</p>
+
+  <div id="tse-agente-raiz"></div>
+
+  <p id="tse-carregando" class="aviso mute" role="status">Carregando a conversa…</p>
+
+  <div id="tse-indisponivel" class="aviso" hidden>
+    <p>A conversa não está disponível agora.</p>
+    <p class="mute">Você pode ir direto ao Executive Diagnostic™: uma conversa estruturada sobre a sua curva, no portal do programa.</p>
+    <a class="btn btn-fill" href="https://app.tshapedexecutive.com.br/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
+  </div>
+
+  <noscript>
+    <div class="aviso">
+      <p>Esta conversa precisa de JavaScript.</p>
+      <p class="mute">Você pode ir direto ao Executive Diagnostic™, no portal do programa.</p>
+      <a class="btn btn-fill" href="https://app.tshapedexecutive.com.br/login" target="_blank" rel="noopener">Agendar o Executive Diagnostic™</a>
+    </div>
+  </noscript>
+</main>
+
+<script src="/lp/medicao.js"></script>
+<script src="/lp/agente.js" defer></script>
+</body>
+</html>

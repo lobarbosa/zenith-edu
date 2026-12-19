@@ -1,10 +1,12 @@
 /* Agente de qualificação da LP (porta de entrada do Executive Diagnostic).
  *
  * Melhoria progressiva: a LP funciona inteira sem este arquivo. Só quando
- * /api/lp-agent/status responde ativo=true é que (1) a conversa é montada na
- * seção "Próximo passo" e (2) os CTAs deixam de abrir o login do portal e
- * passam a levar à conversa. Com o agente desligado, ou se o status falhar,
- * nada muda na página.
+ * /api/lp-agent/status responde ativo=true é que os CTAs da LP deixam de abrir
+ * o login do portal e passam a levar à página /conversa, onde a conversa roda
+ * (conselho de 19/12, 5 a 0: a versão embutida na LP não é a que entra no ar).
+ * Com o agente desligado, ou se o status falhar, nada muda na LP. Na página
+ * /conversa (html[data-tse-conversa]) o mesmo script monta a conversa, e, se o
+ * agente estiver desligado ou indisponível, mostra o CTA do portal.
  *
  * Tudo que aparece na tela entra com textContent: nunca HTML vindo do servidor
  * ou do visitante.
@@ -14,6 +16,7 @@
 
   var ENDPOINT = "/api/lp-agent";
   var STATUS = "/api/lp-agent/status";
+  var PAGINA = "/conversa";
   var CHAVE_SESSAO = "tse_lp_agente_sessao";
   var PORTAL = "https://app.tshapedexecutive.com.br";
   var MAX = 1000;
@@ -23,6 +26,7 @@
     titulo: "Um passo só: uma conversa curta.",
     lead: "Algumas perguntas sobre a sua cadeira atual e a próxima. No fim, fica claro se o Executive Diagnostic™ faz sentido agora.",
     cta: "Começar a conversa",
+    como: "Uma conversa curta, em uma página própria. Leva poucos minutos.",
     passos: ["Conversa de qualificação.", "Executive Diagnostic™ e leitura nos quatro pilares.", "Decisão sobre entrar no programa."],
   };
 
@@ -331,50 +335,49 @@
     return caixa;
   }
 
-  // A seção "Próximo passo" passa a ter a conversa como passo único, e todos os
-  // CTAs que abriam o login do portal passam a levar até ela.
-  function acomodar(status) {
+  // Na LP: a seção "Próximo passo" troca o texto, e todos os CTAs que abriam o
+  // login do portal passam a levar à página da conversa, com as UTMs da visita.
+  // A conversa em si não mora aqui.
+  function acomodar() {
     var secao = document.getElementById("proximo");
-    var raiz = document.getElementById("tse-agente-raiz");
-    if (!secao || !raiz) return;
-
-    raiz.appendChild(montar(status));
-    secao.classList.add("tse-on");
-
-    var h2 = secao.querySelector(".h2");
-    var lead = secao.querySelector(".lead");
-    if (h2) h2.textContent = COPY.titulo;
-    if (lead) lead.textContent = COPY.lead;
-    var itens = secao.querySelectorAll("ol li");
-    COPY.passos.forEach(function (t, i) {
-      if (!itens[i]) return;
-      var b = itens[i].querySelector("b");
-      itens[i].textContent = "";
-      if (b) itens[i].appendChild(b);
-      itens[i].appendChild(document.createTextNode(t));
-    });
-
-    // Os três passos sobem para a coluna do texto: a conversa fica sozinha na
-    // outra coluna e, no celular, vem logo depois da explicação.
-    var lista = secao.querySelector("ol");
-    var colunaTexto = secao.querySelector(".nx > div");
-    if (lista && colunaTexto && !colunaTexto.contains(lista)) colunaTexto.appendChild(lista);
+    if (secao) {
+      var h2 = secao.querySelector(".h2");
+      var lead = secao.querySelector(".lead");
+      var como = secao.querySelector(".how");
+      if (h2) h2.textContent = COPY.titulo;
+      if (lead) lead.textContent = COPY.lead;
+      if (como) como.textContent = COPY.como;
+      var itens = secao.querySelectorAll("ol li");
+      COPY.passos.forEach(function (t, i) {
+        if (!itens[i]) return;
+        var b = itens[i].querySelector("b");
+        itens[i].textContent = "";
+        if (b) itens[i].appendChild(b);
+        itens[i].appendChild(document.createTextNode(t));
+      });
+    }
 
     [].forEach.call(document.querySelectorAll('a.btn[href^="' + PORTAL + '"], .nav a.btn[href="#proximo"]'), function (a) {
-      if (raiz.contains(a)) return;
-      a.setAttribute("href", "#conversa");
-      a.removeAttribute("target");
-      a.removeAttribute("rel");
+      a.setAttribute("href", PAGINA + location.search);
+      // Em outra aba, como o CTA do portal: o evento de clique sai antes de a página mudar.
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener");
       a.textContent = COPY.cta;
       a.addEventListener("click", function () { disparar("cta_conversa"); });
     });
+  }
 
-    // No celular, a barra fixa de CTA cobriria o campo de resposta.
-    var barra = document.getElementById("mcta");
-    if (barra && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) {
-        barra.classList.toggle("tse-oculta", es[0].isIntersecting);
-      }, { threshold: 0.15 }).observe(raiz);
+  // Na página /conversa: monta a conversa, ou, se o agente não estiver no ar,
+  // mostra o caminho de antes (o CTA do portal).
+  function paginar(status) {
+    var raiz = document.getElementById("tse-agente-raiz");
+    var carregando = document.getElementById("tse-carregando");
+    var indisponivel = document.getElementById("tse-indisponivel");
+    if (carregando) carregando.hidden = true;
+    if (status && status.ativo === true && status.abertura && status.aviso && raiz) {
+      raiz.appendChild(montar(status));
+    } else if (indisponivel) {
+      indisponivel.hidden = false;
     }
   }
 
@@ -384,13 +387,18 @@
   }
 
   function iniciar() {
-    var id = sessaoGuardada();
+    var naPagina = document.documentElement.hasAttribute("data-tse-conversa");
+    var id = naPagina ? sessaoGuardada() : null;
     fetch(id ? STATUS + "?sessionId=" + encodeURIComponent(id) : STATUS, { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (status) {
-        if (status && status.ativo === true && status.abertura && status.aviso) acomodar(status);
+        if (naPagina) paginar(status);
+        else if (status && status.ativo === true) acomodar();
       })
-      .catch(function () { /* sem status, a LP segue como está */ });
+      .catch(function () {
+        // Sem status, a LP segue como está; a página da conversa mostra o CTA do portal.
+        if (naPagina) paginar(null);
+      });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
