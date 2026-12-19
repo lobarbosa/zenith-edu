@@ -4273,3 +4273,13 @@ Decisões do Leo de 19/12, executadas nesta rodada:
 - **Testes:** 184 passando, com novos para o validador do funil. Lint sem erros, tipos e build ok.
 - **Fora desta rodada:** o link de agenda ainda não é usado para registrar agendamentos
   automaticamente (o Calendly não é integrado); o status é marcado pelo mentor à mão.
+
+## 62. Etapa conclui quando o mentor valida os mapas (19/12)
+
+- **Regra:** uma etapa está concluída quando a versão mais recente de cada mapa dela está `validado_mentor`. A regra é pura, em `src/lib/agents/etapa-conclusao.ts`.
+- **Quem avança:** `src/lib/agents/avanco-etapa.ts` é o único ponto que escreve `journey_state.etapa_atual`. Ele faz a checagem de programa, o CAS sobre `etapa_atual` e grava `etapas_liberadas`.
+- **Automático:** `POST /api/mentor/validate` chama `avancarEtapa` depois de validar um mapa. Se ainda faltam mapas, a função devolve o motivo e a validação vale do mesmo jeito.
+- **Manual:** `POST /api/mentor/advance` usa a mesma função. Não pula mapas pendentes; serve para corrigir etapas validadas antes desta regra.
+- **Por que mudou:** antes, a Jornada mostrava "Em andamento" com os mapas todos validados, porque nada ligava a validação ao avanço, e o mentor precisava lembrar de avançar à mão. A decisão de produto é do Leo (19/12): automática, quando o mentor validar os mapas.
+- **Sem migration:** usa `etapa_atual` e `etapas_liberadas` que já existem.
+- **Testes:** `tests/etapa-conclusao.test.ts` cobre a regra pura. A rota e o CAS não têm teste automatizado; conferir ao vivo.

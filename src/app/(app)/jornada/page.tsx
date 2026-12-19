@@ -150,7 +150,7 @@ export default async function JornadaPage() {
           )}
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          O avanço de etapa é conduzido pelo seu mentor, após cada encontro mensal.
+          Cada etapa se conclui quando o seu mentor valida todos os mapas dela. A etapa seguinte se abre em seguida.
         </p>
       </div>
 

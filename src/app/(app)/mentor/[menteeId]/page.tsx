@@ -566,7 +566,12 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
                 <>
                   <div>
                     {nextEtapa ? (
-                      <AdvanceButton menteeId={menteeId} label={`Avançar para ${nextEtapa}`} />
+                      <div className="space-y-2">
+                        <AdvanceButton menteeId={menteeId} label={`Avançar para ${nextEtapa}`} />
+                        <p className="text-xs text-muted-foreground">
+                          A etapa abre sozinha quando todos os mapas de {journey!.etapa_atual} estiverem validados. Use este botão só para corrigir uma etapa já validada.
+                        </p>
+                      </div>
                     ) : (
                       <p className="text-xs text-muted-foreground">
                         Já está na última etapa (MOVE).

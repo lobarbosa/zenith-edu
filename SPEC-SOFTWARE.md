@@ -62,7 +62,7 @@ Mentor e admin são a mesma pessoa nas primeiras turmas. Separar os papéis no s
 
 **Regra de desbloqueio:** o mentorado acessa o copiloto da etapa atual e todos os anteriores. Copilotos de etapas futuras não respondem — o orquestrador informa em que etapa aquele território abre. É assim que "estrutura fixa, caminho personalizado" vira software.
 
-O avanço de etapa é acionado pelo mentor após o encontro mensal, nunca por calendário automático. Turma pequena, ritmo real.
+A etapa se conclui quando o mentor valida todos os mapas dela, e a etapa seguinte abre em seguida. Nunca por calendário. Turma pequena, ritmo real. (Decisão do Leo, 19/12; ver ARCHITECTURE §62.)
 
 ---
 

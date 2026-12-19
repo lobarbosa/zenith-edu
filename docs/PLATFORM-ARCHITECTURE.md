@@ -622,8 +622,10 @@ Seis etapas, um mês cada, cada uma com seu copiloto e seus artefatos:
 
 <!-- FIGURA: jornada -->
 
-O avanço de etapa é ato do mentor (`POST /api/mentor/advance`). Não há
-avanço automático por tempo nem por conclusão de artefato.
+A etapa se conclui sozinha quando o mentor valida todos os mapas dela
+(`POST /api/mentor/validate` chama `avancarEtapa`). Não há avanço por tempo.
+`POST /api/mentor/advance` usa a mesma regra e serve para corrigir etapas
+já validadas.
 
 **Por que a etapa do artefato é mapeada separadamente da etapa do
 copiloto:** o Copiloto Executivo cobre duas etapas. Se a liberação fosse

@@ -227,16 +227,15 @@ rejeita com motivo.
 
 ### 6. Você avança a etapa
 
-No encontro mensal, quando fizer sentido. **"Avançar para [etapa]"** na
-coluna de operação.
+A etapa se conclui sozinha quando você valida todos os mapas dela. Ao validar
+o último, a etapa seguinte abre: o copiloto daquela etapa, os artefatos dela e
+o conteúdo correspondente na Biblioteca. Não há avanço por tempo.
 
-Não há avanço automático — nem por tempo, nem por artefatos concluídos. A
-liberação da próxima etapa é uma decisão sua, e é o principal instrumento
-de ritmo que você tem.
+Se precisar corrigir uma etapa já validada antes desta regra, use
+**"Avançar para [etapa]"** na coluna de operação. O botão só avança quando os
+mapas da etapa atual estão todos validados; ele não pula mapas pendentes.
 
-Avançar libera o copiloto daquela etapa, os artefatos dela e o conteúdo
-correspondente na Biblioteca. Não fecha a etapa anterior: tudo que já foi
-liberado continua acessível.
+Avançar não fecha a etapa anterior: tudo que já foi liberado continua acessível.
 
 <!-- FIGURA: ciclo-de-vida -->
 
@@ -328,7 +327,7 @@ Como ler os dois:
 | Você controla | A plataforma controla |
 | --- | --- |
 | Quem entra no programa | Qual copiloto responde cada mensagem |
-| Quando cada etapa abre | O avanço de bloco no diagnóstico |
+| Quando cada etapa abre (ao validar os mapas dela) | O avanço de bloco no diagnóstico |
 | O que é validado | Quais sinais são levantados |
 | O que o mentorado vê das suas notas | O que vai no contexto de cada resposta |
 | Quando é o próximo encontro | O corte do corpus por pilar e etapa |
@@ -366,8 +365,8 @@ O item mais antigo está esperando há quanto tempo?
 **Semanal, dez minutos.** `/mentor/console` — sinais não lidos, pulso da
 turma. Quem está sem atividade há mais de uma semana merece um toque.
 
-**Mensal, por pessoa.** Preparação de encontro, encontro, nota, avanço de
-etapa, próxima data.
+**Mensal, por pessoa.** Preparação de encontro, encontro, nota, validação dos
+mapas (que abre a próxima etapa), próxima data.
 
 ---
 
