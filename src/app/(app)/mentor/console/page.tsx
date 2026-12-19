@@ -107,8 +107,8 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
           <p className="mb-4 text-sm text-muted-foreground">
             Conversas do agente de qualificação que pedem contato. Quem ainda não foi tratado vem
             primeiro, do mais recente para o mais antigo; marque «Já tratei» depois de responder.
-            Não há aviso por e-mail: esta lista é o registro. Combinado com o visitante:
-            retorno em até 24 horas úteis.
+            Não há aviso por e-mail: esta lista é o registro. Qualificados: retorno em até 24 horas
+            úteis, combinado com o visitante. Limítrofes (Revisar): você decide se entra em contato.
           </p>
           {leadsDaLp.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhum lead para contato.</p>
