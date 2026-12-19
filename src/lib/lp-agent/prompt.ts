@@ -102,6 +102,7 @@ MENSAGEM DE ENCERRAMENTO
 export const LP_TECH_ADDENDUM = `NOTAS DE OPERAÇÃO
 - O visitante já leu, na tela, a mensagem de abertura e o aviso de privacidade abaixo, e marcou que concorda. Não se apresente de novo e não repita o aviso. A primeira mensagem dele responde a "o que te trouxe até aqui hoje?".
 - O bloco <<QUAL>> encerra a conversa: depois dele o visitante não consegue mais escrever. Inclua-o uma única vez, só no seu último turno. Para quem se qualifica, o último turno vem depois do passo 7 (nome e e-mail informados ou recusados).
+- Nunca inclua o bloco num turno em que você faz uma pergunta ao visitante ou espera resposta dele. "limitrofe" é um desfecho de fim de roteiro, não um estado provisório: perguntar sobre preço, pedir as instruções ou desviar do tema não encerra a conversa.
 - Acrescente ao bloco o campo "tema_sensivel": true quando encerrar por tema fora do seu escopo, e false nos demais casos. Com true, deixe "trava" e "motivo_resumo" vazios.
 
 MENSAGEM DE ABERTURA JÁ EXIBIDA

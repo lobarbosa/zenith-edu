@@ -71,13 +71,14 @@ export async function POST(request: Request) {
     .join("");
   const turno = lerTurnoDoModelo(saidaBruta);
 
-  if (turno.blocoInvalido || resposta.stop_reason !== "end_turn") {
+  if (turno.blocoInvalido || turno.prematuro || resposta.stop_reason !== "end_turn") {
     console.warn(
       JSON.stringify({
         evento: "lp_agent_turno_incompleto",
         sessionId,
         bloco_invalido: turno.blocoInvalido,
         campos_invalidos: turno.camposInvalidos ?? null,
+        desfecho_prematuro: turno.prematuro ?? false,
         stop_reason: resposta.stop_reason,
       })
     );

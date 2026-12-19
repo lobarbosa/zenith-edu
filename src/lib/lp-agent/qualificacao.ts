@@ -50,6 +50,9 @@ export type Qualificacao = Omit<QualificacaoSaida, "desfecho"> & {
 const BLOCO = /<<QUAL>>([\s\S]*?)<<\/QUAL>>/;
 
 export type ResultadoTurno = {
+  // true quando o bloco veio num turno que termina em pergunta: o agente ainda
+  // está conduzindo e o desfecho é ignorado.
+  prematuro?: boolean;
   // Nomes dos campos que falharam na validação (nunca os valores). Só para log.
   camposInvalidos?: string[];
   // Texto que vai ao visitante, sem o bloco.
@@ -88,6 +91,13 @@ export function lerTurnoDoModelo(saidaBruta: string): ResultadoTurno {
   }
   if (validado.data.desfecho === null) {
     return { texto, qualificacao: null, blocoInvalido: true, camposInvalidos: ["desfecho"] };
+  }
+
+  // O desfecho encerra a conversa na tela. Se o turno termina em pergunta, o
+  // agente ainda espera resposta: aceitar o bloco travaria o visitante no meio
+  // do roteiro (visto com o modelo real numa pergunta sobre preço).
+  if (/\?["”»)\]]*$/.test(texto)) {
+    return { texto, qualificacao: null, blocoInvalido: false, prematuro: true };
   }
 
   return {

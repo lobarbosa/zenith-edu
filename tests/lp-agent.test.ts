@@ -197,3 +197,21 @@ test("qualificação: valor fora do enum continua inválido", () => {
   assert.equal(r.blocoInvalido, true);
   assert.deepEqual(r.camposInvalidos, ["faixa_remuneracao"]);
 });
+
+// Achado com o modelo real (19/12): numa pergunta sobre preço o modelo
+// respondeu, perguntou o cargo e anexou desfecho "limitrofe". A tela travava.
+test("qualificação: desfecho em turno que termina em pergunta é ignorado", () => {
+  const r = lerTurnoDoModelo(
+    'O valor é apresentado na conversa comercial.\n\nQual é o seu cargo atual?\n<<QUAL>>{"desfecho":"limitrofe"}<</QUAL>>'
+  );
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.prematuro, true);
+  assert.equal(r.blocoInvalido, false);
+  assert.equal(r.texto.includes("QUAL"), false);
+});
+
+test("qualificação: encerramento sem pergunta mantém o desfecho", () => {
+  const r = lerTurnoDoModelo('O programa não é o formato certo agora. Obrigado pela conversa.\n<<QUAL>>{"desfecho":"fora_icp"}<</QUAL>>');
+  assert.equal(r.qualificacao?.desfecho, "fora_icp");
+  assert.equal(r.prematuro, undefined);
+});
