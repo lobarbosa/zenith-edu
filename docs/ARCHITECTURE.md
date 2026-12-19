@@ -4186,6 +4186,17 @@ foram deixados de fora de propósito.
 - Apagado `docs/HANDOFF-agente-lp.md`, que descrevia um PR já mesclado.
 - Novo `docs/PLAYBOOK-LEAD-ATE-VENDA.md`.
 
+### Decisões do dono (19/12)
+
+- **Anúncios:** otimizar os dois conjuntos por visitas à página (`LANDING_PAGE_VIEWS`) em vez de
+  cliques no link, sem mexer no orçamento; regra de parada de R$ 300 sem lead qualificado de
+  verdade (playbook §6). Reinicia a fase de aprendizado.
+- **Consentimento:** manter o aceite de cookies estrito. O funil se lê por cliques, visitas e
+  leads reais, sabendo que o pixel subestima (cerca de 12% das visitas). Nada de API de
+  Conversões nem de pixel antes do aceite.
+- **Pagamento:** adiar a Fase 1 até o primeiro aluno em negociação; Pix manual e só aceitar no
+  programa depois de receber (playbook §1 e §4).
+
 ### Deixado de lado de propósito
 
 Pagamento, InfinitePay, vínculo automático lead–cadastro, pixel no portal, API de Conversões,
