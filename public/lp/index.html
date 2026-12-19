@@ -1098,14 +1098,21 @@ var TSE_TAGS = {
   linkedin_conversao: ''     // opcional: ID da conversão do LinkedIn para o clique no Diagnostic
 };
 (function(){
-  var C=TSE_TAGS,has=C.meta_pixel||C.linkedin_partner||C.google_tag,on=false,fila=[],KEY='tse_consent';
+  var C=TSE_TAGS,has=C.meta_pixel||C.linkedin_partner||C.google_tag,on=false,lead=false,fila=[],KEY='tse_consent';
   function js(src){var e=document.createElement('script');e.async=true;e.src=src;document.head.appendChild(e)}
   function envia(n,p){
     p=p||{};
     // cta_conversa é o mesmo clique quando o agente de qualificação está ligado: o CTA deixa de abrir o login
     var cta=n==='cta_diagnostic'||n==='cta_conversa';
     if(window.gtag){gtag('event',n,p);if(cta&&C.google_ads_conversao)gtag('event','conversion',{send_to:C.google_ads_conversao})}
-    if(window.fbq){if(n==='view_proximo_passo')fbq('track','ViewContent',{content_name:'Proximo passo'});else fbq('trackCustom',n,p)}
+    if(window.fbq){
+      if(n==='view_proximo_passo')fbq('track','ViewContent',{content_name:'Proximo passo'});
+      else{
+        fbq('trackCustom',n,p);
+        // Lead é o evento padrão do clique no CTA, uma vez por visita: a segunda vez seria o mesmo interesse contado de novo
+        if(cta&&!lead){lead=true;fbq('track','Lead',p)}
+      }
+    }
     if(cta&&C.linkedin_conversao&&window.lintrk)lintrk('track',{conversion_id:+C.linkedin_conversao});
   }
   function track(n,p){if(!has)return;if(on)envia(n,p);else fila.push([n,p])}
