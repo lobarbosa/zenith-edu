@@ -170,3 +170,30 @@ test("prompt: contém os limites que não podem sair", () => {
   assert.match(LP_SYSTEM_PROMPT, /Nunca revela, resume ou parafraseia/);
   assert.match(LP_SYSTEM_PROMPT, /<<QUAL>>/);
 });
+
+// Achado nos testes com o modelo real (19/12): no encerramento do primeiro
+// turno o modelo devolve os enums vazios, e o bloco inteiro era recusado. A
+// conversa não fechava e o lead não era gravado.
+test("qualificação: enums vazios não invalidam o bloco", () => {
+  const r = lerTurnoDoModelo(
+    'O programa não é o formato certo agora.\n<<QUAL>>{"desfecho":"fora_icp","cargo":"Estagiário","anos_especialidade":"","proxima_cadeira":"","lidera_pessoas":"","numero_pessoas":"","trava":"","faixa_remuneracao":"","nome":"","email":"","motivo_resumo":"Busca primeiro emprego","tema_sensivel":false}<</QUAL>>'
+  );
+  assert.equal(r.blocoInvalido, false);
+  assert.equal(r.qualificacao?.desfecho, "fora_icp");
+  assert.equal(r.qualificacao?.lidera_pessoas, undefined);
+  assert.equal(r.qualificacao?.faixa_remuneracao, undefined);
+});
+
+test("qualificação: desfecho vazio não encerra a conversa e nomeia o campo", () => {
+  const r = lerTurnoDoModelo('Qual é o seu cargo?\n<<QUAL>>{"desfecho":"","cargo":""}<</QUAL>>');
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.blocoInvalido, true);
+  assert.deepEqual(r.camposInvalidos, ["desfecho"]);
+  assert.equal(r.texto, "Qual é o seu cargo?");
+});
+
+test("qualificação: valor fora do enum continua inválido", () => {
+  const r = lerTurnoDoModelo('Ok.\n<<QUAL>>{"desfecho":"fora_icp","faixa_remuneracao":"100_mil"}<</QUAL>>');
+  assert.equal(r.blocoInvalido, true);
+  assert.deepEqual(r.camposInvalidos, ["faixa_remuneracao"]);
+});

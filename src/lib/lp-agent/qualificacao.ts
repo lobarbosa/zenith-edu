@@ -23,14 +23,16 @@ const vazioComoAusente = (schema: z.ZodType) =>
 const texto = (max: number) => vazioComoAusente(z.string().trim().max(max));
 
 export const qualificacaoSchema = z.object({
-  desfecho: z.enum(DESFECHOS).nullable(),
+  // "" e null viram ausentes também nos enums: o modelo devolve o campo vazio
+  // quando a pergunta não chegou a ser feita (encerramento no primeiro turno).
+  desfecho: z.preprocess((v) => (v === "" || v === undefined ? null : v), z.enum(DESFECHOS).nullable()),
   cargo: texto(200),
   anos_especialidade: texto(20),
   proxima_cadeira: texto(300),
-  lidera_pessoas: z.enum(["sim", "nao", "nao_informado"]).nullable().optional(),
+  lidera_pessoas: vazioComoAusente(z.enum(["sim", "nao", "nao_informado"])),
   numero_pessoas: texto(40),
   trava: texto(500),
-  faixa_remuneracao: z.enum(FAIXAS).nullable().optional(),
+  faixa_remuneracao: vazioComoAusente(z.enum(FAIXAS)),
   nome: texto(120),
   email: vazioComoAusente(z.string().trim().max(254).email()),
   motivo_resumo: texto(500),
@@ -48,6 +50,8 @@ export type Qualificacao = Omit<QualificacaoSaida, "desfecho"> & {
 const BLOCO = /<<QUAL>>([\s\S]*?)<<\/QUAL>>/;
 
 export type ResultadoTurno = {
+  // Nomes dos campos que falharam na validação (nunca os valores). Só para log.
+  camposInvalidos?: string[];
   // Texto que vai ao visitante, sem o bloco.
   texto: string;
   // Presente só quando o bloco existe e passa na validação.
@@ -78,8 +82,12 @@ export function lerTurnoDoModelo(saidaBruta: string): ResultadoTurno {
   }
 
   const validado = qualificacaoSchema.safeParse(json);
-  if (!validado.success || validado.data.desfecho === null) {
-    return { texto, qualificacao: null, blocoInvalido: true };
+  if (!validado.success) {
+    const camposInvalidos = [...new Set(validado.error.issues.map((i) => String(i.path[0] ?? "raiz")))];
+    return { texto, qualificacao: null, blocoInvalido: true, camposInvalidos };
+  }
+  if (validado.data.desfecho === null) {
+    return { texto, qualificacao: null, blocoInvalido: true, camposInvalidos: ["desfecho"] };
   }
 
   return {

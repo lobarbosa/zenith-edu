@@ -77,6 +77,7 @@ export async function POST(request: Request) {
         evento: "lp_agent_turno_incompleto",
         sessionId,
         bloco_invalido: turno.blocoInvalido,
+        campos_invalidos: turno.camposInvalidos ?? null,
         stop_reason: resposta.stop_reason,
       })
     );
