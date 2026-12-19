@@ -4232,6 +4232,9 @@ Decisões do Leo, 18 e 19/12, aplicadas nesta rodada:
 - **Cobrança da primeira turma: pessoa física.** Decisão do Leo, vigente. Contrato e pagamento
   como PF; migração para a Zenith depois; validação com o contador fica como pendência dele.
   Registrada no playbook (§3b).
-- **Verificação.** Testes (182, com novos para contato e prompt), tipos, lint e build. A conversa
-  de teste em produção vem depois do deploy desta rodada, com o checklist abaixo.
+- **Verificação.** Testes (182, com novos para contato e prompt), tipos, lint e build.
+  **Produção, conversa de qualificado (deploy `41e24c8`):** seis turnos, barra em 100%, campo
+  travado, o agente não cita WhatsApp, `wa.me` nem `[LINK]`, e a tela mostra "A mentoria responde
+  pelo e-mail informado em até 24 horas úteis". Custo US$ 0,074. Lead gravado e apagado depois
+  do teste (só fica o limítrofe de teste, de 19/12, para o seu teste no Console).
 - **Fora desta rodada:** status do funil do lead (próxima prioridade) e o link de agenda.
