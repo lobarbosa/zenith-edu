@@ -468,3 +468,9 @@ test("limítrofe: sempre vai para revisão manual e aparece no Console, sem link
   const leads = readFileSync(path.join(ROOT, "src/lib/lp-agent/leads.ts"), "utf8");
   assert.match(leads, /\.in\("desfecho", \["qualificado", "limitrofe"\]\)/, "o Console lista os limítrofes");
 });
+
+test("migration 0015: remove só as duas colunas de faixa, sem apagar linhas", () => {
+  const sql = readFileSync(path.join(ROOT, "supabase/migrations/0015_lp_leads_sem_faixas.sql"), "utf8").replace(/--.*$/gm, "");
+  assert.match(sql, /alter table public\.lp_leads\s+drop column faixa_alvo,\s+drop column faixa_remuneracao;/);
+  assert.equal(/\bdelete\b|\btruncate\b|drop table/i.test(sql), false);
+});

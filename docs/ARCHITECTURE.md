@@ -3957,3 +3957,23 @@ teste é uma conversa com menos de 8 anos de especialidade, que deve terminar em
 com a mensagem nova e sem comentar o critério. O prompt é mais longo e o modelo pode ainda
 escolher `nao_momento`; nesse caso, a conversa fica em `lp_leads` e não aparece no Console.
 
+
+---
+
+## 53. Colunas de faixa removidas de `lp_leads`; revisão jurídica do aviso (19/12)
+
+Decisões do dono em 19/12: apagar as colunas e dar a revisão jurídica por feita.
+
+- **Migration `0015_lp_leads_sem_faixas.sql`:** remove `faixa_alvo` (a pergunta saiu no §39) e
+  `faixa_remuneracao` (saiu no §48) de `lp_leads`. Destrutiva e irreversível, mas sem perda:
+  conferido antes que `lp_leads` tinha 0 linhas e as duas colunas vazias, e que nenhum código
+  em `src/`, `public/` ou nos testes as lia ou gravava (os testes só garantem que seguem
+  ausentes). O check de cada coluna caiu junto, porque só olhava a própria coluna.
+- **Ordem do `ship-migration`:** o código que usava as colunas já estava em produção sem
+  elas; por isso a coluna sai agora e não antes. Aplicada em produção e conferida por leitura:
+  0 das duas colunas, 0 checks `lp_leads_faixa%`, 23 colunas restantes, RLS ligado e 0
+  políticas. Registrada no histórico como `lp_leads_sem_faixas`.
+- **Revisão jurídica:** o dono informou que a revisão do texto do aviso e da seção da
+  `/privacidade` está concluída ("revisão ok"). Registrado como informado por ele; o laudo
+  não está no repositório.
+

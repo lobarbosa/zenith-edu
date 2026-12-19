@@ -10,7 +10,7 @@ prova ao vivo:
 - [ ] **Fazer duas conversas de ponta a ponta** em `/conversa` (use `?utm_source=teste_interno`):
       uma como qualificado e uma como fora do perfil. Me avise e eu confiro os leads, o
       gasto e a transcrição no banco, e apago as linhas de teste
-- [ ] **Revisão jurídica** do aviso e da seção da `/privacidade` (aprovados por você, não por advogado)
+- [x] **Revisão jurídica** do aviso e da seção da `/privacidade` *(informada como concluída em 19/12, §53)*
 - [ ] **Cumprir o pedido de revisão por uma pessoa** quando chegar e-mail: ler a conversa em `lp_leads`
 - [ ] **`LP_CONTATO_WHATSAPP` ou `LP_LINK_AGENDAMENTO`** na Vercel (sem eles, o qualificado
       recebe só o aviso de contato por e-mail)
@@ -681,8 +681,8 @@ abaixo deixam de travar o merge e passam a travar o ligar.
 - [ ] **Rodar de novo os casos do plano de teste com o modelo real** no
       preview: o prompt mudou
 - [x] **Pergunta 6 (faixa de hoje) cortada** em 19/12 por decisão do dono (§48)
-- [ ] **Decidir se as colunas `faixa_alvo` e `faixa_remuneracao` saem do
-      banco.** Estão vazias (conferido em 19/12: `lp_leads` tem 0 linhas) e sem
+- [x] **Colunas `faixa_alvo` e `faixa_remuneracao` removidas do banco em 19/12 (§53, migration `0015`).** *Antes:* decidir se saem do
+      banco. Estão vazias (conferido em 19/12: `lp_leads` tem 0 linhas) e sem
       uso. É migration destrutiva: o código que as lia já está em produção
       (`faixa_alvo`); `faixa_remuneracao` só depois do merge do PR da pergunta 6
 - [x] Conversa guardada no servidor — fecha o recarregar que apaga tudo e o
