@@ -3551,3 +3551,39 @@ Teste novo em `tests/resilience.test.ts` (corrida da sessão e conteúdo da
 migration). **Não conferido:** concorrência real contra o Supabase; o teste usa
 um cliente de mentira que responde 23505 na inserção.
 
+
+---
+
+## 44. CTA e tags da landing page: banner de cookies e conversão do agente (19/12)
+
+Pedido do dono: corrigir o CTA da LP junto com as tags. Auditoria feita abrindo
+`public/lp/index.html` num navegador, no computador e no celular (390 px), com
+os pixels interceptados para ler o que cada tag recebe depois do aceite.
+
+**Funcionava:** o clique no CTA do Diagnostic chega ao GA4 (`cta_diagnostic`) e
+ao Meta (`trackCustom`) depois do aceite, com `posicao`; clique antes do aceite
+fica na fila e sai quando a pessoa aceita; o link do portal leva UTMs, IDs de
+clique e a origem first/last.
+
+**Dois defeitos corrigidos, só em `public/lp/index.html`:**
+
+1. **O banner de cookies cobria a barra fixa de CTA no celular.** Banner e barra
+   ficavam ambos colados no rodapé; com a barra visível, o centro dela recebia o
+   clique do banner. No celular, com a barra aparecida, o banner sobe acima dela
+   (`.mcta.show~.tse-cookies`). Antes de rolar, a barra está escondida e o banner
+   fica onde estava.
+2. **Com o agente ligado, a conversão do CTA deixaria de disparar.** O agente
+   troca o CTA do portal por `#conversa` e dispara `cta_conversa`; as conversões
+   opcionais do Google Ads e do LinkedIn só olhavam `cta_diagnostic`. Agora
+   `cta_conversa` conta como o mesmo clique.
+
+**Conferido** com a LP servida localmente, status do agente simulado como ligado
+e IDs de conversão de teste: o CTA vira "Começar a conversa" (`#conversa`) e o
+clique envia `cta_conversa` ao GA4, o evento de conversão ao Google Ads e a
+conversão ao LinkedIn. Sem rede real: nada foi enviado às plataformas.
+
+**Não mudou, e precisa de decisão ou de dado seu** (ver HUMAN-CHECKLIST):
+`google_ads_conversao` e `linkedin_conversao` seguem vazios, então Google Ads e
+LinkedIn não registram conversão do CTA; e o Meta recebe o CTA só como evento
+personalizado, que não serve de conversão padrão para otimizar anúncio.
+
