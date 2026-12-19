@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assuntoDoAviso, pedeAviso, CONSOLE_URL } from "@/lib/lp-agent/notificacao";
+import { lerFunil, FUNIL_STATUS, FUNIL_ROTULO } from "@/lib/lp-agent/funil";
 import { lerDecisao } from "@/lib/lp-agent/decisao";
 import { lerTurnoDoModelo, precisaRevisaoManual, TOTAL_ETAPAS } from "@/lib/lp-agent/qualificacao";
 import { validarRequisicao, atingiuLimiteDeTurnos, ehSessionId, LIMITES } from "@/lib/lp-agent/validacao";
@@ -590,4 +591,20 @@ test("aviso ao mentor: o assunto diferencia o limítrofe e o link leva ao Consol
   assert.match(assuntoDoAviso("qualificado"), /qualificado/i);
   assert.match(assuntoDoAviso("limitrofe"), /limítrofe/i);
   assert.ok(CONSOLE_URL.startsWith("https://app.tshapedexecutive.com.br/mentor/console"));
+});
+
+test("funil do lead: os quatro status aceitos, com rótulo em português para cada um", () => {
+  assert.deepEqual([...FUNIL_STATUS], ["agendado", "realizado", "proposta", "fechado"]);
+  for (const s of FUNIL_STATUS) assert.ok(FUNIL_ROTULO[s].length > 0);
+  for (const s of FUNIL_STATUS) {
+    const r = lerFunil({ leadId: LEAD, status: s }, () => true);
+    assert.deepEqual(r, { ok: true, leadId: LEAD, status: s });
+  }
+});
+
+test("funil do lead: null limpa o status; status fora da lista e id inválido são recusados", () => {
+  assert.deepEqual(lerFunil({ leadId: LEAD, status: null }, () => true), { ok: true, leadId: LEAD, status: null });
+  assert.equal(lerFunil({ leadId: LEAD, status: "perdido" }, () => true).ok, false);
+  assert.equal(lerFunil({ leadId: LEAD, status: 1 }, () => true).ok, false);
+  assert.equal(lerFunil({ leadId: "x", status: "fechado" }, () => false).ok, false);
 });

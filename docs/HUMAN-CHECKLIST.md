@@ -6,10 +6,13 @@ O conselho e a revisão do projeto estão em `docs/ARCHITECTURE.md` §59. O rote
 operação, com prazos e modelos de mensagem, está em `docs/PLAYBOOK-LEAD-ATE-VENDA.md`.
 
 - [ ] **Apagar a variável `LP_CONTATO_WHATSAPP`** na Vercel (Production). O código já não a
-      lê desde o PR desta rodada, então é só limpeza; apague em Settings, Environment Variables.
+      lê, então não afeta nada. As ferramentas de Vercel desta sessão não apagam variáveis:
+      faça no painel, em Settings, Environment Variables.
 - [ ] **Validação da cobrança como pessoa física com o contador** (pendência do Leo, não
       bloqueia a primeira turma).
-- [ ] **URL da agenda externa** (`LP_LINK_AGENDAMENTO`) e **chave do Resend**: o Leo fornece.
+- [x] **Agenda do Executive Diagnostic** (`LP_LINK_AGENDAMENTO`): Calendly do Leo, gravada em
+      produção em 19/12 e conferida na conversa de qualificado.
+- [ ] **Chave do Resend** (aviso de lead por e-mail): o Leo fornece.
 - [ ] **Ligar o aviso de lead por e-mail** (maior retorno por esforço; o código existe).
       Crie uma conta no Resend, gere uma chave de API e cadastre na Vercel, em Production,
       as três variáveis: `RESEND_API_KEY` (a chave, marcada como sensível), `LP_AVISO_PARA`
