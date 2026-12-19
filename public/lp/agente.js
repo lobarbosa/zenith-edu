@@ -26,12 +26,7 @@
     passos: ["Conversa de qualificação.", "Executive Diagnostic™ e leitura nos quatro pilares.", "Decisão sobre entrar no programa."],
   };
 
-  // Faixas mostradas como botões na pergunta 6 (remuneração de hoje).
-  // O texto do botão vai como resposta do visitante; o agente enquadra.
-  var TOTAL_ETAPAS = 7;
-  var FAIXAS = {
-    6: ["Até R$ 5 mil", "R$ 5 a 10 mil", "R$ 10 a 15 mil", "R$ 15 a 20 mil", "R$ 20 a 30 mil", "Acima de R$ 30 mil", "Prefiro não informar"],
-  };
+  var TOTAL_ETAPAS = 6;
 
   function sessionId() {
     var id = null;
@@ -145,12 +140,6 @@
     dica.id = "tse-ag-dica";
     caixa.appendChild(dica);
 
-    var opcoes = el("div", "tse-ag-opcoes");
-    opcoes.setAttribute("role", "group");
-    opcoes.setAttribute("aria-label", "Opções de faixa");
-    opcoes.hidden = true;
-    caixa.appendChild(opcoes);
-
     var form = el("form", "tse-ag-form");
     var campo = el("textarea", "tse-ag-campo");
     campo.rows = 2;
@@ -184,14 +173,12 @@
     var aceiteDado = false;
     var aguardando = false;
     var etapaAtual = 0;
-    var etapaInformada = false;
     var pctAtual = 0;
 
     // O progresso nunca anda para trás: se o agente repetir uma pergunta, a
     // barra fica onde estava.
     function progresso(etapa, concluida) {
-      etapaInformada = typeof etapa === "number" && etapa >= 1 && etapa <= TOTAL_ETAPAS;
-      if (etapaInformada) etapaAtual = etapa;
+      if (typeof etapa === "number" && etapa >= 1 && etapa <= TOTAL_ETAPAS) etapaAtual = etapa;
       var pct = concluida ? 100 : etapaAtual ? Math.round(((etapaAtual - 1) / TOTAL_ETAPAS) * 100) : 0;
       if (pct > pctAtual) pctAtual = pct;
       progBarra.style.width = pctAtual + "%";
@@ -200,23 +187,6 @@
       progTexto.textContent = concluida
         ? "Conversa concluída"
         : etapaAtual ? "Pergunta " + etapaAtual + " de " + TOTAL_ETAPAS : "Início";
-    }
-
-    function mostrarOpcoes() {
-      // Só com a etapa confirmada neste turno: botão de pergunta antiga confunde.
-      var lista = !encerrado && !aguardando && etapaInformada ? FAIXAS[etapaAtual] : null;
-      opcoes.textContent = "";
-      opcoes.hidden = !lista;
-      if (!lista) return;
-      lista.forEach(function (rotulo) {
-        var b = el("button", "tse-ag-opcao", rotulo);
-        b.type = "button";
-        b.addEventListener("click", function () {
-          campo.value = rotulo;
-          form.requestSubmit ? form.requestSubmit() : enviar.click();
-        });
-        opcoes.appendChild(b);
-      });
     }
 
     function atualizar() {
@@ -272,7 +242,6 @@
       progresso(conversa.etapa, conversa.encerrada === true);
       if (conversa.encerrada) finalizar(conversa.desfecho, conversa.contato, conversa.temEmail);
       atualizar();
-      mostrarOpcoes();
     }
 
     aceite.addEventListener("change", function () {
@@ -304,7 +273,6 @@
       campo.value = "";
       aguardando = true;
       atualizar();
-      mostrarOpcoes();
       var espera = adicionar("agente tse-ag-espera", "…");
 
       function falhou(msg) {
@@ -333,8 +301,7 @@
           if (!res.ok || typeof res.corpo.texto !== "string") {
             falhou(res.corpo.erro || "Não consegui responder agora. Tente de novo.");
             atualizar();
-            mostrarOpcoes();
-            campo.focus();
+                  campo.focus();
             return;
           }
           var resposta = res.corpo;
@@ -348,16 +315,14 @@
             finalizar(resposta.desfecho, resposta.contato, resposta.temEmail);
           }
           atualizar();
-          mostrarOpcoes();
-          if (!encerrado && !FAIXAS[etapaAtual]) campo.focus();
+              if (!encerrado) campo.focus();
         })
         .catch(function () {
           if (espera.parentNode) log.removeChild(espera);
           aguardando = false;
           falhou("Sem conexão. Tente de novo.");
           atualizar();
-          mostrarOpcoes();
-          campo.focus();
+              campo.focus();
         });
     });
 

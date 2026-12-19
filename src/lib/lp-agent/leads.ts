@@ -20,7 +20,6 @@ export type LeadDaLp = {
   lideraPessoas: string | null;
   numeroPessoas: string | null;
   trava: string | null;
-  faixaRemuneracao: string | null;
   motivoResumo: string | null;
   tratadoEm: string | null;
 };
@@ -31,7 +30,7 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
   const { data } = await admin
     .from("lp_leads")
     .select(
-      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, faixa_remuneracao, motivo_resumo, tratado_em"
+      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, motivo_resumo, tratado_em"
     )
     .in("desfecho", ["qualificado", "limitrofe"])
     // Quem ainda não foi tratado vem primeiro; dentro de cada grupo, o mais recente.
@@ -52,18 +51,7 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
     lideraPessoas: row.lidera_pessoas as string | null,
     numeroPessoas: row.numero_pessoas as string | null,
     trava: row.trava as string | null,
-    faixaRemuneracao: row.faixa_remuneracao as string | null,
     motivoResumo: row.motivo_resumo as string | null,
     tratadoEm: row.tratado_em as string | null,
   }));
 }
-
-export const FAIXA_LABEL: Record<string, string> = {
-  ate_5_mil: "até R$ 5 mil",
-  "5_a_10_mil": "R$ 5 a 10 mil",
-  "10_a_15_mil": "R$ 10 a 15 mil",
-  "15_a_20_mil": "R$ 15 a 20 mil",
-  "20_a_30_mil": "R$ 20 a 30 mil",
-  acima_30_mil: "acima de R$ 30 mil",
-  prefere_nao_informar: "preferiu não informar",
-};

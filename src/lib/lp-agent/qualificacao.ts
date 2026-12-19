@@ -5,16 +5,7 @@ import { z } from "zod";
 // ao visitante.
 
 const DESFECHOS = ["qualificado", "nao_momento", "fora_icp", "limitrofe"] as const;
-const FAIXAS = [
-  "ate_5_mil",
-  "5_a_10_mil",
-  "10_a_15_mil",
-  "15_a_20_mil",
-  "20_a_30_mil",
-  "acima_30_mil",
-  "prefere_nao_informar",
-] as const;
-export const TOTAL_ETAPAS = 7;
+export const TOTAL_ETAPAS = 6;
 
 // Campo vazio vira undefined. Os enums são nullable porque a saída do modelo
 // pode trazer null; o desfecho é obrigatório e é conferido logo abaixo.
@@ -33,7 +24,6 @@ export const qualificacaoSchema = z.object({
   lidera_pessoas: vazioComoAusente(z.enum(["sim", "nao", "nao_informado"]).nullable()),
   numero_pessoas: texto(40),
   trava: texto(500),
-  faixa_remuneracao: vazioComoAusente(z.enum(FAIXAS).nullable()),
   nome: texto(120),
   email: vazioComoAusente(z.string().trim().max(254).email()),
   motivo_resumo: texto(500),
@@ -51,8 +41,8 @@ export type Qualificacao = Omit<QualificacaoSaida, "desfecho"> & {
 const BLOCO = /<<QUAL>>([\s\S]*?)<<\/QUAL>>/;
 
 export type ResultadoTurno = {
-  // Pergunta do roteiro (1 a 7) que o agente acabou de fazer; null se o modelo
-  // não informou. Só alimenta a barra de progresso e os botões de faixa.
+  // Pergunta do roteiro (1 a 6) que o agente acabou de fazer; null se o modelo
+  // não informou. Só alimenta a barra de progresso.
   etapa: number | null;
   // true quando o bloco veio num turno que termina em pergunta: o agente ainda
   // está conduzindo e o desfecho é ignorado.
