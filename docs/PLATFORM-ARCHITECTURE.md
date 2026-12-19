@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §43) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §53) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -152,7 +152,7 @@ completo: `SPEC-AGENTS.md` §15.
 
 ## 3. Modelo de dados
 
-Quatorze tabelas, em quatro grupos. Todas com RLS ativo.
+Dezoito tabelas, em cinco grupos. Todas com RLS ativo.
 
 ### 3.1 Fase 0 — diagnóstico
 
@@ -255,6 +255,28 @@ Estas não são convenções; são invariantes do produto.
    pública e toda tabela é exposta por REST: uma regra que só existe no
    route handler não é regra (§4.6).
 
+### 3.6 Agente da landing page
+
+O agente de qualificação da landing page é público, sem login, e tem as suas próprias
+tabelas, separadas das do portal. Todas com RLS ligado e **sem política**: só o servidor,
+com a chave de serviço, lê e grava.
+
+```
+lp_conversas            a conversa em andamento, por sessão: mensagens, turnos, etapa,
+                        desfecho, custo, hash do IP. Expira em 7 dias
+lp_leads                o desfecho de cada conversa: dados da qualificação, transcrição
+                        e "já tratei". Não qualificados expiram em 90 dias
+lp_uso                  contador de requisições por IP, por hora e por dia
+lp_custo_dia            gasto do dia e conversas novas; é o teto global de gasto
+```
+
+A conversa vive no servidor: o navegador manda só a mensagem nova, então não há histórico
+para forjar e recarregar a página não apaga nada. O limite por IP e o teto de gasto do dia
+(`LP_TETO_USD_DIA`, padrão US$ 10) vivem no banco, em funções atômicas, e valem entre
+instâncias. Uma rotina diária do `pg_cron` apaga o que expirou. A conversa roda em
+`/conversa`, página própria no domínio da landing page, e o contato do qualificado é o
+WhatsApp da mentoria (`LP_CONTATO_WHATSAPP`).
+
 ---
 
 ## 4. Segurança
@@ -346,6 +368,23 @@ O acesso de mentor é decidido pelo e-mail da conta, contra a lista
 `MENTOR_EMAILS`. Isso só é seguro com a confirmação de e-mail **ligada**
 no Supabase — estava ligada na conferência de 26/09. Desligada, quem
 cadastrasse o e-mail de um mentor ainda sem conta entraria como mentor.
+
+### 4.8 As duas rotas públicas do agente da landing page
+
+`/api/lp-agent` e `/api/lp-agent/status` são as **únicas rotas sem login** do projeto, e a
+exceção está nomeada em `tests/locked-rules.test.ts`. O que as protege no lugar do login:
+
+- **Interruptor** `LP_AGENTE_ATIVO`: desligado, a rota responde 503 e a landing page volta
+  ao CTA que abre o login. O status desligado nem toca o banco.
+- **Aceite de privacidade em toda requisição**, não só na primeira.
+- **Limite por IP no banco** (30 por hora e 100 por dia; o IP é guardado só como hash) e
+  **teto de gasto do dia**; se o banco falha, a rota recusa em vez de seguir sem contagem.
+- **Conversa no servidor**: o histórico enviado pelo navegador é descartado.
+- **Só as tabelas e funções nomeadas** (`lp_leads`, `lp_conversas`, `lp_registrar_uso`,
+  `lp_somar_custo`, `lp_custo_de_hoje`): qualquer outra faz o teste falhar.
+- **Os limites rígidos do prompt**, que o `CLAUDE.md` trava: nunca cita preço, nunca promete
+  cargo, aumento ou vaga, nunca inventa prova social, nunca prescreve carreira. O prompt
+  também não comenta os critérios de qualificação com o visitante.
 
 ---
 

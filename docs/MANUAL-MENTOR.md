@@ -100,8 +100,14 @@ Leitura da turma inteira, para quando você quer olhar o conjunto e não uma
 pessoa.
 
 - **Alertas** no topo, quando houver.
-- **Leads da landing page** — uma linha por lead (status, data e nome);
-  clicar abre o contato e as respostas. Dez por página.
+- **Leads da landing page** — as conversas do agente de qualificação que pedem
+  contato: **Qualificado**, ou **Limítrofe** com a marca **Revisar**. Uma linha por
+  lead (status, data e nome); clicar abre o contato e as respostas. Quem ainda não foi
+  tratado vem primeiro. Responda e marque **Já tratei**: o lead desce para o fim da lista
+  e sai do contador do topo. Qualificado tem retorno prometido em até 24 horas úteis;
+  no limítrofe, que costuma ser quem tem menos de 8 anos de especialidade, você
+  decide se entra em contato. Dez por página. Não há aviso por e-mail: esta lista é o
+  registro.
 - **Sinais não lidos** — o que a plataforma detectou e você ainda não viu.
   Dez por página.
 - **Pulso da turma** — por pessoa: etapa, dias sem atividade, artefatos
@@ -111,7 +117,7 @@ pessoa.
 Cada lista tem a sua própria paginação: avançar os sinais não muda a
 página dos leads.
 
-![O Console da turma. Leads e sinais à vista; pulso e custo recolhidos, com o número no título.](images/mentor-console.png)
+![O Console da turma. Os leads da landing page, com Qualificado, Limítrofe, Revisar e Tratado; os sinais à vista; pulso e custo recolhidos, com o número no título.](images/mentor-console.png)
 
 ---
 
