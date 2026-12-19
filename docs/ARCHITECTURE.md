@@ -3897,3 +3897,33 @@ from lp_leads where desfecho in ('qualificado', 'limitrofe');
   teste.
 - Na primeira manhã depois da rotina das 06:17 UTC, conferir `cron.job_run_details`.
 
+
+---
+
+## 51. Primeira conversa real: o agente comentou o critério de anos (19/12)
+
+Com o agente ligado (§50), a primeira conversa real em produção (modelo `claude-sonnet-5`,
+6 turnos, US$ 0,063, desfecho `nao_momento`) mostrou o fluxo inteiro funcionando: a
+conversa e o lead gravados com a transcrição do servidor, o gasto somado em
+`lp_custo_dia`, a origem e a versão do aceite (`lp3`) registradas, o prazo de 90 dias no
+lead e de 7 na conversa. Uma pergunta por turno, sem preço, sem prescrição, sem promessa.
+
+**O defeito:** com 5 anos de especialidade, o agente disse no turno 3 que era "um tempo
+abaixo do perfil que o programa costuma atender" e, no fechamento, que os 5 anos "ficam
+abaixo do que o programa costuma exigir". O prompt já dizia que os critérios são de uso
+interno e que não se antecipa o desfecho. A correção repete a regra onde o modelo a
+quebrou: uma linha na lista do que o agente nunca faz e uma frase na mensagem de
+encerramento ("sem acrescentar o motivo do desfecho"). Não muda tom nem limites. **Não
+foi provada com o modelo real**; a próxima conversa com poucos anos de experiência é o
+teste.
+
+**Decisão de produto em aberto (do dono):** o critério "pelo menos 8 anos" recusou um
+desenvolvedor sênior com liderança de 4 pessoas e próxima cadeira definida. O prompt não
+diz qual desfecho vale para menos de 8 anos (`nao_momento` é para quem não tem a próxima
+cadeira ou a trava clara), então o modelo escolheu `nao_momento`. As opções: manter o
+corte e declarar o desfecho no prompt; ou mandar esse perfil para `limitrofe`, que
+aparece no Console para o mentor decidir. O conselho já tinha apontado o risco de o
+critério reprovar o público do programa.
+
+As linhas de teste (marcadas `teste_interno`) foram apagadas; o gasto do dia ficou.
+
