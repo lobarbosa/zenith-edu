@@ -564,11 +564,12 @@ migrations regularizado (0001–0010 registradas).
 
 **Antes do merge**
 
-- [ ] Aprovar por escrito a exceção das duas regras travadas (rota pública e
-      client admin sem login) e registrá-la em `tests/locked-rules.test.ts`
-- [ ] Decidir o conflito com o `CLAUDE.md` ("nunca oferecer o programa")
-- [ ] Leo aprova: adendo técnico do prompt, passo de nome e e-mail, faixas de
-      remuneração, textos da seção "Próximo passo"
+- [x] Exceção das duas regras travadas aprovada em 19/12 e registrada em
+      `tests/locked-rules.test.ts`
+- [x] Seção do agente da LP no `CLAUDE.md` aprovada em 19/12
+- [x] Aprovados em 19/12: adendo técnico do prompt, passo de nome e e-mail,
+      faixas de remuneração, textos da seção "Próximo passo"
+- [ ] Confirmar se as faixas de remuneração são de valor bruto
 - [ ] Variáveis em **Preview**, restritas ao branch: `NEXT_PUBLIC_SUPABASE_URL`,
       `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
       `ANTHROPIC_API_KEY`, `LP_AGENTE_ATIVO=true`

@@ -3098,17 +3098,18 @@ redirecionar para o app.
 - **Tema sensível.** Se o modelo marcar `tema_sensivel`, trava, motivo e
   transcrição não são gravados.
 
-### Exceções às regras travadas
+### Exceção às regras travadas (aprovada em 19/12)
 
-Este agente quebra de propósito duas regras de `tests/locked-rules.test.ts`:
-a rota não chama `getUser()` e usa o client admin sem guarda de identidade.
-Não há usuário para autenticar. A proteção é a validação de entrada, o limite
-por IP, o interruptor e o RLS acima. **A exceção precisa ser aprovada e escrita
-no teste antes do merge**; até lá os dois testes falham.
+As duas rotas do agente são as únicas rotas sem login do projeto. A exceção
+está nomeada em `tests/locked-rules.test.ts` (`ROTAS_PUBLICAS`) e vale só para
+esses dois arquivos. Três testes novos seguram o limite dela: a lista não
+cresce sem revisão; a rota só toca `lp_leads`; interruptor, validação e limite
+por IP precisam estar na rota.
 
-Também diverge do limite "nunca oferecer o programa, preço ou vaga" do
-`CLAUDE.md`: o agente explica o programa e conduz ao Diagnostic. Não fala de
-preço nem promete vaga.
+O `CLAUDE.md` ganhou a seção "Comportamento do agente de qualificação da LP":
+o limite "nunca oferecer o programa" é do agente de diagnóstico; o da LP pode
+explicar o programa e conduzir ao Diagnostic, sem preço, promessa, prova
+social inventada ou prescrição.
 
 ### Limites conhecidos
 

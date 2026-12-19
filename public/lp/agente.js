@@ -18,7 +18,7 @@
   var PORTAL = "https://app.tshapedexecutive.com.br";
   var MAX = 1000;
 
-  // Texto da seção quando a conversa é a porta. Pendente de aprovação do Leo.
+  // Texto da seção quando a conversa é a porta. Aprovado em 19/12/2026.
   var COPY = {
     titulo: "Um passo só: uma conversa curta.",
     lead: "Algumas perguntas sobre a sua cadeira atual e a próxima. No fim, fica claro se o Executive Diagnostic™ faz sentido agora.",
