@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { lerTurnoDoModelo, precisaRevisaoManual, TOTAL_ETAPAS } from "@/lib/lp-agent/qualificacao";
 import { validarRequisicao, atingiuLimiteDeTurnos, ehSessionId, LIMITES } from "@/lib/lp-agent/validacao";
 import { dentroDoLimiteDeIp } from "@/lib/lp-agent/limites";
-import { LP_FULL_SYSTEM_PROMPT, LP_PRIVACY_NOTICE, LP_SYSTEM_PROMPT } from "@/lib/lp-agent/prompt";
+import { LP_CONSENT_VERSION, LP_FULL_SYSTEM_PROMPT, LP_PRIVACY_NOTICE, LP_SYSTEM_PROMPT } from "@/lib/lp-agent/prompt";
 import { contatoPublico } from "@/lib/lp-agent/contato";
 import { landingRoute } from "@/lib/landing";
 
@@ -43,8 +43,8 @@ test("qualificação: desfecho fora do vocabulário é rejeitado", () => {
   assert.equal(r.blocoInvalido, true);
 });
 
-test("qualificação: faixa fora da lista é rejeitada", () => {
-  const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"fora_icp","faixa_remuneracao":"50_mil"}<</QUAL>>');
+test("qualificação: lidera_pessoas fora do vocabulário é rejeitado", () => {
+  const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"fora_icp","lidera_pessoas":"talvez"}<</QUAL>>');
   assert.equal(r.qualificacao, null);
 });
 
@@ -165,7 +165,7 @@ test("qualificação: enums vazios não invalidam o bloco", () => {
   assert.equal(r.blocoInvalido, false);
   assert.equal(r.qualificacao?.desfecho, "fora_icp");
   assert.equal(r.qualificacao?.lidera_pessoas, undefined);
-  assert.equal(r.qualificacao?.faixa_remuneracao, undefined);
+  assert.equal(r.qualificacao?.nome, undefined);
 });
 
 test("qualificação: desfecho vazio não encerra a conversa e nomeia o campo", () => {
@@ -177,9 +177,9 @@ test("qualificação: desfecho vazio não encerra a conversa e nomeia o campo", 
 });
 
 test("qualificação: valor fora do enum continua inválido", () => {
-  const r = lerTurnoDoModelo('Ok.\n<<QUAL>>{"desfecho":"fora_icp","faixa_remuneracao":"100_mil"}<</QUAL>>');
+  const r = lerTurnoDoModelo('Ok.\n<<QUAL>>{"desfecho":"fora_icp","lidera_pessoas":"talvez"}<</QUAL>>');
   assert.equal(r.blocoInvalido, true);
-  assert.deepEqual(r.camposInvalidos, ["faixa_remuneracao"]);
+  assert.deepEqual(r.camposInvalidos, ["lidera_pessoas"]);
 });
 
 // Achado com o modelo real (19/12): numa pergunta sobre preço o modelo
@@ -210,19 +210,19 @@ test("etapa: marcador é lido e nunca chega ao visitante", () => {
 test("etapa: marcador cortado ou fora da faixa não vaza nem vale", () => {
   assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>1<</ETA").texto, "Qual é o seu cargo?");
   assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>9<</ETAPA>>").etapa, null);
-  // O roteiro tem 7 perguntas desde o corte da faixa alvo: 8 já está fora.
-  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>8<</ETAPA>>").etapa, null);
-  assert.equal(lerTurnoDoModelo("Qual é o seu nome?\n<<ETAPA>>7<</ETAPA>>").etapa, 7);
+  // O roteiro tem 6 perguntas desde o corte da faixa de remuneração: 7 já está fora.
+  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>7<</ETAPA>>").etapa, null);
+  assert.equal(lerTurnoDoModelo("Qual é o seu nome?\n<<ETAPA>>6<</ETAPA>>").etapa, 6);
   assert.equal(lerTurnoDoModelo("Qual é o seu cargo?").etapa, null);
 });
 
 test("etapa: marcador junto do desfecho não invalida o bloco", () => {
   const r = lerTurnoDoModelo(
-    'O próximo passo é agendar a conversa. Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_remuneracao":"20_a_30_mil"}<</QUAL>>\n<<ETAPA>>7<</ETAPA>>'
+    'O próximo passo é agendar a conversa. Obrigado.\n<<QUAL>>{"desfecho":"qualificado","cargo":"Diretor de engenharia"}<</QUAL>>\n<<ETAPA>>6<</ETAPA>>'
   );
   assert.equal(r.qualificacao?.desfecho, "qualificado");
-  assert.equal(r.qualificacao?.faixa_remuneracao, "20_a_30_mil");
-  assert.equal(r.etapa, 7);
+  assert.equal(r.qualificacao?.cargo, "Diretor de engenharia");
+  assert.equal(r.etapa, 6);
   assert.equal(r.texto.includes("<<"), false);
 });
 
@@ -230,31 +230,34 @@ test("etapa: marcador junto do desfecho não invalida o bloco", () => {
 // 19/12/2026, por decisão do dono: não entrava em critério nenhum e ancorava
 // um salário num produto que não promete remuneração. Estes testes seguram o
 // corte nos quatro lugares em que ela vivia.
-test("faixa alvo: saiu do prompt, do aviso de privacidade, da tela e do que é gravado", () => {
-  assert.equal(/faixa_alvo|associa à próxima cadeira/.test(LP_FULL_SYSTEM_PROMPT), false);
-  assert.equal(/associa à próxima cadeira/.test(LP_PRIVACY_NOTICE), false);
-  assert.equal(TOTAL_ETAPAS, 7);
+test("faixas de remuneração: saíram do prompt, do aviso, da tela e do que é gravado", () => {
+  assert.equal(/faixa_alvo|associa à próxima cadeira|faixa_remuneracao|faixa de remuneração/i.test(LP_FULL_SYSTEM_PROMPT), false);
+  assert.equal(/remuneração/i.test(LP_PRIVACY_NOTICE), false);
+  assert.equal(TOTAL_ETAPAS, 6);
 
   const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const ler = (f: string) => readFileSync(path.join(raiz, f), "utf8");
-  assert.equal(ler("src/app/api/lp-agent/route.ts").includes("faixa_alvo"), false);
-  assert.equal(ler("src/lib/lp-agent/leads.ts").includes("faixa_alvo"), false);
+  for (const arquivo of ["src/app/api/lp-agent/route.ts", "src/lib/lp-agent/leads.ts", "src/lib/lp-agent/notificacao.ts", "src/lib/lp-agent/qualificacao.ts"]) {
+    assert.equal(/faixa_alvo|faixa_remuneracao|faixaRemuneracao/.test(ler(arquivo)), false, arquivo);
+  }
   const tela = ler("public/lp/agente.js");
-  assert.match(tela, /var TOTAL_ETAPAS = 7;/);
-  assert.equal(/R\$ 40 a 60 mil|Acima de R\$ 60 mil/.test(tela), false);
+  assert.match(tela, /var TOTAL_ETAPAS = 6;/);
+  assert.equal(/Prefiro não informar|Até R\$ 5 mil|tse-ag-opcao/.test(tela), false);
+  assert.equal(/tse-ag-opca/.test(ler("public/lp/agente.css")), false);
 });
 
-test("faixa alvo: se o modelo ainda devolver o campo, ele é descartado sem invalidar o bloco", () => {
-  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_alvo":"40_a_60_mil"}<</QUAL>>');
+test("faixas de remuneração: se o modelo ainda devolver o campo, ele é descartado sem invalidar o bloco", () => {
+  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_remuneracao":"20_a_30_mil","faixa_alvo":"40_a_60_mil"}<</QUAL>>');
   assert.equal(r.blocoInvalido, false);
   assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal("faixa_remuneracao" in (r.qualificacao ?? {}), false);
   assert.equal("faixa_alvo" in (r.qualificacao ?? {}), false);
 });
 
 test("o número de perguntas é o mesmo no prompt, no servidor e na tela", () => {
   const numeradas = [...LP_SYSTEM_PROMPT.matchAll(/^(\d)\. /gm)].map((m) => Number(m[1]));
-  assert.deepEqual(numeradas, [1, 2, 3, 4, 5, 6, 7]);
-  assert.match(LP_FULL_SYSTEM_PROMPT, /número \(1 a 7\)/);
+  assert.deepEqual(numeradas, [1, 2, 3, 4, 5, 6]);
+  assert.match(LP_FULL_SYSTEM_PROMPT, /número \(1 a 6\)/);
 });
 
 // --- Conversa no servidor, limite e teto no banco (migration 0014) ---
@@ -384,4 +387,18 @@ test("migration 0014: RLS sem política nas três tabelas, funções só para o 
   assert.equal(/create policy/i.test(sql), false, "sem política: só a chave de serviço lê e grava");
   assert.match(sql, /revoke all on function public\.lp_registrar_uso[\s\S]*from public, anon, authenticated/);
   assert.match(sql, /cron\.schedule\('lp_limpeza_diaria'/);
+});
+
+test("critério: quem decide sobre produto ou arquitetura conta como quem lidera, e a pergunta 4 cobre quem não lidera", () => {
+  const criterios = LP_SYSTEM_PROMPT.slice(LP_SYSTEM_PROMPT.indexOf("CRITÉRIOS DE QUALIFICAÇÃO"));
+  assert.match(criterios, /Lidera pessoas hoje, ou tem responsabilidade sobre decisão de negócio, de produto ou de arquitetura/);
+  assert.match(criterios, /não lidera e não tem responsabilidade de decisão de negócio, de produto ou de arquitetura/);
+  assert.match(LP_SYSTEM_PROMPT, /4\. Você lidera pessoas hoje\?[^\n]*Se não, pergunte se ela responde por decisões de negócio, de produto ou de arquitetura/);
+});
+
+test("aviso: nomeia o provedor de IA, a transferência internacional e a revisão por uma pessoa, e a versão do aceite mudou", () => {
+  assert.match(LP_PRIVACY_NOTICE, /Anthropic, nos Estados Unidos/);
+  assert.match(LP_PRIVACY_NOTICE, /transferência internacional de dados/);
+  assert.match(LP_PRIVACY_NOTICE, /uma pessoa da equipe reveja o resultado/);
+  assert.equal(LP_CONSENT_VERSION, "2026-12-19-lp3");
 });

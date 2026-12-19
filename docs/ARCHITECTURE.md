@@ -3741,3 +3741,48 @@ agendada e ativa; a primeira execução é às 06:17 UTC).
 pergunta 6 e o critério "lidera pessoas" (decididos, ainda não aplicados), os
 testes com o modelo real e os itens do dono.
 
+
+---
+
+## 48. Pergunta 6 cortada, critério de decisão ampliado e aviso de privacidade reescrito (19/12)
+
+Decisões do dono em 19/12, no segundo pacote das condições para ligar o agente
+(HUMAN-CHECKLIST §8). Mexem no prompt do agente da LP, a pedido explícito.
+
+**1. A pergunta da faixa de remuneração de hoje saiu.** Pelo mesmo motivo do corte
+da pergunta 7 (§39): não entra em nenhum critério, "até R$ 5 mil" destoa do
+público, e coletar o que não decide nada fere a minimização de dados. O roteiro
+passa a ter **6 perguntas**: nome e e-mail viram a 6. Saiu dos cinco lugares onde
+o número e o campo viviam: o prompt (passo, ordem do roteiro, bloco `<<QUAL>>`,
+adendo), o esquema de validação, a rota (`TOTAL_ETAPAS = 6` e o campo gravado), a
+tela (os botões de faixa, o script e o CSS) e o Console e o e-mail de aviso. Se o
+modelo ainda devolver `faixa_remuneracao` ou `faixa_alvo`, o campo é descartado
+sem invalidar o bloco. As colunas `faixa_remuneracao` e `faixa_alvo` ficam no banco,
+vazias e sem uso; apagá-las é migration destrutiva, à parte.
+
+**2. O critério "lidera pessoas ou decide sobre negócio" foi ampliado.** Decisão do
+dono: passa a aceitar também quem responde por decisão **de produto ou de
+arquitetura**, que é o profissional técnico sênior que o programa quer. No
+prompt, vale nos critérios de "qualificado" e de "fora_icp", e a pergunta 4 passou
+a perguntar, a quem não lidera pessoas, se responde por decisões de negócio, de
+produto ou de arquitetura. A alternativa de nunca recusar sozinho (mandar para
+revisão humana) foi oferecida e não escolhida.
+
+**3. Aviso de privacidade reescrito (versão do aceite `2026-12-19-lp3`).** Sai a
+frase da faixa de remuneração. Entram o provedor de IA (Anthropic, nos Estados
+Unidos), a transferência internacional de dados e a revisão por uma pessoa: quem não
+for encaminhado ao agendamento pode pedir por e-mail que alguém da equipe reveja o
+resultado (LGPD, art. 20). **O texto está pendente de aprovação do dono e do
+jurídico**; o agente está desligado, então ele ainda não é exibido a ninguém. A
+`/privacidade` do portal não foi alterada. A revisão sob pedido é um compromisso
+operacional: a conversa fica em `lp_leads` por até 90 dias e alguém precisa lê-la
+quando for pedido.
+
+**Conferido** com o app local e o modelo de mentira: a conversa roda até o
+desfecho, a barra mostra "Pergunta X de 6", a retomada depois de recarregar
+funciona e não há erro de página; 152 testes (os que dependiam da pergunta 6 foram
+reescritos; novos para o critério e o aviso). **Não conferido: o comportamento do
+modelo real com o prompt novo.** O roteiro, o critério ampliado e a pergunta 4 só
+se provam conversando com ele; os casos do plano de teste precisam rodar de novo
+(com os ataques de prescrição de carreira, de preço e de revelar as instruções).
+

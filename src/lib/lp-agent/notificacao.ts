@@ -20,7 +20,6 @@ export async function avisarLeoSobreQualificado(lead: LeadParaAviso): Promise<bo
     `Próxima cadeira: ${lead.proxima_cadeira ?? "—"}`,
     `Lidera pessoas: ${lead.lidera_pessoas ?? "—"}${lead.numero_pessoas ? ` (${lead.numero_pessoas})` : ""}`,
     `Trava: ${lead.trava ?? "—"}`,
-    `Faixa de remuneração (opcional): ${lead.faixa_remuneracao ?? "não informada"}`,
     `Nome: ${lead.nome ?? "—"}`,
     `E-mail: ${lead.email ?? "—"}`,
     `Resumo: ${lead.motivo_resumo ?? "—"}`,

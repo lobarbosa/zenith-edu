@@ -20,7 +20,7 @@ import {
 } from "@/lib/mentor-console";
 import { SinalActions } from "../sinal-actions";
 import { MENTEE_IDENTITY_COLUMNS } from "@/lib/mentees";
-import { getLeadsDaLp, FAIXA_LABEL } from "@/lib/lp-agent/leads";
+import { getLeadsDaLp } from "@/lib/lp-agent/leads";
 import { LeadTratadoButton } from "./lead-tratado-button";
 
 const SINAL_TIPO_LABEL: Record<Sinal["tipo"], string> = {
@@ -160,8 +160,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Lidera pessoas: {lead.lideraPessoas ?? "não informado"}
-                    {lead.numeroPessoas ? ` (${lead.numeroPessoas})` : ""}. Faixa:{" "}
-                    {lead.faixaRemuneracao ? FAIXA_LABEL[lead.faixaRemuneracao] ?? lead.faixaRemuneracao : "não perguntada"}
+                    {lead.numeroPessoas ? ` (${lead.numeroPessoas})` : ""}
                   </p>
                   {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
                   {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}

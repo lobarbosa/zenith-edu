@@ -26,6 +26,12 @@ estiver ligado.
 - [ ] Depois do deploy, abrir a LP no celular e conferir que o banner de
       cookies não tapa a barra "Agendar o Executive Diagnostic".
 
+## 0000000. Critério de decisão ampliado (19/12)
+
+O prompt do agente passou a aceitar também quem decide sobre produto ou arquitetura (§48). Vale conferir com o modelo real, no preview, com três perfis: quem lidera pessoas, quem decide sobre arquitetura sem liderar, e um júnior.
+
+- [ ] **Rodar os casos do plano de teste com o modelo real** (inclui os ataques: prescrição, preço, instruções do sistema, tema fora de escopo)
+
 ## 000000. Depois da paginação e das seções recolhíveis (19/12)
 
 Detalhe em `docs/ARCHITECTURE.md` §40.
@@ -653,25 +659,21 @@ abaixo deixam de travar o merge e passam a travar o ligar.
 - [ ] Evento de conversão da Fase 2 combinado com a mídia paga
 - [x] **Decidir a pergunta 7 (faixa alvo).** *Cortada em 19/12 por decisão
       do dono (`docs/ARCHITECTURE.md` §39).*
-- [ ] **Aprovar o texto que mudou com o corte:** no aviso de privacidade,
-      "Se você escolher, a sua faixa de remuneração atual." (versão do aceite
-      `2026-12-19-lp2`); no roteiro, nome e e-mail viram a pergunta 7
+- [ ] **Aprovar o aviso de privacidade novo** (versão do aceite `2026-12-19-lp3`, §48): sem a faixa de remuneração, com o provedor de IA, a transferência internacional e a revisão por uma pessoa. No roteiro, nome e e-mail viram a pergunta 6
 - [ ] **Rodar de novo os casos do plano de teste com o modelo real** no
       preview: o prompt mudou
-- [ ] **Decidir a pergunta 6 (faixa de hoje).** O conselho a pôs sob a
-      mesma suspeita: não entra em critério, e "até R$ 5 mil" destoa do
-      público
-- [ ] **Decidir se a coluna `faixa_alvo` sai do banco.** Está vazia e sem
-      uso. É migration destrutiva: só depois de este código estar em
-      produção
+- [x] **Pergunta 6 (faixa de hoje) cortada** em 19/12 por decisão do dono (§48)
+- [ ] **Decidir se as colunas `faixa_alvo` e `faixa_remuneracao` saem do
+      banco.** Estão vazias (conferido em 19/12: `lp_leads` tem 0 linhas) e sem
+      uso. É migration destrutiva: o código que as lia já está em produção
+      (`faixa_alvo`); `faixa_remuneracao` só depois do merge do PR da pergunta 6
 - [x] Conversa guardada no servidor — fecha o recarregar que apaga tudo e o
       lead forjado *(§47)*
 - [ ] **Página dedicada `/conversa`** (conselho: 5 a 0), próximo pacote
 - [x] Teto global de gasto e limite por IP fora da memória da instância *(§47: teto de US$ 10 por dia, `LP_TETO_USD_DIA`; limite no banco)*
 - [x] Exclusão automática em 90 dias *(§47: rotina diária do `pg_cron`; primeira execução às 06:17 UTC, vale conferir `cron.job_run_details` depois)*
 - [x] Marcação de "já tratei" no cartão do Console *(§47)*
-- [ ] Aviso de privacidade: provedor de IA, transferência internacional e
-      via de revisão humana para quem é recusado (revisão jurídica)
+- [ ] Revisão **jurídica** do aviso (§48): o texto de provedor de IA, transferência internacional e revisão por uma pessoa está redigido; falta o jurídico. Quem pedir revisão por e-mail precisa ser atendido: alguém lê a conversa em `lp_leads`
 - [x] Conferir que nenhum evento de desfecho ou faixa vai a pixel *(§47; o `lp_cta_agendar_clicado` implica o desfecho: ver §47)*
 - [ ] Investigar a repetição da pergunta 7 vista no teste com o modelo real
 - [ ] Só então `LP_AGENTE_ATIVO=true` em Production. Desligar é apagar a

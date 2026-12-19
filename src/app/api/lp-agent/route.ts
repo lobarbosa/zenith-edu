@@ -94,7 +94,7 @@ export async function POST(request: Request) {
             type: "object",
             properties: {
               texto: { type: "string", description: "Mensagem ao visitante, com o bloco de desfecho ao final quando houver." },
-              etapa: { type: "integer", minimum: 1, maximum: TOTAL_ETAPAS, description: "Pergunta do roteiro (1 a 7) feita ou repetida neste turno." },
+              etapa: { type: "integer", minimum: 1, maximum: TOTAL_ETAPAS, description: "Pergunta do roteiro (1 a 6) feita ou repetida neste turno." },
             },
             required: ["texto", "etapa"],
           },
@@ -185,7 +185,6 @@ export async function POST(request: Request) {
         motivo_resumo: sensivel ? null : q.motivo_resumo ?? null,
         // A transcrição vem do servidor, não do navegador.
         transcricao: sensivel ? [] : completo,
-        faixa_remuneracao: q.faixa_remuneracao ?? null,
         nome: q.nome ?? null,
         email: q.email ?? null,
         origem: origem ?? null,
