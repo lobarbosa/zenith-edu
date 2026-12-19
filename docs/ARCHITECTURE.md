@@ -3120,3 +3120,76 @@ social inventada ou prescrição.
   nem marcação de "já tratei". Não há integração de WhatsApp.
 - Os branches do Supabase nascem sem privilégios padrão nas tabelas antigas,
   então não servem para testar o app inteiro, só migrations.
+
+### Revisão antes do merge, migration 0012 e conselho (19/12)
+
+Feita em outra sessão, a pedido do dono, antes de mesclar o PR #47.
+
+**O que rodou.** `review-system`, `validate-delivery` (tipos, lint, build e
+os 123 testes) e `ui-ux-pro-max`. A rota e as telas foram abertas num
+ambiente local, com Supabase e modelo de mentira — nenhum token gasto, nada
+gravado em produção.
+
+**O que se confirmou.**
+
+- Com `LP_AGENTE_ATIVO` ausente, a LP fica igual à da `main` (mesmos botões,
+  título e alturas) e `POST /api/lp-agent` responde 503. Cada visita passa a
+  pedir três coisas a mais: `agente.js`, `agente.css` e
+  `/api/lp-agent/status`.
+- Com o agente ligado: recusa sem aceite (403), corpo inválido (400) e
+  excesso de turnos; o limite por IP corta na 31ª requisição da hora; tema
+  sensível grava o lead sem transcrição; sem a coluna `faixa_alvo` o lead é
+  gravado mesmo assim; a mesma sessão não duplica linha.
+- A conversa vai do aceite ao encerramento pela tela, no computador e no
+  celular. O cartão "Leads da landing page" do Console renderiza — era o
+  item nunca visto do handoff.
+
+**O que apareceu.**
+
+- No celular a caixa da conversa tem 915 px numa tela de 664 px: quando os
+  botões de faixa aparecem, a pergunta sai da vista. O banner de cookies
+  cobre o aceite de privacidade na chegada. Recarregar apaga a conversa.
+- Ao ativar, a LP reescreve depois do carregamento o título da seção, os
+  passos e todos os botões de chamada, com salto de layout.
+- Não há teto global de gasto. O histórico vem do navegador, então dá para
+  forjar leads "qualificados" e encher a lista do Console, que mostra 30 e
+  não tem marcação de "já tratei".
+- A exclusão em 90 dias que o aviso promete é manual.
+- O Console mostra `lidera_pessoas` cru ("nao_informado", "nao").
+- 30 requisições por IP por hora dão cerca de três conversas completas por
+  hora atrás de um mesmo NAT corporativo.
+
+**Migration 0012.** Aplicada em 19/12 no projeto `vyoqtlkklmcdcjpivtgv` e
+conferida por leitura direta: `faixa_alvo` é `text`, anulável, com a lista
+de valores do arquivo; `lp_leads` segue com RLS, sem policy e sem privilégio
+para `anon` e `authenticated`; 0 linhas.
+
+**Conselho** (cinco leituras do mesmo modelo, revisão cruzada e síntese —
+não é evidência com visitante real):
+
+| Decisão | Veredito | Placar |
+| --- | --- | --- |
+| Página dedicada `/conversa` | Sim; a versão embutida não é a que liga em produção | 5 a 0 |
+| Manter a pergunta 7 (faixa alvo) | Cortar | 4 a 1 |
+| Mesclar agora, desligado | Sim | 4 a 1 |
+
+Sobre a pergunta 7: a resposta não entra em nenhum critério, os botões de
+"até R$ 15 mil" a "acima de R$ 60 mil" ancoram um salário que o aviso ao
+lado não desfaz, e o mentor colhe a expectativa na primeira conversa. O voto
+contrário a defendeu como o dado mais valioso do roteiro. A pergunta 6 ficou
+sob a mesma suspeita. Se a 7 sair, a coluna `faixa_alvo` fica sem uso e sai
+com outra migration.
+
+O que a revisão cruzada acrescentou e segue aberto: decisão automatizada sem
+via de revisão humana (LGPD, art. 20); o aviso não declara o provedor de IA
+nem a transferência internacional; eventos de desfecho ou faixa não podem ir
+a pixel; o critério "lidera pessoas ou decide sobre negócio" pode reprovar o
+próprio público; não há métrica nem linha de base para decidir ligar.
+
+**Não exercitado nesta revisão:** o modelo real (os 8 casos do preview não
+foram refeitos), o e-mail opcional, e a repetição da pergunta 7 citada no
+handoff, que segue sem causa.
+
+**Decisão do dono em 19/12:** mesclar com o agente desligado. Ligar continua
+dependendo das condições em `docs/HUMAN-CHECKLIST.md` §8.
+

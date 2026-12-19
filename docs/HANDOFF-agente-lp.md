@@ -10,13 +10,14 @@ PR #47 em rascunho, sem conflito com a `main`.
 | Código do agente, tela, Console do mentor | No branch; suíte 123 de 123; build do preview verde |
 | Supabase do Zenith | Projeto `vyoqtlkklmcdcjpivtgv` ("zenith's Project"). **Nunca** `phvxhahignvsgnhozxrr` (ACXYA) |
 | Histórico de migrations | Regularizado em 19/12: 0001–0010 registradas, 0011 aplicada |
-| Migration `0012_lp_leads_faixa_alvo.sql` | **Não aplicada.** O código tolera a falta: grava o lead sem a faixa alvo |
+| Migration `0012_lp_leads_faixa_alvo.sql` | **Aplicada e conferida em 19/12** no projeto `vyoqtlkklmcdcjpivtgv` |
 | Vercel | Preview com as 4 chaves estendidas a todo Preview e `LP_AGENTE_ATIVO=true` só neste branch. Production sem `LP_AGENTE_ATIVO` |
 | Agente em produção | Desligado |
 
 ## Decisões em aberto (do dono do projeto)
 
-1. Aplicar a 0012 em produção e mesclar o PR #47 (pedido feito, sem resposta).
+1. ~~Aplicar a 0012 em produção e mesclar o PR #47.~~ Feito em 19/12: 0012
+   aplicada, PR mesclado com o agente desligado.
 2. Manter a pergunta 7 (faixa que a pessoa associa à próxima cadeira)? Risco:
    sugere promessa de remuneração; a redação diz que não há promessa.
 3. Aprovar textos novos: pergunta 7, ordem do roteiro, frase do aviso de
@@ -47,3 +48,12 @@ PR #47 em rascunho, sem conflito com a `main`.
 A URL do preview muda a cada commit (ver o PR). Os testes gravam em `lp_leads`
 de produção: marque a origem com `utm_source=teste_interno` e apague depois com
 `delete from public.lp_leads where origem->'first'->>'source' = 'teste_interno'`.
+
+## Depois da revisão (19/12)
+
+As skills e o conselho rodaram; o registro está em `docs/ARCHITECTURE.md`
+§39, "Revisão antes do merge". Veredito do conselho: página dedicada
+`/conversa` sim (5 a 0), cortar a pergunta 7 (4 a 1), mesclar desligado
+(4 a 1). O cartão do Console foi visto renderizando num ambiente local. O
+que trava ligar o agente está em `docs/HUMAN-CHECKLIST.md` §8.
+

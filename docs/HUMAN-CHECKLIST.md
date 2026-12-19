@@ -562,6 +562,11 @@ Se tudo abrir, mescla. Se alguma quebrar, o erro vai nomear o arquivo.
 Banco pronto: migration `0011` aplicada em produção em 19/12 e histórico de
 migrations regularizado (0001–0010 registradas).
 
+**Mesclado em 19/12 com o agente desligado**, por decisão do dono, depois da
+revisão registrada em `docs/ARCHITECTURE.md` §39. A migration `0012`
+(`faixa_alvo`) foi aplicada e conferida no mesmo dia. Os itens abertos
+abaixo deixam de travar o merge e passam a travar o ligar.
+
 **Antes do merge**
 
 - [x] Exceção das duas regras travadas aprovada em 19/12 e registrada em
@@ -574,7 +579,8 @@ migrations regularizado (0001–0010 registradas).
       `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
       `ANTHROPIC_API_KEY`, `LP_AGENTE_ATIVO=true`
 - [ ] Os 8 casos do plano de teste com o modelo real, no preview
-- [ ] Apagar de `lp_leads` as linhas geradas pelos testes
+- [x] Apagar de `lp_leads` as linhas geradas pelos testes *(conferido em
+      19/12: a tabela tem 0 linhas)*
 
 **Antes de ligar em produção**
 
@@ -584,5 +590,18 @@ migrations regularizado (0001–0010 registradas).
 - [ ] `LP_CONTATO_WHATSAPP` ou `LP_LINK_AGENDAMENTO`
 - [ ] Texto do agente na política de privacidade do portal
 - [ ] Evento de conversão da Fase 2 combinado com a mídia paga
+- [ ] **Decidir a pergunta 7 (faixa alvo).** O conselho recomendou cortar
+      (4 a 1); a 6 ficou sob a mesma suspeita
+- [ ] **Página dedicada `/conversa`** (conselho: 5 a 0), com a conversa
+      guardada no servidor — é o que fecha o recarregar que apaga tudo e o
+      lead forjado
+- [ ] Teto global de gasto e limite por IP fora da memória da instância
+- [ ] Exclusão automática em 90 dias, ou aviso reescrito para o que de fato
+      acontece
+- [ ] Marcação de "já tratei" no cartão do Console
+- [ ] Aviso de privacidade: provedor de IA, transferência internacional e
+      via de revisão humana para quem é recusado (revisão jurídica)
+- [ ] Conferir que nenhum evento de desfecho ou faixa vai a pixel
+- [ ] Investigar a repetição da pergunta 7 vista no teste com o modelo real
 - [ ] Só então `LP_AGENTE_ATIVO=true` em Production. Desligar é apagar a
       variável e refazer o deploy
