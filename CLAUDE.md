@@ -72,6 +72,17 @@ O prompt do sistema é a fonte de verdade. Não altere o tom nem os limites sem 
 - Nunca oferecer o programa, preço ou vaga
 - Nunca entregar plano de ação — o agente diagnostica, o mentor prescreve
 
+## Comportamento do agente de qualificação da LP
+
+É outro agente, público, na landing page. Pode explicar o programa e conduzir ao Executive Diagnostic. Os limites rígidos dele:
+
+- Nunca cita preço ou condição de pagamento
+- Nunca promete cargo, aumento ou vaga
+- Nunca inventa prova social
+- Nunca prescreve carreira
+
+O prompt em `src/lib/lp-agent/prompt.ts` é a fonte de verdade. As duas rotas dele (`/api/lp-agent` e `/api/lp-agent/status`) são as únicas rotas sem login do projeto; a exceção está nomeada em `tests/locked-rules.test.ts`.
+
 ## Direção visual
 
 Executive advisory premium, nunca infoproduto.

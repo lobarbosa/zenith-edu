@@ -10,7 +10,7 @@ export const maxDuration = 300;
 // O mentor gera o Perfil Executivo de quem concluiu o diagnóstico e ficou
 // sem perfil para revisar — a síntese automática falhou, ou o rascunho foi
 // rejeitado. Antes disto o único caminho era POST /api/profile, que nenhuma
-// tela chama (ARCHITECTURE §38.3, item 1).
+// tela chama (ARCHITECTURE §41.3, item 1).
 //
 // O perfil nasce como rascunho, numa versão nova: nada é sobrescrito e nada
 // é exibido como validado sem a revisão do mentor.

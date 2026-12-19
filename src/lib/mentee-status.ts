@@ -28,7 +28,7 @@ export function menteeStatus(session: Session, profile: Profile) {
 // A síntese do perfil roda dentro da requisição que fecha o bloco 8. Se as
 // três tentativas falham — ou se a aba é fechada antes de ela terminar —, a
 // sessão fica concluída sem perfil nenhum, e não havia tela que mostrasse
-// isso nem que permitisse gerar de novo (ARCHITECTURE §38.3, item 1).
+// isso nem que permitisse gerar de novo (ARCHITECTURE §41.3, item 1).
 //
 // Dentro desta janela a síntese automática ainda pode estar rodando: gerar
 // outra em paralelo pagaria Opus duas vezes pela mesma transcrição.

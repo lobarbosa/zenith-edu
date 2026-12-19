@@ -1,5 +1,6 @@
 "use client";
 
+import { CollapsibleSection } from "@/components/collapsible-section";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CHAT_META_MARKER } from "@/lib/agents/chat-meta";
@@ -51,6 +52,9 @@ async function streamReply(
 // flutuante (SPEC visual: o copiloto acompanha o mentorado em qualquer
 // tela). Só o enquadramento muda — streaming, anexos e erro são um código
 // só, pra não existirem duas conversas que divergem.
+// Quantas mensagens do histórico ficam à vista ao abrir a conversa.
+const RECENT_VISIBLE = 6;
+
 export function CopilotoChat({
   initialMessages,
   variant = "page",
@@ -72,6 +76,28 @@ export function CopilotoChat({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
+
+  // Fixado no carregamento: o que entra na conversa depois nunca é recolhido.
+  const olderCount = Math.max(0, initialMessages.length - RECENT_VISIBLE);
+
+  function renderMessage(message: Message, index: number) {
+    return (
+      <div key={index} className="space-y-1">
+        <p className="font-sans text-xs font-bold uppercase tracking-wide text-muted-foreground">
+          {message.role === "user"
+            ? "Você"
+            : (message.agentKey && AGENT_LABELS[message.agentKey]) || "Copiloto"}
+        </p>
+        <p
+          className={`whitespace-pre-wrap leading-relaxed text-foreground ${
+            isPanel ? "text-sm" : "text-base"
+          }`}
+        >
+          {message.content || (isStreaming && index === messages.length - 1 ? "..." : "")}
+        </p>
+      </div>
+    );
+  }
 
   async function runTurn(userText: string, attachmentIds: string[]) {
     setIsStreaming(true);
@@ -181,22 +207,20 @@ export function CopilotoChat({
           </p>
         )}
 
-        {messages.map((message, index) => (
-          <div key={index} className="space-y-1">
-            <p className="font-sans text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              {message.role === "user"
-                ? "Você"
-                : (message.agentKey && AGENT_LABELS[message.agentKey]) || "Copiloto"}
-            </p>
-            <p
-              className={`whitespace-pre-wrap leading-relaxed text-foreground ${
-                isPanel ? "text-sm" : "text-base"
-              }`}
-            >
-              {message.content || (isStreaming && index === messages.length - 1 ? "..." : "")}
-            </p>
+        {/* O histórico carregado chegava a onze telas no celular. As trocas
+            anteriores ficam recolhidas; as últimas, e tudo o que for escrito
+            agora, ficam à vista. */}
+        {olderCount > 0 && (
+          <div className="border-y border-border">
+            <CollapsibleSection title="Conversa anterior" meta={`${olderCount} mensagens`}>
+              <div className={isPanel ? "space-y-5" : "space-y-8"}>
+                {messages.slice(0, olderCount).map((message, index) => renderMessage(message, index))}
+              </div>
+            </CollapsibleSection>
           </div>
-        ))}
+        )}
+
+        {messages.slice(olderCount).map((message, index) => renderMessage(message, olderCount + index))}
 
         {error && (
           <p className="text-sm text-destructive">

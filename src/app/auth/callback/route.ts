@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { ensureMentee } from "@/lib/mentees";
+import { ensureMenteeComOrigem } from "@/lib/mentee-origem";
+import { ORIGEM_COOKIE } from "@/lib/origem";
 
 // `next`: só usado pelo link de redefinição de senha (login-form.tsx),
 // pra cair em /redefinir-senha em vez da home depois de trocar o código.
@@ -16,10 +17,13 @@ export async function GET(request: Request) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error && data.user) {
+      const response = NextResponse.redirect(`${origin}${safeNext}`);
       if (safeNext === "/") {
-        await ensureMentee(supabase, data.user);
+        await ensureMenteeComOrigem(supabase, data.user);
+        // A origem já está na linha; o cookie cumpriu a travessia do e-mail.
+        response.cookies.delete(ORIGEM_COOKIE);
       }
-      return NextResponse.redirect(`${origin}${safeNext}`);
+      return response;
     }
   }
 

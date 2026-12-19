@@ -9,7 +9,7 @@
 //
 // Módulo neutro, sem "use client": é lido por página de servidor, por rota e
 // pelo formulário.
-export const CONSENT_VERSION = "2026-12-04";
+export const CONSENT_VERSION = "2026-12-11";
 
 export type ConsentRecord = {
   consentimento_em?: string | null;

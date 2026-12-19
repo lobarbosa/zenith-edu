@@ -2,7 +2,7 @@
 // no padrão do projeto) e corta o resto sem avisar. Somar em memória o que
 // volta de uma tabela que cresce — `agent_runs` ganha três linhas por turno
 // do copiloto — passava a dar um número menor que o real, em silêncio
-// (ARCHITECTURE §38.3, item 2).
+// (ARCHITECTURE §41.3, item 2).
 //
 // Lê página a página até vir uma página vazia. Avança pelo número de linhas
 // recebidas, não pelo tamanho pedido: se o teto do projeto for menor que a

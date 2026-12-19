@@ -5,7 +5,7 @@ está construída e por quê. Escrito para ser lido inteiro por quem chega
 agora, e consultado por seção por quem já conhece.
 
 Este documento **não substitui** `docs/ARCHITECTURE.md`, que é o diário de
-decisões de engenharia em ordem cronológica (§1 a §39) — lá está o
+decisões de engenharia em ordem cronológica (§1 a §42) — lá está o
 histórico de cada escolha e de cada bug encontrado. Aqui está o retrato
 consolidado do sistema como ele é hoje.
 
@@ -418,6 +418,12 @@ O registro fica em `mentees`: `consentimento_em` e `consentimento_versao`
 (`CONSENT_VERSION`, em `src/lib/consent.ts`, a mesma data exibida no rodapé
 da política). Mudar a versão faz quem consentiu com a anterior ser
 perguntado de novo. Três garantias, cada uma com teste:
+
+A mesma tabela guarda a origem de aquisição do cadastro (migration
+`0010`): `first_utm_*`, `first_referrer`, `first_landing_page` e
+`first_seen_at`, imutáveis por trigger, e `last_utm_*` com `last_seen_at`,
+atualizados a cada novo toque. Sem UTM, a primeira origem é `direct` /
+`none`. `origem_revisar` marca valor fora do padrão de UTMs.
 
 - **A conversa não roda sem ele.** `/diagnostico` mostra a identificação
   enquanto não houver consentimento na versão em vigor — inclusive para

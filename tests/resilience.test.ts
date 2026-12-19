@@ -1,4 +1,4 @@
-// As três correções que saíram do stress test (ARCHITECTURE §38 e §39):
+// As três correções que saíram do stress test (ARCHITECTURE §41 e §42):
 // perfil que não foi gerado tem caminho de volta, a soma de custo não para
 // no teto de linhas da API, e o primeiro acesso em paralelo não vira 500.
 import { test } from "node:test";

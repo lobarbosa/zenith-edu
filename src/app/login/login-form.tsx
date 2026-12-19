@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { origemFromParams, temOrigem } from "@/lib/origem";
 
 type Method = "magic" | "senha";
 type PasswordMode = "entrar" | "criar";
@@ -32,6 +33,14 @@ function GoogleIcon() {
       />
     </svg>
   );
+}
+
+// A origem vai junto do pedido de acesso como metadado do usuário novo:
+// o link mágico costuma ser aberto em outro navegador, onde o cookie de
+// origem não existe. Só vale na criação da conta.
+function origemMetadata() {
+  const origem = origemFromParams(new URLSearchParams(window.location.search));
+  return temOrigem(origem) ? { origem } : undefined;
 }
 
 export function LoginForm() {
@@ -73,7 +82,10 @@ export function LoginForm() {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: origemMetadata(),
+      },
     });
 
     if (error) {
@@ -99,7 +111,10 @@ export function LoginForm() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+        options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: origemMetadata(),
+      },
       });
       if (error) {
         setStatus("error");

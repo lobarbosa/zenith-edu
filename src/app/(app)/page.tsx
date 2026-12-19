@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { isMentor } from "@/lib/mentor";
-import { ensureMentee } from "@/lib/mentees";
+import { ensureMenteeComOrigem } from "@/lib/mentee-origem";
 import { isInProgram } from "@/lib/mentee-access";
 import { menteeStatus } from "@/lib/mentee-status";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ export default async function HomePage() {
 }
 
 async function menteeCta(supabase: SupabaseClient, user: User) {
-  const mentee = await ensureMentee(supabase, user);
+  const mentee = await ensureMenteeComOrigem(supabase, user);
 
   const [{ data: session }, { data: profile }] = await Promise.all([
     supabase

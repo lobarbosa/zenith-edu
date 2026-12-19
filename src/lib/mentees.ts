@@ -50,7 +50,7 @@ export async function ensureMentee(supabase: SupabaseClient, user: User) {
   // Dois pedidos do mesmo usuário chegando juntos no primeiro acesso: os
   // dois não acham a linha, os dois inserem, e o segundo bate na unicidade
   // de user_id. Isso virava 500 numa tela de quem acabou de entrar
-  // (ARCHITECTURE §38.3, item 4). A linha existe — é só reler.
+  // (ARCHITECTURE §41.3, item 4). A linha existe — é só reler.
   //
   // O `.limit(1)` não é enfeite: dentro de um render de servidor o Next
   // devolve, para uma leitura idêntica à anterior, a resposta que já tinha

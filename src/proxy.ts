@@ -1,5 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { APP_ORIGIN, LANDING_DOCUMENT, landingRoute } from "@/lib/landing";
+import {
+  ORIGEM_COOKIE,
+  ORIGEM_COOKIE_MAX_AGE,
+  encodeOrigem,
+  origemFromParams,
+  temOrigem,
+} from "@/lib/origem";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
@@ -15,7 +22,28 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(pathname + search, APP_ORIGIN));
   }
 
-  return updateSession(request);
+  const response = await updateSession(request);
+
+  // Quem chega ao portal com parâmetros de origem (vindos da landing page
+  // ou de um link de follow-up) pode trocar de aba, de navegador ou sair
+  // para o e-mail antes de existir cadastro. O cookie leva a origem até lá.
+  if (request.method === "GET" && !pathname.startsWith("/api/")) {
+    const origem = origemFromParams(request.nextUrl.searchParams);
+    if (temOrigem(origem)) {
+      const agora = new Date().toISOString();
+      if (origem.first && !origem.first.at) origem.first.at = agora;
+      if (origem.last && !origem.last.at) origem.last.at = agora;
+      response.cookies.set(ORIGEM_COOKIE, encodeOrigem(origem), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: ORIGEM_COOKIE_MAX_AGE,
+      });
+    }
+  }
+
+  return response;
 }
 
 export const config = {

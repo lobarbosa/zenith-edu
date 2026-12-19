@@ -17,14 +17,47 @@ export default function PrivacidadePage() {
       <div className="space-y-8 text-sm leading-relaxed text-foreground">
         <section className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
+            Quem é responsável pelos seus dados
+          </h2>
+          <p>
+            O T-Shaped Executive é conduzido por Leonardo Barbosa. Para qualquer assunto sobre
+            seus dados, escreva para contato@tshapedexecutive.com.br.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Quais dados coletamos
           </h2>
           <p>
-            Dados de identificação que você informa no início do diagnóstico — nome,
-            sobrenome, cargo e, se quiser preencher, data de nascimento, empresa, LinkedIn,
-            telefone e ano de início da carreira; e-mail de acesso; as mensagens trocadas com o
-            agente de diagnóstico e com os copilotos; o Perfil Executivo e os artefatos gerados
-            a partir dessas conversas; e metadados de progresso na jornada do programa.
+            Dados que você informa: nome, sobrenome, cargo e, se quiser preencher, data de
+            nascimento, empresa, LinkedIn, telefone e ano de início da carreira; e-mail de acesso;
+            as mensagens trocadas com o agente de diagnóstico e com os copilotos; o Perfil
+            Executivo e os artefatos gerados a partir dessas conversas; e metadados de progresso
+            na jornada do programa.
+          </p>
+          <p>
+            Origem da sua visita: quando você chega ao nosso site por um anúncio, uma publicação
+            ou um link com parâmetros de campanha, registramos de onde veio a visita (parâmetros
+            UTM, página de origem e de entrada sem parâmetros, e data). Guardamos a primeira
+            origem conhecida, que não é alterada depois, e a mais recente. Sem parâmetros, a
+            origem fica como acesso direto. Esses registros não contêm nome, e-mail ou telefone.
+          </p>
+          <p>
+            Cookies de medição: com o seu aceite, o site carrega o Pixel da Meta, a Insight Tag
+            do LinkedIn e o Google Analytics 4. O portal não carrega essas ferramentas.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
+            Cookies e armazenamento no seu navegador
+          </h2>
+          <p>
+            Nenhuma ferramenta de medição é carregada antes do aceite. Se você recusar, o site
+            funciona normalmente. Usamos ainda: registro da sua escolha sobre cookies; com o seu
+            aceite, registro da origem da visita por até 180 dias; no portal, cookie de origem por
+            até 7 dias. Para rever sua escolha, apague os dados do site no navegador.
           </p>
         </section>
 
@@ -33,15 +66,10 @@ export default function PrivacidadePage() {
             Base legal
           </h2>
           <p>
-            Dados operacionais — login, sessão, progresso na jornada — são tratados sob a base de
-            execução de contrato, necessários para prestar o serviço contratado.
-          </p>
-          <p>
-            Dados sensíveis compartilhados na conversa — remuneração, avaliação de liderança,
-            relação com a empresa, insatisfação profissional — são tratados sob consentimento
-            explícito, obtido antes do início do primeiro diagnóstico. O consentimento é
-            registrado com a data e a versão desta política, e pode ser revogado a qualquer
-            momento com a exclusão da conta.
+            Dados operacionais: execução de contrato. Dados sensíveis compartilhados na conversa:
+            consentimento explícito antes do primeiro diagnóstico, revogável com a exclusão da
+            conta. Cookies de medição: consentimento. Registro da origem da visita: legítimo
+            interesse de saber quais canais trazem pessoas ao programa.
           </p>
         </section>
 
@@ -51,8 +79,9 @@ export default function PrivacidadePage() {
           </h2>
           <p>
             Conduzir o diagnóstico executivo, sintetizar o Perfil Executivo, gerar os artefatos da
-            jornada e dar ao mentor humano o contexto necessário para orientar o programa. Não
-            usamos esses dados para fins de marketing ou publicidade.
+            jornada e dar ao mentor humano o contexto necessário. O conteúdo das suas conversas, do
+            seu perfil e dos seus artefatos não é usado para marketing nem publicidade. A origem da
+            visita e os cookies de medição servem para medir desempenho do site e das campanhas.
           </p>
         </section>
 
@@ -61,8 +90,7 @@ export default function PrivacidadePage() {
             Uso por modelos de IA
           </h2>
           <p>
-            Os dados da sua conta não são usados para treinar modelos de inteligência artificial —
-            nem os que operam este produto, nem quaisquer outros.
+            Os dados da sua conta não são usados para treinar modelos de inteligência artificial.
           </p>
         </section>
 
@@ -71,11 +99,11 @@ export default function PrivacidadePage() {
             Com quem compartilhamos
           </h2>
           <p>
-            Dados são processados por fornecedores que operam como parte da infraestrutura do
-            produto — provedor de banco de dados e autenticação, e provedor do modelo de
-            linguagem usado nas conversas — sob os respectivos termos de processamento de dados
-            desses fornecedores. Não vendemos nem compartilhamos seus dados com terceiros para
-            fins comerciais.
+            Fornecedores de infraestrutura do produto (banco de dados e autenticação, hospedagem,
+            modelo de linguagem), sob os respectivos termos. Com o seu aceite de cookies, Meta,
+            LinkedIn e Google recebem eventos de navegação do site. Conversas, perfil e artefatos
+            nunca são enviados a essas empresas. Alguns fornecedores processam dados fora do
+            Brasil. Não vendemos seus dados.
           </p>
         </section>
 
@@ -84,8 +112,22 @@ export default function PrivacidadePage() {
             Retenção
           </h2>
           <p>
-            Seus dados ficam retidos enquanto sua conta estiver ativa. Após uma solicitação de
-            exclusão, os dados são apagados em até 30 dias.
+            Dados da conta retidos enquanto a conta estiver ativa; após solicitação de exclusão,
+            apagados em até 30 dias. Origem no navegador expira em até 180 dias; cookie do portal
+            em até 7 dias.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
+            Seus direitos
+          </h2>
+          <p>
+            A LGPD (Lei nº 13.709/2018) garante confirmar e acessar dados, corrigir, pedir
+            anonimização, bloqueio ou eliminação, portabilidade, eliminação de dados tratados com
+            consentimento, saber com quem compartilhamos, revogar consentimento e opor-se a
+            tratamento por legítimo interesse. Para exercer, escreva para
+            contato@tshapedexecutive.com.br. Você também pode reclamar à ANPD.
           </p>
         </section>
 
@@ -94,10 +136,7 @@ export default function PrivacidadePage() {
             Como excluir seus dados
           </h2>
           <p>
-            Você pode solicitar a exclusão completa da sua conta a qualquer momento, diretamente
-            pelo portal, em <span className="font-medium">Conta</span>. A exclusão remove
-            permanentemente suas mensagens, perfil, artefatos e demais dados associados à sua
-            conta.
+            Exclusão completa da conta a qualquer momento pelo portal, em Conta.
           </p>
         </section>
 
@@ -106,9 +145,18 @@ export default function PrivacidadePage() {
             Segurança
           </h2>
           <p>
-            Cada mentorado só tem acesso às próprias informações — o isolamento é garantido no
-            nível do banco de dados. Credenciais e chaves de acesso ficam restritas ao servidor,
-            nunca expostas no navegador.
+            Cada mentorado só acessa as próprias informações, com isolamento no nível do banco de
+            dados. Credenciais restritas ao servidor.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
+            Alterações nesta política
+          </h2>
+          <p>
+            Mudanças relevantes são publicadas aqui com a data, e pedimos seu consentimento
+            novamente antes do próximo diagnóstico.
           </p>
         </section>
       </div>

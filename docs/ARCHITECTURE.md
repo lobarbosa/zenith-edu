@@ -3003,12 +3003,337 @@ dizia que cai no e-mail "quem entrou antes dela existir"; o print mostra o
 prospect que ainda não preencheu a identificação, e a legenda passou a
 dizer isso também.
 
+## 38. Origem do cadastro: first-touch imutável e last-touch (11/12)
+
+A landing page já levava as UTMs até o link do Executive Diagnostic, mas o
+portal não guardava nada. Dava para medir clique no CTA por origem, não
+cadastro nem Diagnostic por origem. E quem chegava por anúncio e voltava
+por um link de follow-up aparecia como follow-up.
+
+**Decisão do Leo (11/12):** gravar a primeira origem, imutável, e a última,
+separada. Relatório de aquisição lê `first_*`; follow-up lê `last_*`.
+
+### O caminho da origem
+
+1. **Landing page** (`public/lp/index.html`). Ao chegar com `utm_source`,
+   monta o toque atual. A primeira origem vai para `localStorage`
+   (`tse_origem`, 180 dias) uma única vez; a última é atualizada a cada
+   chegada com UTM. As duas seguem no link do Diagnostic como `ft_*` e
+   `lt_*`, ao lado das UTMs cruas e dos IDs de clique, que continuam indo.
+2. **Proxy** (`src/proxy.ts`). Qualquer GET de página que chegue ao portal
+   com esses parâmetros grava o cookie `tse_origem` (httpOnly, 7 dias). Ele
+   existe para atravessar a ida ao e-mail do link mágico.
+3. **Formulário de login.** Envia a mesma origem como metadado do usuário
+   novo (`options.data`). É o que salva o caso mais comum em tráfego pago:
+   anúncio aberto no navegador interno do Instagram, link mágico aberto no
+   navegador padrão, onde o cookie não existe.
+4. **Criação do cadastro** (`src/lib/mentee-origem.ts`, chamado por
+   `/auth/callback` e pela home). Cookie primeiro, metadado depois, e sem
+   nenhum dos dois o cadastro nasce `direct` / `none`. Quem já tem cadastro
+   só recebe atualização de `last_*`.
+
+### O que é regra, e onde ela mora
+
+- **First-touch imutável: no banco.** A trigger da `0010` recusa update que
+  mude `first_*` já preenchido, inclusive com service role. O código também
+  nunca monta patch com `first_*` (`lastTouchPatch`, coberto por teste).
+- **Sem origem presumida.** Sem UTM, é `direct`/`none`. O referrer só é
+  guardado quando veio junto de uma UTM.
+- **Vocabulário fechado, sem descarte.** `src/lib/origem.ts` tem as listas
+  de source e medium do padrão de UTMs. Valor fora delas entra como
+  recebido e liga `origem_revisar`.
+- **Sem dado pessoal.** Valor com cara de e-mail é trocado por `[removido]`
+  e sinaliza a linha. Referrer e página de entrada perdem a query string.
+- **Medição não barra a entrada.** Se gravar a origem falhar, o cadastro é
+  criado sem ela e o erro vai para o log.
+- **Guardar no navegador depende do aceite de cookies** na landing page.
+  Sem aceite, a origem vale só para a visita em curso — não foi pedido
+  assim, foi a leitura conservadora; ver a pendência de privacidade.
+
+### Limites conhecidos
+
+- A origem é autodeclarada pelo navegador: serve para marketing, não é
+  prova. Por isso a policy de insert não foi endurecida como na `0009`.
+- Last-touch de quem já tem conta depende do cookie: link mágico aberto em
+  outro aparelho perde o toque de follow-up, não o first-touch.
+- Cadastros anteriores ficam com `first_*` nulo. Não há backfill.
+- Não há tela: a leitura é por consulta (`docs/HUMAN-CHECKLIST.md` §00000).
+  Painel de métricas segue fora do escopo.
+
+
+## 39. Agente de qualificação da landing page (19/12)
+
+Primeiro agente público do projeto: conversa com o visitante da LP, sem login,
+qualifica pelos critérios aprovados e grava o lead. Entra **desligado**: só
+existe para o visitante quando `LP_AGENTE_ATIVO=true`.
+
+### O caminho
+
+1. `public/lp/agente.js` consulta `GET /api/lp-agent/status`. Se `ativo` não
+   for `true`, ou se a chamada falhar, a LP fica exatamente como é hoje.
+2. Ativo, o script monta a conversa em `#tse-agente-raiz` (seção "Próximo
+   passo"), troca os textos da seção e aponta os CTAs para `#conversa`.
+3. Cada resposta do visitante vai para `POST /api/lp-agent` com o histórico, o
+   aceite e as UTMs. O servidor valida, aplica o limite por IP e chama o modelo
+   com `LP_FULL_SYSTEM_PROMPT`.
+4. Quando o modelo fecha um desfecho (bloco `<<QUAL>>`), o servidor grava em
+   `lp_leads`. **O registro é o aviso** (decisão de 19/12): qualificados e
+   limítrofes aparecem no Console do mentor (`/mentor/console`, "Leads da
+   landing page"). O e-mail é extra e opcional.
+5. O desfecho só vale em turno que não termina em pergunta; antes disso o
+   agente ainda conduz e o bloco é ignorado.
+
+`src/lib/landing.ts` serve as duas rotas no domínio da LP em vez de
+redirecionar para o app.
+
+### O que é regra, e onde ela mora
+
+- **Aceite a cada requisição.** `validacao.ts` devolve 403 sem `aceite: true`.
+- **Nada do modelo vira HTML.** O script só usa `textContent`.
+- **O banco não confia na rota.** `lp_leads` tem RLS sem policy e privilégios
+  só para `service_role` (migration 0011). Anônimo e logado não leem nem
+  gravam, mesmo com a chave pública.
+- **Retenção.** Desfecho diferente de `qualificado` recebe `expira_em` de 90
+  dias. A limpeza é manual nesta versão.
+- **Tema sensível.** Se o modelo marcar `tema_sensivel`, trava, motivo e
+  transcrição não são gravados.
+
+### Exceção às regras travadas (aprovada em 19/12)
+
+As duas rotas do agente são as únicas rotas sem login do projeto. A exceção
+está nomeada em `tests/locked-rules.test.ts` (`ROTAS_PUBLICAS`) e vale só para
+esses dois arquivos. Três testes novos seguram o limite dela: a lista não
+cresce sem revisão; a rota só toca `lp_leads`; interruptor, validação e limite
+por IP precisam estar na rota.
+
+O `CLAUDE.md` ganhou a seção "Comportamento do agente de qualificação da LP":
+o limite "nunca oferecer o programa" é do agente de diagnóstico; o da LP pode
+explicar o programa e conduzir ao Diagnostic, sem preço, promessa, prova
+social inventada ou prescrição.
+
+### Limites conhecidos
+
+- O limite por IP vive em memória e não é compartilhado entre instâncias.
+- O histórico vem do navegador a cada chamada; o servidor não o guarda entre
+  turnos.
+- O mentor precisa abrir o Console para ver leads novos; não há alerta ativo
+  nem marcação de "já tratei". Não há integração de WhatsApp.
+- Os branches do Supabase nascem sem privilégios padrão nas tabelas antigas,
+  então não servem para testar o app inteiro, só migrations.
+
+### Revisão antes do merge, migration 0012 e conselho (19/12)
+
+Feita em outra sessão, a pedido do dono, antes de mesclar o PR #47.
+
+**O que rodou.** `review-system`, `validate-delivery` (tipos, lint, build e
+os 123 testes) e `ui-ux-pro-max`. A rota e as telas foram abertas num
+ambiente local, com Supabase e modelo de mentira — nenhum token gasto, nada
+gravado em produção.
+
+**O que se confirmou.**
+
+- Com `LP_AGENTE_ATIVO` ausente, a LP fica igual à da `main` (mesmos botões,
+  título e alturas) e `POST /api/lp-agent` responde 503. Cada visita passa a
+  pedir três coisas a mais: `agente.js`, `agente.css` e
+  `/api/lp-agent/status`.
+- Com o agente ligado: recusa sem aceite (403), corpo inválido (400) e
+  excesso de turnos; o limite por IP corta na 31ª requisição da hora; tema
+  sensível grava o lead sem transcrição; sem a coluna `faixa_alvo` o lead é
+  gravado mesmo assim; a mesma sessão não duplica linha.
+- A conversa vai do aceite ao encerramento pela tela, no computador e no
+  celular. O cartão "Leads da landing page" do Console renderiza — era o
+  item nunca visto do handoff.
+
+**O que apareceu.**
+
+- No celular a caixa da conversa tem 915 px numa tela de 664 px: quando os
+  botões de faixa aparecem, a pergunta sai da vista. O banner de cookies
+  cobre o aceite de privacidade na chegada. Recarregar apaga a conversa.
+- Ao ativar, a LP reescreve depois do carregamento o título da seção, os
+  passos e todos os botões de chamada, com salto de layout.
+- Não há teto global de gasto. O histórico vem do navegador, então dá para
+  forjar leads "qualificados" e encher a lista do Console, que mostra 30 e
+  não tem marcação de "já tratei".
+- A exclusão em 90 dias que o aviso promete é manual.
+- O Console mostra `lidera_pessoas` cru ("nao_informado", "nao").
+- 30 requisições por IP por hora dão cerca de três conversas completas por
+  hora atrás de um mesmo NAT corporativo.
+
+**Migration 0012.** Aplicada em 19/12 no projeto `vyoqtlkklmcdcjpivtgv` e
+conferida por leitura direta: `faixa_alvo` é `text`, anulável, com a lista
+de valores do arquivo; `lp_leads` segue com RLS, sem policy e sem privilégio
+para `anon` e `authenticated`; 0 linhas.
+
+**Conselho** (cinco leituras do mesmo modelo, revisão cruzada e síntese —
+não é evidência com visitante real):
+
+| Decisão | Veredito | Placar |
+| --- | --- | --- |
+| Página dedicada `/conversa` | Sim; a versão embutida não é a que liga em produção | 5 a 0 |
+| Manter a pergunta 7 (faixa alvo) | Cortar | 4 a 1 |
+| Mesclar agora, desligado | Sim | 4 a 1 |
+
+Sobre a pergunta 7: a resposta não entra em nenhum critério, os botões de
+"até R$ 15 mil" a "acima de R$ 60 mil" ancoram um salário que o aviso ao
+lado não desfaz, e o mentor colhe a expectativa na primeira conversa. O voto
+contrário a defendeu como o dado mais valioso do roteiro. A pergunta 6 ficou
+sob a mesma suspeita. Se a 7 sair, a coluna `faixa_alvo` fica sem uso e sai
+com outra migration.
+
+O que a revisão cruzada acrescentou e segue aberto: decisão automatizada sem
+via de revisão humana (LGPD, art. 20); o aviso não declara o provedor de IA
+nem a transferência internacional; eventos de desfecho ou faixa não podem ir
+a pixel; o critério "lidera pessoas ou decide sobre negócio" pode reprovar o
+próprio público; não há métrica nem linha de base para decidir ligar.
+
+**Não exercitado nesta revisão:** o modelo real (os 8 casos do preview não
+foram refeitos), o e-mail opcional, e a repetição da pergunta 7 citada no
+handoff, que segue sem causa.
+
+**Decisão do dono em 19/12:** mesclar com o agente desligado. Ligar continua
+dependendo das condições em `docs/HUMAN-CHECKLIST.md` §8.
+
+### A pergunta da faixa alvo saiu (19/12)
+
+Decisão do dono, depois do conselho (4 a 1 por cortar): a pergunta 7 — a
+faixa de remuneração que a pessoa associa à próxima cadeira — sai do
+roteiro. Ela não entrava em nenhum critério de qualificação, os botões de
+"até R$ 15 mil" a "acima de R$ 60 mil" ancoravam um salário que o aviso ao
+lado não desfazia, e o mentor colhe essa expectativa na primeira conversa.
+
+O roteiro passa a ter 7 perguntas: nome e e-mail viram a 7. Mudou junto,
+porque o número e o campo viviam em cinco lugares:
+
+- **Prompt** (`src/lib/lp-agent/prompt.ts`): sai o passo, o campo
+  `faixa_alvo` do bloco de desfecho e a menção no adendo técnico; "1 a 8"
+  vira "1 a 7"; o desfecho só é decidido depois da pergunta 6.
+- **Aviso de privacidade:** a frase dos dados coletados deixa de citar a
+  faixa da próxima cadeira. Texto de aviso mudou, então a versão do aceite
+  muda: `2026-12-19-lp2`. Ninguém aceitou a versão anterior em produção — a
+  tabela tinha 0 linhas.
+- **Servidor:** `TOTAL_ETAPAS = 7`; o campo sai do schema do desfecho e da
+  linha gravada. Sai também a regravação "sem a coluna", que só existia para
+  o intervalo entre o merge e a migration 0012.
+- **Tela** (`public/lp/agente.js`): 7 etapas, botões de faixa só na 6.
+- **Console:** o cartão deixa de mostrar "Faixa que associa à próxima
+  cadeira".
+
+Se o modelo ainda devolver `faixa_alvo` no bloco, o campo é descartado sem
+invalidar o desfecho (teste).
+
+**A coluna `faixa_alvo` continua no banco, vazia e sem uso.** Removê-la é
+uma migration destrutiva em produção e fica para decisão do dono. A ordem
+aqui é a inversa da habitual: primeiro este código em produção, depois o
+`drop column` — o código anterior lia a coluna no Console.
+
+**Conferido:** `tsc`, `lint`, `build` e 125 testes; a conversa percorrida no
+navegador com modelo de mentira ("Pergunta 6 de 7", botões só na 6,
+encerramento em 100%, lead gravado sem o campo e com a versão nova do
+aceite). **Não conferido:** o modelo real seguindo o roteiro de 7
+perguntas. O prompt mudou; antes de ligar, os casos do plano de teste
+precisam rodar de novo no preview.
+
+A pergunta 6 (faixa de hoje) fica. O conselho a pôs sob a mesma suspeita;
+não foi pedido cortá-la.
 
 ---
 
-## 38. Stress test local com os três perfis (04/12)
+## 40. Paginação e seções recolhíveis nas telas longas (19/12)
 
-### 38.1 Como foi feito, e o que isso prova
+Pedido do dono: validar todas as páginas com a skill `ui-ux-pro-max`,
+preferindo paginação e seções recolhíveis onde houver informação demais.
+
+### 40.1 O que a skill diz
+
+A base da skill não tem uma regra chamada "paginação". O que ela traz sobre
+excesso de informação: `progressive-disclosure` (revelar aos poucos, não
+despejar tudo de início), truncar conteúdo longo **com opção de expandir**,
+tabela larga no celular com rolagem horizontal ou cartão, estado vazio com
+mensagem, e virtualizar listas acima de 50 itens. A escolha de paginar é do
+dono; as seções recolhíveis são a aplicação direta da primeira regra.
+
+### 40.2 A medição
+
+As vinte telas foram abertas no computador (1320×860) e no celular
+(390×664), com volume realista num banco de mentira: 43 pessoas, 34 leads,
+30 sinais, 14 artefatos, 34 notas, 40 mensagens de diagnóstico e 3 mil de
+copiloto. Medida: quantas telas de rolagem cada página tem.
+
+| Tela | Antes (computador / celular) | Depois |
+| --- | --- | --- |
+| Ficha, aba Artefatos | 18,6 / 41,3 | 3,1 / 7,4 |
+| Console da turma | 14,5 / 25,7 | 3,1 / 5,6 |
+| Playbook | 12,5 / 21,7 | 3,3 / 5,8 |
+| Copiloto (histórico) | 6,4 / 11,6 | 1,4 / 2,4 |
+| Ficha, aba Diagnóstico | 3,9 / 6,7 | 1,7 / 3,9 |
+| Meus mentorados | 3,4 / 4,5 | 1,7 / 2,3 |
+
+O que sobra na aba Artefatos são os rascunhos abertos — conteúdo que o
+mentor precisa ler para validar.
+
+### 40.3 O que mudou
+
+Duas peças, sem biblioteca nova:
+
+- **`paginate` e `Pagination`** (`src/lib/pagination.ts`,
+  `src/components/pagination.tsx`). A página vem da URL (`?sinais=2`), então
+  o componente segue de servidor e o endereço guarda onde a pessoa está. O
+  link de uma lista preserva a página das outras e leva à âncora da seção.
+  Página fora da faixa cai na mais próxima válida.
+- **`CollapsibleSection`** (`src/components/collapsible-section.tsx`):
+  `<details>` nativo. Funciona sem JavaScript, responde a teclado e leitor
+  de tela, e a busca do navegador abre a seção onde o texto está.
+
+Onde entraram:
+
+- **Console:** leads, sinais, pulso e custo com dez por página; cada lead é
+  uma linha que abre; Pulso e Custo vêm recolhidos, com o número no título,
+  e abrem sozinhos quando a pessoa está paginando dentro deles.
+- **Meus mentorados:** dez por página, com quem já está no programa
+  primeiro — a turma de 5 a 8 cabe na primeira página.
+- **Ficha:** um tipo de artefato por seção, aberto só o que é rascunho;
+  versões anteriores de perfil e de artefato recolhidas; transcrição por
+  bloco, com o último aberto; notas com dez por página.
+- **Playbook:** uma seção por página (`?secao=3`), com anterior e próxima.
+  No celular não havia sumário nenhum; agora há, recolhido em "Seções".
+  `?secao=todas` mantém a leitura corrida.
+- **Copiloto:** as seis últimas mensagens à vista; o histórico anterior em
+  "Conversa anterior". O que é escrito na sessão nunca é recolhido.
+
+`ProfileVersion` e `ArtifactVersion` saíram da página da ficha para
+arquivos próprios, porque passaram a ser usados em dois lugares cada.
+
+### 40.4 O que ficou como estava, e por quê
+
+- **`/perfil`, `/jornada`, `/mapas`** (2 a 3,7 telas no celular): são o
+  conteúdo principal de cada tela, e a Jornada já usa seções recolhíveis.
+- **`/privacidade`** (3,9 telas no celular): texto legal. Recolher trechos
+  de uma política de privacidade é decisão jurídica, não de interface.
+- **A landing page:** página de marketing, revisada em PRs próprios.
+- **A coluna da direita da ficha** empilha abaixo do conteúdo no celular e
+  soma cerca de duas telas a cada aba. Não foi mexida.
+
+### 40.5 Conferido, e os limites
+
+`tsc`, `lint`, `build` e 130 testes (sete novos em
+`tests/pagination.test.ts`). No navegador, com modelo e banco de mentira:
+paginar uma lista não mexe na outra, a âncora leva à seção, seção aninhada
+mostra o rótulo certo, abrir com teclado funciona, alvos de toque com 44 px,
+sem rolagem horizontal, sem erro de console.
+
+Um defeito achado na conferência e corrigido: uma seção fechada dentro de
+outra aberta mostrava "Fechar". O `group-open` do Tailwind olha qualquer
+ancestral; o rótulo passou a depender do `<details>` pai direto.
+
+Limites: a paginação fatia a lista depois de ela vir inteira do banco — a
+tela encurta, a consulta não. Serve enquanto as listas forem de dezenas. E
+nada disso foi visto com dados reais de produção.
+
+---
+
+## 41. Stress test local com os três perfis (04/12)
+
+### 41.1 Como foi feito, e o que isso prova
 
 O app rodou em build de produção (`next build` + `next start`) numa máquina
 de 4 núcleos, contra três serviços de mentira: um Supabase (o de
@@ -3031,7 +3356,7 @@ do modelo real, upload de anexo (não exercitado) e a interface no
 navegador (o teste fala HTTP). Os números de vazão são da máquina local e
 servem para comparar entre si, não como capacidade da produção.
 
-### 38.2 O que aguentou
+### 41.2 O que aguentou
 
 - **Matriz de acesso:** 18 telas e 15 rotas de API para cada um dos seis
   perfis, mais 14 casos cruzados (mentorado no diagnóstico de outro,
@@ -3052,7 +3377,7 @@ servem para comparar entre si, não como capacidade da produção.
   completaram — as novas tentativas do SDK absorveram, ao custo de p95 de
   2,5 s até o primeiro byte.
 
-### 38.3 O que apareceu
+### 41.3 O que apareceu
 
 Em ordem de importância para a operação:
 
@@ -3112,11 +3437,11 @@ consertos pequenos e sem decisão de produto; o 5 pede migration.
 
 ---
 
-## 39. Três correções do stress test: perfil, custo e primeiro acesso (05/12)
+## 42. Três correções do stress test: perfil, custo e primeiro acesso (05/12)
 
-Os itens 1, 2 e 4 da §38.3. Sem migration.
+Os itens 1, 2 e 4 da §41.3. Sem migration.
 
-### 39.1 Perfil que não foi gerado tem caminho de volta
+### 42.1 Perfil que não foi gerado tem caminho de volta
 
 A síntese roda dentro da requisição que fecha o bloco 8, antes de a
 resposta terminar. Se as três tentativas falham — ou se a pessoa fecha a
@@ -3145,9 +3470,9 @@ automática. A chamada é a mais cara do sistema; quem decide gastá-la de novo
 
 O que não foi tocado: a causa. A síntese continua dentro da requisição do
 último turno, sem `maxDuration` declarado, e enum continua indo ao modelo
-como dica (§38.3, item 9).
+como dica (§41.3, item 9).
 
-### 39.2 O custo no Console soma tudo
+### 42.2 O custo no Console soma tudo
 
 `getCustoPorMentee` lia `agent_runs` e `diagnostic_sessions` numa consulta
 só, e a API do Supabase corta em mil linhas no padrão. Agora lê por
@@ -3159,7 +3484,7 @@ a página pedida.
 Custa uma consulta a mais a cada mil linhas. Quando isso pesar, a soma
 passa para o banco (uma função SQL — pede migration).
 
-### 39.3 Primeiro acesso em paralelo
+### 42.3 Primeiro acesso em paralelo
 
 `ensureMentee` e `ensureJourneyState` leem e depois inserem. Quando o insert
 perde a corrida e bate na unicidade (`23505`), relêem a linha em vez de
@@ -3172,10 +3497,10 @@ que já tinha — a releitura recebia o "não existe" da primeira consulta. A
 releitura leva `.limit(1)` para ser uma requisição diferente. O teste
 unitário, com cliente de mentira, não pegaria isso.
 
-### 39.4 Conferido
+### 42.4 Conferido
 
 `tsc`, `lint`, `build` e `npm test` (89 testes, sete novos em
-`tests/resilience.test.ts`). E os cenários da §38 repetidos no mesmo
+`tests/resilience.test.ts`). E os cenários da §41 repetidos no mesmo
 equipamento, contra o código corrigido:
 
 | Cenário | Antes | Depois |

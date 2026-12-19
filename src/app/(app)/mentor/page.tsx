@@ -1,3 +1,5 @@
+import { Pagination } from "@/components/pagination";
+import { paginate } from "@/lib/pagination";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/supabase/server";
@@ -17,7 +19,8 @@ function nomeDoMentee(mentees: EmbeddedMentee) {
   return row ? menteeDisplayName(row) : "—";
 }
 
-export default async function MentorPage() {
+export default async function MentorPage(props: PageProps<"/mentor">) {
+  const searchParams = await props.searchParams;
   const user = await getAuthUser();
 
   // O proxy.ts já faz essa checagem antes de chegar aqui — é só uma
@@ -76,6 +79,13 @@ export default async function MentorPage() {
     profile: profiles?.find((p) => p.mentee_id === mentee.id) ?? null,
   }));
 
+  // A lista inclui os prospects, que chegam às dezenas com mídia paga. Dez
+  // por página, com quem já está no programa primeiro: a turma de 5 a 8
+  // cabe inteira na primeira página.
+  const noPrograma = roster.filter((entry) => entry.mentee.papel !== "prospect");
+  const prospects = roster.filter((entry) => entry.mentee.papel === "prospect");
+  const rosterPage = paginate([...noPrograma, ...prospects], searchParams.pessoas);
+
   // Sinais, pulso e custo migraram para /mentor/console (visão de turma) —
   // aqui fica a fila de validação, que é o fluxo de trabalho do mentor.
 
@@ -122,9 +132,19 @@ export default async function MentorPage() {
         <StatTile label="Pendências de validação" value={queue.length} />
       </div>
 
-      <Card className="py-0">
+      <Card id="pessoas" className="scroll-mt-6 py-0">
         <CardContent className="px-0 py-2">
-          <MenteeRoster roster={roster} />
+          <MenteeRoster roster={rosterPage.items} />
+          <div className="px-6 pb-2">
+            <Pagination
+              page={rosterPage}
+              pathname="/mentor"
+              searchParams={searchParams}
+              param="pessoas"
+              anchor="pessoas"
+              label="pessoas"
+            />
+          </div>
         </CardContent>
       </Card>
 

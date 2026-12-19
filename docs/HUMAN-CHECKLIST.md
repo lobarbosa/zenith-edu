@@ -1,16 +1,66 @@
 # Checklist de construção humana
 
+## 000000. Depois da paginação e das seções recolhíveis (19/12)
+
+Detalhe em `docs/ARCHITECTURE.md` §40.
+
+- [ ] **Abrir as telas com dados reais**, como mentor e como mentorado, e
+      dizer onde a seção recolhida esconde o que você queria ver de cara. Os
+      padrões foram escolhidos sem uso real: aberto só o que pede revisão;
+      Pulso e Custo recolhidos; dez por página.
+- [ ] **Playbook uma seção por vez:** conferir se a leitura ficou melhor.
+      "Ler tudo numa página" continua disponível no sumário.
+- [ ] **Política de privacidade:** segue como texto corrido. Recolher
+      trechos é decisão jurídica.
+
+## 00000. Origem do cadastro (first-touch) — migration `0010` antes do merge (11/12)
+
+O portal passa a gravar de onde veio cada cadastro (`docs/ARCHITECTURE.md`
+§38). O código está no PR da branch `claude/first-touch-origin` e **não foi
+mesclado**: ele grava colunas que só existem depois da migration.
+
+- [ ] **Aplicar a migration `0010`.** Supabase → projeto
+      `vyoqtlkklmcdcjpivtgv` → SQL Editor → colar
+      `supabase/migrations/0010_origem_first_touch.sql` → Run. O conector
+      do Supabase desta sessão segue ligado a outra conta, então não
+      consigo aplicar por aqui.
+- [ ] **Avisar que aplicou.** Só então o PR é mesclado.
+- [ ] **Teste de ponta a ponta em produção**, depois do deploy, em aba
+      anônima e aceitando os cookies:
+      1. abrir a landing page com as UTMs da Fase 1, clicar no Diagnostic,
+         criar um cadastro de teste — a linha deve nascer com `first_*` =
+         meta / paid_social / tse_f1_teste_criativo / video_mea;
+      2. voltar pela landing page com UTM de follow-up e entrar de novo —
+         `first_*` igual, `last_*` = whatsapp / mensagem;
+      3. cadastro sem UTM nenhuma — `first_utm_source` = `direct`,
+         `first_utm_medium` = `none`;
+      4. conferir `cta_diagnostic` no "Testar eventos" do pixel
+         1331312622454839;
+      5. apagar os cadastros de teste.
+- [ ] **Decisão: citar a origem de campanha na política de privacidade.**
+      `/privacidade` hoje não menciona cookies de medição nem que a origem
+      da visita fica guardada com a conta. Texto público, então não mexi.
+
+Consulta para conferir:
+
+```sql
+select email, first_utm_source, first_utm_medium, first_utm_campaign,
+       first_utm_content, first_seen_at, last_utm_source, last_utm_medium,
+       last_seen_at, origem_revisar
+from mentees order by created_at desc limit 5;
+```
+
 ## 00000. Depois do stress test (04/12)
 
-Detalhe em `docs/ARCHITECTURE.md` §38. Nada foi corrigido; são decisões suas.
+Detalhe em `docs/ARCHITECTURE.md` §41. Nada foi corrigido; são decisões suas.
 
-- [x] **Síntese do perfil sem caminho de volta** (§38.3, item 1) —
-      *corrigido em 05/12 (§39.1): o mentor vê "Perfil não gerado" e tem o
+- [x] **Síntese do perfil sem caminho de volta** (§41.3, item 1) —
+      *corrigido em 05/12 (§42.1): o mentor vê "Perfil não gerado" e tem o
       botão "Gerar perfil" na ficha.*
 - [x] **Custo no Console para de somar depois de mil linhas** (item 2) —
-      *corrigido em 05/12 (§39.2): a soma lê página a página.*
+      *corrigido em 05/12 (§42.2): a soma lê página a página.*
 - [x] **Corrida de primeiro acesso** (item 4) — *corrigido em 05/12
-      (§39.3).*
+      (§42.3).*
 - [ ] **Depois do deploy das correções:** abrir Meus mentorados e conferir
       se alguém aparece como "Perfil não gerado" — é quem ficou sem perfil
       até hoje. Abrir a ficha e clicar em "Gerar perfil" (chama Opus).
@@ -540,3 +590,63 @@ O que precisa ser aberto, logado, antes de mesclar:
       gerações mais recentes, não o histórico inteiro
 
 Se tudo abrir, mescla. Se alguma quebrar, o erro vai nomear o arquivo.
+
+## 8. Bloqueante pra mesclar — agente de qualificação da LP (PR #47)
+
+Banco pronto: migration `0011` aplicada em produção em 19/12 e histórico de
+migrations regularizado (0001–0010 registradas).
+
+**Mesclado em 19/12 com o agente desligado**, por decisão do dono, depois da
+revisão registrada em `docs/ARCHITECTURE.md` §39. A migration `0012`
+(`faixa_alvo`) foi aplicada e conferida no mesmo dia. Os itens abertos
+abaixo deixam de travar o merge e passam a travar o ligar.
+
+**Antes do merge**
+
+- [x] Exceção das duas regras travadas aprovada em 19/12 e registrada em
+      `tests/locked-rules.test.ts`
+- [x] Seção do agente da LP no `CLAUDE.md` aprovada em 19/12
+- [x] Aprovados em 19/12: adendo técnico do prompt, passo de nome e e-mail,
+      faixas de remuneração, textos da seção "Próximo passo"
+- [ ] Confirmar se as faixas de remuneração são de valor bruto
+- [ ] Variáveis em **Preview**, restritas ao branch: `NEXT_PUBLIC_SUPABASE_URL`,
+      `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+      `ANTHROPIC_API_KEY`, `LP_AGENTE_ATIVO=true`
+- [ ] Os 8 casos do plano de teste com o modelo real, no preview
+- [x] Apagar de `lp_leads` as linhas geradas pelos testes *(conferido em
+      19/12: a tabela tem 0 linhas)*
+
+**Antes de ligar em produção**
+
+- [ ] Abrir `/mentor/console` como mentor e conferir o cartão "Leads da
+      landing page" com um lead de teste (o registro é o aviso; e-mail é
+      opcional)
+- [ ] `LP_CONTATO_WHATSAPP` ou `LP_LINK_AGENDAMENTO`
+- [ ] Texto do agente na política de privacidade do portal
+- [ ] Evento de conversão da Fase 2 combinado com a mídia paga
+- [x] **Decidir a pergunta 7 (faixa alvo).** *Cortada em 19/12 por decisão
+      do dono (`docs/ARCHITECTURE.md` §39).*
+- [ ] **Aprovar o texto que mudou com o corte:** no aviso de privacidade,
+      "Se você escolher, a sua faixa de remuneração atual." (versão do aceite
+      `2026-12-19-lp2`); no roteiro, nome e e-mail viram a pergunta 7
+- [ ] **Rodar de novo os casos do plano de teste com o modelo real** no
+      preview: o prompt mudou
+- [ ] **Decidir a pergunta 6 (faixa de hoje).** O conselho a pôs sob a
+      mesma suspeita: não entra em critério, e "até R$ 5 mil" destoa do
+      público
+- [ ] **Decidir se a coluna `faixa_alvo` sai do banco.** Está vazia e sem
+      uso. É migration destrutiva: só depois de este código estar em
+      produção
+- [ ] **Página dedicada `/conversa`** (conselho: 5 a 0), com a conversa
+      guardada no servidor — é o que fecha o recarregar que apaga tudo e o
+      lead forjado
+- [ ] Teto global de gasto e limite por IP fora da memória da instância
+- [ ] Exclusão automática em 90 dias, ou aviso reescrito para o que de fato
+      acontece
+- [ ] Marcação de "já tratei" no cartão do Console
+- [ ] Aviso de privacidade: provedor de IA, transferência internacional e
+      via de revisão humana para quem é recusado (revisão jurídica)
+- [ ] Conferir que nenhum evento de desfecho ou faixa vai a pixel
+- [ ] Investigar a repetição da pergunta 7 vista no teste com o modelo real
+- [ ] Só então `LP_AGENTE_ATIVO=true` em Production. Desligar é apagar a
+      variável e refazer o deploy
