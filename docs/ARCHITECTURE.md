@@ -4129,11 +4129,17 @@ validar pixels e conversões.
 - **Tags em produção**, observadas sem enviar nada (todo host de terceiros abortado): antes do
   aceite, só o Google Fonts; depois do aceite, GTM, Meta e LinkedIn carregam. O CTA abre
   `/conversa` com as UTMs.
-- **Anúncios** (conta `1144936175128069`, 14 dias): destino é a LP com UTMs corretos
-  (`utm_source=meta`, `utm_medium=paid_social`). 985 cliques, 195 visitas à página (20%), R$ 130,
-  CPC R$ 0,13, otimização `LINK_CLICKS`. Pixel: cerca de 24 `PageView` em 7 dias. A LP não é
-  lenta (626 KB, 3,5 s de carga e LCP de 3,0 s em 4G lento), então a perda entre clique e visita
-  não se explica por peso: é clique acidental em vídeo e navegador interno.
+- **Anúncios** (conta `1144936175128069`): rodam desde **16/12**, não há 14 dias. Destino é a LP
+  com UTMs corretos (`utm_source=meta`, `utm_medium=paid_social`). De 16 a 19/12: R$ 157 gastos
+  (cerca de R$ 55 por dia; o orçamento é de R$ 25 por dia em cada um dos dois conjuntos), 1.132
+  cliques, 244 visitas à página (22%), CPC próximo de R$ 0,14, otimização `LINK_CLICKS` até a
+  decisão abaixo. Pixel: cerca de 24 `PageView` em 7 dias. A LP não é lenta (626 KB, 3,5 s de
+  carga e LCP de 3,0 s em 4G lento), então a perda entre clique e visita não se explica por peso:
+  é clique acidental em vídeo e navegador interno.
+  *Correção de 19/12: uma versão anterior deste texto, e o contexto dado ao conselho, diziam
+  "R$ 130 em 14 dias" e "cerca de R$ 9 por dia", por erro meu ao dividir o gasto por 14 dias.
+  As conclusões do conselho (gargalo em tráfego e medição) não dependem disso, mas a regra de
+  parada de R$ 300 estoura em poucos dias neste ritmo.*
 - **Não verificável daqui:** GA4 (evento-chave) e LinkedIn; `google_ads_conversao` e
   `linkedin_conversao` seguem vazios.
 - **Leitura honesta:** a visibilidade do pixel é de cerca de 12% das visitas, por causa do aceite
@@ -4189,7 +4195,10 @@ foram deixados de fora de propósito.
 ### Decisões do dono (19/12)
 
 - **Anúncios:** otimizar os dois conjuntos por visitas à página (`LANDING_PAGE_VIEWS`) em vez de
-  cliques no link, sem mexer no orçamento; regra de parada de R$ 300 sem lead qualificado de
+  cliques no link. Publicado e conferido ao vivo em 19/12. A decisão foi tomada sobre um número de
+  gasto errado (ver a correção acima); com o número certo, o dono **reduziu o orçamento de R$ 25
+  para R$ 10 por dia em cada conjunto (R$ 20 por dia no total)**, também publicado e conferido
+  ao vivo; regra de parada de R$ 300 sem lead qualificado de
   verdade (playbook §6). Reinicia a fase de aprendizado.
 - **Consentimento:** manter o aceite de cookies estrito. O funil se lê por cliques, visitas e
   leads reais, sabendo que o pixel subestima (cerca de 12% das visitas). Nada de API de

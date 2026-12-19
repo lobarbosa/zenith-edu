@@ -13,13 +13,16 @@ operação, com prazos e modelos de mensagem, está em `docs/PLAYBOOK-LEAD-ATE-V
       Agora avisa também o limítrofe.
 - [ ] **Teste com 5 a 10 pessoas reais da sua rede**, com o link do playbook §5, antes de
       gastar mais em mídia.
-- [ ] **Preencher o playbook**: preço e condições, prazo de pagamento, roteiro da conversa
-      comercial, orçamento diário de mídia e meta de custo por lead.
+- [x] **Playbook preenchido** em 19/12 (prazos, roteiro, reembolso de 7 dias, metas de mídia).
+      **Falta só o preço e as condições de pagamento**: informe o valor do investimento e como
+      parcelar, e eu atualizo `docs/PLAYBOOK-LEAD-ATE-VENDA.md` (§3, §3b e §4) e a meta de custo
+      por lead.
 - [ ] **Decisão de consentimento e LGPD** para a medição (ver ARCHITECTURE §59): hoje o pixel
       só enxerga quem aceita cookies, cerca de 12% das visitas.
-- [ ] **Supabase, Authentication, proteção contra senha vazada** ("Leaked password
-      protection"): está desligada. Ligue em Authentication, Providers, Email. Só o painel
-      permite.
+- [ ] **Supabase, proteção contra senha vazada**: desligada. O plano é Pro, então o recurso
+      existe. Painel: Authentication, Sign In / Providers, Email, "Prevent use of leaked
+      passwords". Só o painel permite; nenhuma ferramenta desta sessão altera a configuração
+      de autenticação.
 - [ ] **Apagar as branches já mescladas** (mais de 30): o proxy desta sessão bloqueia a
       remoção. No GitHub, Settings, General, ligue "Automatically delete head branches".
 
