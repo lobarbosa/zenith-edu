@@ -45,6 +45,10 @@ cargo (e-mail como reserva, para quem entrou antes da identificação
 existir), etiqueta "Prospect" quando for o caso, a versão do perfil e o
 status. Clicar abre a ficha.
 
+A lista mostra dez pessoas por página, com quem já está no programa
+primeiro — a turma cabe inteira na primeira página e os prospects vêm
+depois. "Anterior" e "Próxima" ficam no pé da lista.
+
 **Pendências de validação.** Fila heterogênea — perfis e artefatos
 misturados — do mais antigo para o mais novo. Cada linha é um cabeçalho:
 o que é, de quem, versão e data. Clicar leva direto à aba certa da ficha
@@ -64,14 +68,21 @@ Abaixo, a linha do tempo das seis etapas — só para quem já foi aceito.
 
 Depois, duas colunas. **À esquerda, o que você consulta**, em abas:
 
-- **Perfil Executivo** — todas as versões, da mais nova para a mais
-  antiga, com as ações de validar e rejeitar em cada rascunho.
+- **Perfil Executivo** — a versão mais recente à vista, com as ações de
+  validar e rejeitar quando for rascunho. As anteriores ficam em
+  "Versões anteriores", que abre com um clique.
 - **Diagnóstico** — quando começou, quando terminou, tokens, custo, e a
-  transcrição completa dos oito blocos.
-- **Artefatos** — todas as versões de cada tipo, agrupadas. Tipos sem
+  transcrição dos oito blocos, um bloco por seção. O último vem aberto,
+  porque é onde a conversa parou; os outros abrem com um clique.
+- **Artefatos** — um tipo por seção, com a versão e o status no título.
+  Vem aberto só o que pede a sua revisão (rascunho); o que já foi validado
+  fica recolhido. Dentro de cada tipo, "Versões anteriores". Tipos sem
   nenhuma versão gerada não aparecem.
-- **Notas e anexos** — suas notas e os arquivos que a pessoa enviou, com
-  link assinado de uma hora.
+- **Notas e anexos** — suas notas, dez por página, e os arquivos que a
+  pessoa enviou, com link assinado de uma hora.
+
+As seções que abrem e fecham respondem ao teclado, e a busca do navegador
+(Ctrl+F) abre sozinha a seção onde o texto procurado está.
 
 **À direita, o que você opera** — sempre à vista, sem rolagem:
 
@@ -89,12 +100,18 @@ Leitura da turma inteira, para quando você quer olhar o conjunto e não uma
 pessoa.
 
 - **Alertas** no topo, quando houver.
+- **Leads da landing page** — uma linha por lead (status, data e nome);
+  clicar abre o contato e as respostas. Dez por página.
 - **Sinais não lidos** — o que a plataforma detectou e você ainda não viu.
+  Dez por página.
 - **Pulso da turma** — por pessoa: etapa, dias sem atividade, artefatos
-  concluídos.
-- **Custo** — por pessoa e total.
+  concluídos. Vem recolhido, com o número de pessoas no título.
+- **Custo** — por pessoa e total. Vem recolhido, com o total no título.
 
-![O Console da turma. Sinais, pulso e custo da turma inteira numa tela.](images/mentor-console.png)
+Cada lista tem a sua própria paginação: avançar os sinais não muda a
+página dos leads.
+
+![O Console da turma. Leads e sinais à vista; pulso e custo recolhidos, com o número no título.](images/mentor-console.png)
 
 ---
 

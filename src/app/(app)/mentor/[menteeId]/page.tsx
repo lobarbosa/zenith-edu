@@ -3,10 +3,18 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMentor } from "@/lib/mentor";
-import { ExecutiveProfileSchema } from "@/lib/agents/executive-profile-schema";
 import { ARTIFACT_TIPOS, ARTIFACT_LABELS, type ArtifactTipo } from "@/lib/agents/artifact-schemas";
 import { StatusPill } from "@/components/status-pill";
-import { ArtifactDetail } from "@/components/artifact-detail";
+import { CollapsibleSection } from "@/components/collapsible-section";
+import { ProfileVersion } from "./profile-version";
+import {
+  ARTIFACT_STATUS_LABEL,
+  ARTIFACT_STATUS_TONE,
+  ArtifactVersion,
+  type ArtifactRow,
+} from "./artifact-version";
+import { Pagination } from "@/components/pagination";
+import { paginate } from "@/lib/pagination";
 import { menteeStatus } from "@/lib/mentee-status";
 import { ensureJourneyState, ETAPA_ORDER } from "@/lib/agents/journey";
 import { ATTACHMENTS_BUCKET } from "@/lib/attachments/limits";
@@ -14,8 +22,6 @@ import { getPreparacaoEncontro } from "@/lib/mentor-console";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { StatTile } from "@/components/stat-tile";
 import { EtapaStepper } from "../../jornada/etapa-stepper";
-import { ProfileDetail } from "@/components/profile-detail";
-import { ReviewActions } from "../review-actions";
 import { Transcript } from "../transcript";
 import { AdvanceButton } from "./advance-button";
 import { EncontroForm } from "./encontro-form";
@@ -29,31 +35,6 @@ function formatBytes(value: number) {
   if (value < 1024 * 1024) return `${(value / 1024).toFixed(0)} KB`;
   return `${(value / (1024 * 1024)).toFixed(1)} MB`;
 }
-
-type ArtifactRow = {
-  id: string;
-  tipo: ArtifactTipo;
-  versao: number;
-  status: "rascunho_agente" | "validado_mentor" | "rejeitado";
-  conteudo: unknown;
-  criado_em: string;
-  validado_em: string | null;
-  motivo_rejeicao: string | null;
-};
-
-const ARTIFACT_STATUS_LABEL = {
-  rascunho_agente: "Rascunho do agente",
-  validado_mentor: "Validado",
-  rejeitado: "Rejeitado",
-};
-const ARTIFACT_STATUS_TONE = {
-  rascunho_agente: "warning",
-  validado_mentor: "good",
-  rejeitado: "bad",
-} as const;
-
-const STATUS_LABEL = { rascunho_agente: "Rascunho do agente", validado: "Validado", rejeitado: "Rejeitado" };
-const STATUS_TONE = { rascunho_agente: "warning", validado: "good", rejeitado: "bad" } as const;
 
 function anosDesde(ano: number | null) {
   if (!ano) return null;
@@ -83,7 +64,8 @@ function formatDate(value: string | null) {
 
 export default async function MenteeDetailPage(props: PageProps<"/mentor/[menteeId]">) {
   const { menteeId } = await props.params;
-  const { tab: tabParam } = await props.searchParams;
+  const searchParams = await props.searchParams;
+  const { tab: tabParam } = searchParams;
   const tab: MenteeTab = isMenteeTab(typeof tabParam === "string" ? tabParam : undefined)
     ? (tabParam as MenteeTab)
     : "perfil";
@@ -206,6 +188,8 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
     ),
   ]);
 
+  const notesPage = paginate(notes ?? [], searchParams.notas);
+
   const artifactsByTipo = new Map<ArtifactTipo, ArtifactRow[]>();
   for (const item of (artifactRows ?? []) as ArtifactRow[]) {
     const list = artifactsByTipo.get(item.tipo) ?? [];
@@ -281,40 +265,30 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
                 {!profiles || profiles.length === 0 ? (
                   <p className="text-sm text-muted-foreground">Ainda não foi sintetizado.</p>
                 ) : (
-                  <div className="space-y-10">
-                    {profiles.map((item) => {
-                      const parsed = ExecutiveProfileSchema.safeParse(item.perfil);
-                      return (
-                        <div
-                          key={item.id}
-                          className="space-y-4 border-t border-border pt-8 first:border-t-0 first:pt-0"
+                  <>
+                    {profiles.slice(0, 1).map((item) => (
+                      <ProfileVersion key={item.id} item={item} />
+                    ))}
+                    {profiles.length > 1 && (
+                      <div className="mt-8 border-t border-border">
+                        <CollapsibleSection
+                          title="Versões anteriores"
+                          meta={`${profiles.length - 1} ${profiles.length === 2 ? "versão" : "versões"}`}
                         >
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2">
-                              <p className="text-sm font-semibold text-foreground">
-                                versão {item.version}
-                              </p>
-                              <StatusPill tone={STATUS_TONE[item.status as keyof typeof STATUS_TONE]}>
-                                {STATUS_LABEL[item.status as keyof typeof STATUS_LABEL]}
-                              </StatusPill>
-                            </div>
-                            {item.status === "rascunho_agente" && <ReviewActions profileId={item.id} />}
+                          <div className="space-y-10">
+                            {profiles.slice(1).map((item) => (
+                              <div
+                                key={item.id}
+                                className="border-t border-border pt-8 first:border-t-0 first:pt-0"
+                              >
+                                <ProfileVersion item={item} />
+                              </div>
+                            ))}
                           </div>
-                          {item.status === "rejeitado" && item.motivo_rejeicao && (
-                            <p className="text-sm text-bad">Motivo da rejeição: {item.motivo_rejeicao}</p>
-                          )}
-                          {parsed.success ? (
-                            <ProfileDetail perfil={parsed.data} audiencia="mentor" />
-                          ) : (
-                            <p className="text-sm text-destructive">
-                              Este registro não bate com o schema esperado — não valide sem checar
-                              manualmente.
-                            </p>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                        </CollapsibleSection>
+                      </div>
+                    )}
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -346,42 +320,47 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
           {tab === "artefatos" && (
             <Card>
               <CardContent>
-                <div className="space-y-10">
+                <div className="border-t border-border first:border-t-0">
                   {ARTIFACT_TIPOS.map((tipo) => {
                     const versions = artifactsByTipo.get(tipo) ?? [];
                     if (versions.length === 0) return null;
+                    const [latest, ...older] = versions;
                     return (
-                      <div key={tipo}>
-                        <p className="mb-4 text-sm font-semibold text-foreground">
-                          {ARTIFACT_LABELS[tipo]}
-                        </p>
-                        <div className="space-y-8">
-                          {versions.map((item) => (
-                            <div
-                              key={item.id}
-                              className="space-y-4 border-t border-border pt-6 first:border-t-0 first:pt-0"
+                      <CollapsibleSection
+                        key={tipo}
+                        title={ARTIFACT_LABELS[tipo]}
+                        meta={
+                          <>
+                            <span>versão {latest.versao}</span>
+                            <StatusPill tone={ARTIFACT_STATUS_TONE[latest.status]}>
+                              {ARTIFACT_STATUS_LABEL[latest.status]}
+                            </StatusPill>
+                          </>
+                        }
+                        // Aberto só o que pede ação: rascunho esperando revisão.
+                        defaultOpen={latest.status === "rascunho_agente"}
+                      >
+                        <ArtifactVersion tipo={tipo} item={latest} />
+                        {older.length > 0 && (
+                          <div className="mt-6 border-t border-border">
+                            <CollapsibleSection
+                              title="Versões anteriores"
+                              meta={`${older.length} ${older.length === 1 ? "versão" : "versões"}`}
                             >
-                              <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-2">
-                                  <p className="text-sm text-foreground">versão {item.versao}</p>
-                                  <StatusPill tone={ARTIFACT_STATUS_TONE[item.status]}>
-                                    {ARTIFACT_STATUS_LABEL[item.status]}
-                                  </StatusPill>
-                                </div>
-                                {item.status === "rascunho_agente" && (
-                                  <ReviewActions artifactId={item.id} />
-                                )}
+                              <div className="space-y-8">
+                                {older.map((item) => (
+                                  <div
+                                    key={item.id}
+                                    className="border-t border-border pt-6 first:border-t-0 first:pt-0"
+                                  >
+                                    <ArtifactVersion tipo={tipo} item={item} />
+                                  </div>
+                                ))}
                               </div>
-                              {item.status === "rejeitado" && item.motivo_rejeicao && (
-                                <p className="text-sm text-bad">
-                                  Motivo da rejeição: {item.motivo_rejeicao}
-                                </p>
-                              )}
-                              <ArtifactDetail tipo={tipo} conteudo={item.conteudo} />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                            </CollapsibleSection>
+                          </div>
+                        )}
+                      </CollapsibleSection>
                     );
                   })}
                   {(artifactRows ?? []).length === 0 && (
@@ -405,8 +384,8 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
                   {!notes || notes.length === 0 ? (
                     <p className="mb-6 text-sm text-muted-foreground">Nenhuma nota ainda.</p>
                   ) : (
-                    <ul className="mb-6 space-y-4">
-                      {notes.map((note) => (
+                    <ul id="notas" className="scroll-mt-6 space-y-4">
+                      {notesPage.items.map((note) => (
                         <li
                           key={note.id}
                           className="border-t border-border pt-4 first:border-t-0 first:pt-0"
@@ -427,7 +406,17 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
                       ))}
                     </ul>
                   )}
-                  <NotesForm menteeId={menteeId} etapaAtual={journey?.etapa_atual ?? null} />
+                  <Pagination
+                    page={notesPage}
+                    pathname={`/mentor/${menteeId}`}
+                    searchParams={searchParams}
+                    param="notas"
+                    anchor="notas"
+                    label="notas"
+                  />
+                  <div className="mt-6">
+                    <NotesForm menteeId={menteeId} etapaAtual={journey?.etapa_atual ?? null} />
+                  </div>
                 </CardContent>
               </Card>
 

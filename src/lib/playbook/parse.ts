@@ -205,6 +205,23 @@ export function tableOfContents(blocks: PlaybookBlock[]): TocEntry[] {
   );
 }
 
+// Divide o playbook nas suas seções numeradas, para a leitura uma seção por
+// vez. `intro` é o que vem antes da primeira seção (identificação e o resumo
+// de uma página) e acompanha a primeira.
+export function splitSections(blocks: PlaybookBlock[]): {
+  intro: PlaybookBlock[];
+  sections: PlaybookBlock[][];
+} {
+  const intro: PlaybookBlock[] = [];
+  const sections: PlaybookBlock[][] = [];
+  for (const block of blocks) {
+    if (block.type === "h2") sections.push([block]);
+    else if (sections.length === 0) intro.push(block);
+    else sections[sections.length - 1].push(block);
+  }
+  return { intro, sections };
+}
+
 export function figureIds(content: string): string[] {
   return parsePlaybook(content).flatMap((block) => (block.type === "figure" ? [block.id] : []));
 }

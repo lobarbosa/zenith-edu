@@ -1,5 +1,18 @@
 # Checklist de construção humana
 
+## 000000. Depois da paginação e das seções recolhíveis (19/12)
+
+Detalhe em `docs/ARCHITECTURE.md` §40.
+
+- [ ] **Abrir as telas com dados reais**, como mentor e como mentorado, e
+      dizer onde a seção recolhida esconde o que você queria ver de cara. Os
+      padrões foram escolhidos sem uso real: aberto só o que pede revisão;
+      Pulso e Custo recolhidos; dez por página.
+- [ ] **Playbook uma seção por vez:** conferir se a leitura ficou melhor.
+      "Ler tudo numa página" continua disponível no sumário.
+- [ ] **Política de privacidade:** segue como texto corrido. Recolher
+      trechos é decisão jurídica.
+
 ## 00000. Origem do cadastro (first-touch) — migration `0010` antes do merge (11/12)
 
 O portal passa a gravar de onde veio cada cadastro (`docs/ARCHITECTURE.md`

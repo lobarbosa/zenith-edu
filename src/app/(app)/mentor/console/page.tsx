@@ -1,3 +1,6 @@
+import { CollapsibleSection } from "@/components/collapsible-section";
+import { Pagination } from "@/components/pagination";
+import { paginate } from "@/lib/pagination";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/supabase/server";
@@ -28,7 +31,10 @@ const SINAL_TIPO_LABEL: Record<Sinal["tipo"], string> = {
 };
 const SEVERIDADE_TONE = { alta: "bad", media: "warning", baixa: "neutral" } as const;
 
-export default async function MentorConsolePage() {
+const PATH = "/mentor/console";
+
+export default async function MentorConsolePage(props: PageProps<"/mentor/console">) {
+  const searchParams = await props.searchParams;
   const user = await getAuthUser();
 
   if (!user || !isMentor(user.email)) {
@@ -51,6 +57,13 @@ export default async function MentorConsolePage() {
   ]);
   const alertas = await getAlertas(admin, custoPorMentee);
   const custoTotal = custoPorMentee.reduce((acc, c) => acc + c.custoUsd, 0);
+
+  // Quatro listas na mesma tela, cada uma com a sua página na URL: com a
+  // turma e os prospects, o Console passava de catorze telas de rolagem.
+  const leadsPage = paginate(leadsDaLp, searchParams.leads);
+  const sinaisPage = paginate(sinais, searchParams.sinais);
+  const pulsoPage = paginate(pulsoDaTurma, searchParams.pulso);
+  const custoPage = paginate(custoPorMentee, searchParams.custo);
 
   return (
     <main className="shell space-y-10 px-6 py-10">
@@ -87,7 +100,7 @@ export default async function MentorConsolePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Leads da landing page</CardTitle>
+          <CardTitle id="leads" className="scroll-mt-6">Leads da landing page</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="mb-4 text-sm text-muted-foreground">
@@ -99,9 +112,9 @@ export default async function MentorConsolePage() {
             <p className="text-sm text-muted-foreground">Nenhum lead para contato.</p>
           ) : (
             <div className="divide-y divide-border">
-              {leadsDaLp.map((lead) => (
-                <div key={lead.id} className="space-y-1 py-4 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-center gap-2">
+              {leadsPage.items.map((lead) => (
+                <details key={lead.id}>
+                  <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-2 rounded-sm py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
                     <StatusPill tone={lead.desfecho === "qualificado" ? "good" : "warning"}>
                       {lead.desfecho === "qualificado" ? "Qualificado" : "Limítrofe"}
                     </StatusPill>
@@ -113,7 +126,17 @@ export default async function MentorConsolePage() {
                         timeStyle: "short",
                       })}
                     </span>
-                  </div>
+                    <span className="text-sm font-medium text-foreground">
+                      {lead.nome ?? "Nome não informado"}
+                    </span>
+                    <span aria-hidden="true" className="ml-auto text-xs text-muted-foreground [[open]>summary>&]:hidden">
+                      Abrir
+                    </span>
+                    <span aria-hidden="true" className="ml-auto hidden text-xs text-muted-foreground [[open]>summary>&]:inline">
+                      Fechar
+                    </span>
+                  </summary>
+                  <div className="space-y-1 pb-4">
                   <p className="text-sm font-medium text-foreground">
                     {lead.nome ?? "Nome não informado"}
                     {lead.email ? (
@@ -141,23 +164,25 @@ export default async function MentorConsolePage() {
                   </p>
                   {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
                   {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}
-                </div>
+                  </div>
+                </details>
               ))}
             </div>
           )}
+          <Pagination page={leadsPage} pathname={PATH} searchParams={searchParams} param="leads" anchor="leads" label="leads" />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Sinais</CardTitle>
+          <CardTitle id="sinais" className="scroll-mt-6">Sinais</CardTitle>
         </CardHeader>
         <CardContent>
           {sinais.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhum sinal pendente.</p>
           ) : (
             <div className="divide-y divide-border">
-              {sinais.map((sinal) => (
+              {sinaisPage.items.map((sinal) => (
                 <div key={sinal.id} className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
                   <div>
                     <div className="flex items-center gap-2">
@@ -172,14 +197,13 @@ export default async function MentorConsolePage() {
               ))}
             </div>
           )}
+          <Pagination page={sinaisPage} pathname={PATH} searchParams={searchParams} param="sinais" anchor="sinais" label="sinais" />
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Pulso da turma</CardTitle>
-        </CardHeader>
+      <Card id="pulso" className="scroll-mt-6 py-2">
         <CardContent>
+          <CollapsibleSection title="Pulso da turma" meta={`${pulsoDaTurma.length} pessoas`} defaultOpen={searchParams.pulso !== undefined}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -190,7 +214,7 @@ export default async function MentorConsolePage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {pulsoDaTurma.map((p) => (
+              {pulsoPage.items.map((p) => (
                 <TableRow key={p.menteeId}>
                   <TableCell className="font-medium">{p.menteeNome}</TableCell>
                   <TableCell className="text-muted-foreground">{p.etapaAtual ?? "—"}</TableCell>
@@ -202,17 +226,17 @@ export default async function MentorConsolePage() {
               ))}
             </TableBody>
           </Table>
+          <Pagination page={pulsoPage} pathname={PATH} searchParams={searchParams} param="pulso" anchor="pulso" label="pessoas" />
+          </CollapsibleSection>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Custo</CardTitle>
-        </CardHeader>
+      <Card id="custo" className="scroll-mt-6 py-2">
         <CardContent>
+          <CollapsibleSection title="Custo" meta={`US$ ${custoTotal.toFixed(2)} no total`} defaultOpen={searchParams.custo !== undefined}>
           <Table>
             <TableBody>
-              {custoPorMentee.map((c) => (
+              {custoPage.items.map((c) => (
                 <TableRow key={c.menteeId}>
                   <TableCell>{c.menteeNome}</TableCell>
                   <TableCell className="text-right font-mono text-muted-foreground">
@@ -228,6 +252,8 @@ export default async function MentorConsolePage() {
               </TableRow>
             </TableBody>
           </Table>
+          <Pagination page={custoPage} pathname={PATH} searchParams={searchParams} param="custo" anchor="custo" label="custos" />
+          </CollapsibleSection>
         </CardContent>
       </Card>
       <Card>
