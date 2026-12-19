@@ -3329,3 +3329,194 @@ Limites: a paginação fatia a lista depois de ela vir inteira do banco — a
 tela encurta, a consulta não. Serve enquanto as listas forem de dezenas. E
 nada disso foi visto com dados reais de produção.
 
+---
+
+## 41. Stress test local com os três perfis (04/12)
+
+### 41.1 Como foi feito, e o que isso prova
+
+O app rodou em build de produção (`next build` + `next start`) numa máquina
+de 4 núcleos, contra três serviços de mentira: um Supabase (o de
+`docs/site/fake-supabase`, estendido com as regras de unicidade do schema
+real, latência por consulta e contadores), uma Anthropic (streaming e saída
+estruturada sintéticos) e uma Voyage. Nenhum token real foi gasto e a
+produção não foi tocada. O equipamento ficou fora do repositório — teste
+E2E está na lista do que não construir sem perguntar.
+
+Perfis: anônimo, prospect novo, prospect com perfil em rascunho,
+mentorado, mentorado sem consentimento e mentor. Dados: 8 mentorados (um
+com 3 mil mensagens), 3 prospects concluídos, 40 contas novas, os dez
+playbooks.
+
+**O que isso prova:** o comportamento do código da aplicação — gates,
+ordem de escritas, corridas, degradação quando um serviço falha. **O que
+não prova:** limites da Vercel e cold start, o Supabase real (RLS de
+verdade, pool de conexões, latência), os limites de taxa e o comportamento
+do modelo real, upload de anexo (não exercitado) e a interface no
+navegador (o teste fala HTTP). Os números de vazão são da máquina local e
+servem para comparar entre si, não como capacidade da produção.
+
+### 41.2 O que aguentou
+
+- **Matriz de acesso:** 18 telas e 15 rotas de API para cada um dos seis
+  perfis, mais 14 casos cruzados (mentorado no diagnóstico de outro,
+  prospect validando o próprio perfil, corpo inválido, mensagem de 200 mil
+  caracteres). Nenhum perfil alcançou o que não devia. Os casos de "sessão
+  de outra pessoa" dependem do RLS real, que aqui é imitado.
+- **Telas sob carga:** 1.200 requisições em cada nível, até 256
+  simultâneas, com os três perfis misturados: zero erro. A vazão local
+  satura perto de 100 req/s; a 32 simultâneas, p50 de 275 ms.
+- **Copiloto:** 8 mentorados com 6 turnos cada em paralelo e uma rajada de
+  80 mensagens simultâneas: todas respondidas, todas gravadas, marcador de
+  cache em todo turno.
+- **Ciclo completo:** 20 prospects novos ao mesmo tempo — identificação,
+  consentimento, oito blocos, síntese, validação, aceite, avanço de etapa,
+  primeiro turno do copiloto. Os 20 chegaram ao fim. Duplo clique em
+  validar e em avançar é barrado como desenhado (200 + 404, 200 + 409).
+- **Modelo instável:** com 30% das chamadas devolvendo 529, os 24 turnos
+  completaram — as novas tentativas do SDK absorveram, ao custo de p95 de
+  2,5 s até o primeiro byte.
+
+### 41.3 O que apareceu
+
+Em ordem de importância para a operação:
+
+1. **Síntese do perfil que falha não tem caminho de volta.** Se as três
+   tentativas falham ao fechar o bloco 8, a sessão fica concluída sem
+   perfil. O prospect vê "Aguardando validação", o roster do mentor mostra
+   "Aguardando validação" — e a fila de validação não tem nada dessa
+   pessoa. Nenhuma tela chama `POST /api/profile`, que é o único caminho de
+   recuperação (testado: funciona, quando alguém chama). O alerta do
+   Console só dispara com cinco amostras.
+2. **O custo no Console para de somar depois de mil linhas.**
+   `getCustoPorMentee` lê `agent_runs` sem limite, e a API do Supabase
+   devolve no máximo mil linhas por consulta no padrão. Cada turno do
+   copiloto grava três linhas — o teto chega com cerca de 330 turnos da
+   turma inteira. Reproduzido com o teto ligado: 1.165 linhas, custo real
+   US$ 41,89, Console US$ 40,76; a diferença só cresce. Depende da
+   configuração "Max rows" do projeto, que não foi conferida.
+3. **Voyage na conta gratuita:** com 3 requisições por minuto, 21 de 24
+   turnos saíram sem material de apoio, em silêncio. Com a Voyage sem
+   responder, cada turno espera os 6 s do prazo antes do primeiro byte
+   (6,7 s medidos).
+4. **Corrida de primeiro acesso.** `ensureMentee` e `ensureJourneyState`
+   leem e depois inserem; quando dois pedidos chegam juntos, o segundo
+   estoura a unicidade e a exceção vira 500. Dez contas novas abrindo cinco
+   telas ao mesmo tempo: 13 de 50 respostas com erro. Duplo clique em
+   "Aceitar": o segundo devolve 500 (o estado fica certo). O conserto é
+   reler em caso de conflito.
+5. **Duas abas no diagnóstico criam duas sessões.** Não há unicidade em
+   `diagnostic_sessions.mentee_id`: três aberturas simultâneas deixaram 7
+   de 10 pessoas com três sessões. Três envios simultâneos na mesma sessão
+   gravam a conversa intercalada, pulam bloco e perdem tokens na soma da
+   sessão (5.324 contra 8.632 reais — `agent_runs` guarda o certo).
+6. **Pedido em dobro de síntese ou de artefato paga Opus em dobro.** A
+   guarda "já existe rascunho" é lida antes da chamada; quatro pedidos
+   simultâneos fizeram quatro chamadas a Opus e gravaram uma versão (a
+   unicidade do banco segura a integridade).
+7. **Conversas duplicadas.** Dez primeiras mensagens simultâneas num
+   território novo abriram dez conversas para o mesmo copiloto. O histórico
+   não se perde — é lido por copiloto, não por conversa.
+8. **Modelo fora do ar:** a conexão do turno cai sem mensagem de erro no
+   corpo, a mensagem do usuário fica gravada sem resposta, e a falha não
+   entra em `agent_runs` (só no log) — o Console não enxerga taxa de falha
+   de conversa.
+9. **Enum vai como dica, não como restrição.** O `zodOutputFormat` do SDK
+   instalado (0.124.0) tira `enum` do schema e o escreve na descrição do
+   campo. `nitidez` e `confianca_do_diagnostico` não são restritos pela
+   gramática; se o modelo escrever "média", o zod recusa e a tentativa é
+   refeita. Visto no código do SDK e na requisição que ele monta, não
+   medido contra o modelo real. Alimenta o item 1.
+10. Miúdos: nota do mentor aceita 500 mil caracteres; cada tela faz de 4 a
+    6 idas ao Supabase em série (6 a 14 consultas no total), o que põe um
+    piso de 4 a 6 vezes a latência do banco em toda navegação.
+
+Nada disso foi corrigido aqui: o pedido foi o teste. Os itens 1, 2 e 4 são
+consertos pequenos e sem decisão de produto; o 5 pede migration.
+
+
+---
+
+## 42. Três correções do stress test: perfil, custo e primeiro acesso (05/12)
+
+Os itens 1, 2 e 4 da §41.3. Sem migration.
+
+### 42.1 Perfil que não foi gerado tem caminho de volta
+
+A síntese roda dentro da requisição que fecha o bloco 8, antes de a
+resposta terminar. Se as três tentativas falham — ou se a pessoa fecha a
+aba antes de ela acabar —, a sessão fica concluída sem perfil. O mesmo beco
+existia depois de uma rejeição: o rascunho saía da fila e nada gerava outro.
+
+- **O mentor passa a ver.** `profileGap` (`src/lib/mentee-status.ts`) diz o
+  que falta entre um diagnóstico concluído e um perfil revisável:
+  `gerando` (concluído há menos de dez minutos, a síntese automática pode
+  estar em curso), `nao_gerado`, `rejeitado`. No roster e na ficha, o
+  status vira "Gerando o perfil" ou "Perfil não gerado". O prospect
+  continua vendo "Aguardando validação": para ele nada muda.
+- **O mentor passa a poder gerar.** `POST /api/mentor/profile`
+  `{ menteeId }`, só para mentor, com o botão "Gerar perfil" (ou "Gerar
+  nova versão", depois de rejeição) na aba do perfil. Recusa com 409 quando
+  há rascunho na fila, quando o perfil já está validado ou dentro da janela
+  de dez minutos — gerar em paralelo à síntese automática pagaria Opus
+  duas vezes pela mesma transcrição.
+- **Regras travadas mantidas.** A rota só chama
+  `synthesizeExecutiveProfile`: o perfil nasce `rascunho_agente`, numa
+  versão nova, e nada é exibido antes da validação. Um teste trava isso.
+
+Decisão tomada aqui: o caminho de volta é do mentor, não uma nova tentativa
+automática. A chamada é a mais cara do sistema; quem decide gastá-la de novo
+é quem vai ler o resultado.
+
+O que não foi tocado: a causa. A síntese continua dentro da requisição do
+último turno, sem `maxDuration` declarado, e enum continua indo ao modelo
+como dica (§41.3, item 9).
+
+### 42.2 O custo no Console soma tudo
+
+`getCustoPorMentee` lia `agent_runs` e `diagnostic_sessions` numa consulta
+só, e a API do Supabase corta em mil linhas no padrão. Agora lê por
+`fetchAllRows` (`src/lib/supabase/fetch-all.ts`): página a página, com
+ordem estável por `id`, até vir uma página vazia. Avança pelo número de
+linhas recebidas, então funciona também se o teto do projeto for menor que
+a página pedida.
+
+Custa uma consulta a mais a cada mil linhas. Quando isso pesar, a soma
+passa para o banco (uma função SQL — pede migration).
+
+### 42.3 Primeiro acesso em paralelo
+
+`ensureMentee` e `ensureJourneyState` leem e depois inserem. Quando o insert
+perde a corrida e bate na unicidade (`23505`), relêem a linha em vez de
+lançar.
+
+Um detalhe que só o teste com o app de pé mostrou: a primeira versão da
+correção funcionava nas rotas e não nas telas. Dentro de um render de
+servidor, o Next devolve para uma leitura idêntica à anterior a resposta
+que já tinha — a releitura recebia o "não existe" da primeira consulta. A
+releitura leva `.limit(1)` para ser uma requisição diferente. O teste
+unitário, com cliente de mentira, não pegaria isso.
+
+### 42.4 Conferido
+
+`tsc`, `lint`, `build` e `npm test` (89 testes, sete novos em
+`tests/resilience.test.ts`). E os cenários da §41 repetidos no mesmo
+equipamento, contra o código corrigido:
+
+| Cenário | Antes | Depois |
+| --- | --- | --- |
+| 30 contas novas abrindo 5 telas juntas | 13 de 50 com erro (10 contas) | 0 de 150 |
+| Mentorado sem jornada abrindo 5 telas | — | 0 erro, 1 jornada |
+| Aceitar com cliques simultâneos | 500 no clique repetido | todos 200, 1 jornada por pessoa |
+| Custo com 2.120 linhas e teto de 1.000 | Console abaixo do real | US$ 47,72 nos dois |
+| Custo com teto de 400 linhas | — | US$ 47,72 |
+| Síntese falha 3× | sem saída | "Perfil não gerado" → mentor gera → rascunho v1 na fila |
+| Rascunho rejeitado | sem saída | "Gerar nova versão" → v2 em rascunho, v1 preservada |
+| Prospect ou anônimo na rota nova | — | 403 |
+
+A tela foi aberta no navegador: o aviso, o botão, o erro quando a síntese
+falha de novo e o rascunho aparecendo depois do clique.
+
+**Não conferido:** contra o Supabase real (em especial o teto de linhas do
+projeto) e contra o Opus real.
+

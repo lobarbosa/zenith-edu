@@ -50,6 +50,27 @@ select email, first_utm_source, first_utm_medium, first_utm_campaign,
 from mentees order by created_at desc limit 5;
 ```
 
+## 00000. Depois do stress test (04/12)
+
+Detalhe em `docs/ARCHITECTURE.md` §41. Nada foi corrigido; são decisões suas.
+
+- [x] **Síntese do perfil sem caminho de volta** (§41.3, item 1) —
+      *corrigido em 05/12 (§42.1): o mentor vê "Perfil não gerado" e tem o
+      botão "Gerar perfil" na ficha.*
+- [x] **Custo no Console para de somar depois de mil linhas** (item 2) —
+      *corrigido em 05/12 (§42.2): a soma lê página a página.*
+- [x] **Corrida de primeiro acesso** (item 4) — *corrigido em 05/12
+      (§42.3).*
+- [ ] **Depois do deploy das correções:** abrir Meus mentorados e conferir
+      se alguém aparece como "Perfil não gerado" — é quem ficou sem perfil
+      até hoje. Abrir a ficha e clicar em "Gerar perfil" (chama Opus).
+- [ ] **Duas sessões de diagnóstico para a mesma pessoa** (item 5) — pede
+      migration com índice único.
+- [ ] **Meio de pagamento na Voyage** — o teste mediu 21 de 24 turnos sem
+      material de apoio no limite gratuito.
+- [ ] Decidir se o equipamento do teste entra no repositório (está fora:
+      teste E2E é item da lista do que não construir sem perguntar).
+
 ## 0000. Playbooks aprofundados — falta um clique seu (04/12)
 
 Os dez playbooks foram reescritos com mais profundidade, ganharam

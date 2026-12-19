@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { menteeDisplayName, type MenteeIdentity } from "@/lib/mentees";
 
 // SPEC-SOFTWARE.md §11: painel em /mentor, "prioridade é atenção, não
@@ -135,9 +136,26 @@ export async function getCustoPorMentee(
   if (mentees.length === 0) return [];
   const menteeIds = mentees.map((m) => m.id);
 
-  const [{ data: runs }, { data: sessions }] = await Promise.all([
-    admin.from("agent_runs").select("mentee_id, custo_usd").in("mentee_id", menteeIds),
-    admin.from("diagnostic_sessions").select("mentee_id, custo_usd").in("mentee_id", menteeIds),
+  // As duas tabelas só crescem; lidas sem paginar, a soma parava no teto de
+  // linhas da API e o custo exibido ficava abaixo do real.
+  type CustoRow = { mentee_id: string | null; custo_usd: number | string | null };
+  const [runs, sessions] = await Promise.all([
+    fetchAllRows<CustoRow>((from, to) =>
+      admin
+        .from("agent_runs")
+        .select("mentee_id, custo_usd")
+        .in("mentee_id", menteeIds)
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllRows<CustoRow>((from, to) =>
+      admin
+        .from("diagnostic_sessions")
+        .select("mentee_id, custo_usd")
+        .in("mentee_id", menteeIds)
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
   ]);
 
   const totals = new Map<string, number>();
@@ -145,8 +163,8 @@ export async function getCustoPorMentee(
     if (!menteeId || valor == null) return;
     totals.set(menteeId, (totals.get(menteeId) ?? 0) + Number(valor));
   }
-  for (const r of runs ?? []) add(r.mentee_id, r.custo_usd);
-  for (const s of sessions ?? []) add(s.mentee_id, s.custo_usd);
+  for (const r of runs) add(r.mentee_id, r.custo_usd);
+  for (const s of sessions) add(s.mentee_id, s.custo_usd);
 
   return mentees
     .map((m) => ({ menteeId: m.id, menteeNome: menteeDisplayName(m), custoUsd: totals.get(m.id) ?? 0 }))
