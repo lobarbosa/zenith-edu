@@ -69,9 +69,11 @@ testes seus. Custa zero e mostra onde as pessoas travam.
 
 ## 6. Mídia: teto e regra de parada
 
-- Enquanto o aviso por e-mail não estiver ligado e testado, mantenha o gasto no mínimo.
-- Defina `[preencher]` o orçamento diário. Sugestão do conselho: o menor que ainda entregue
-  (R$ 10 por dia) até haver lead real.
+- Hoje o orçamento é de **R$ 25 por dia em cada conjunto, R$ 50 por dia no total** (em 4 dias,
+  de 16 a 19/12, foram R$ 157). Neste ritmo a regra de parada abaixo estoura em poucos dias.
+- Enquanto o aviso por e-mail não estiver ligado e testado, o conselho recomenda o gasto
+  mínimo. Defina `[preencher]` o orçamento diário; uma sugestão é R$ 10 a 20 por dia no total
+  até haver lead real.
 - **Regra de parada:** R$ 300 gastos sem nenhum lead qualificado de verdade, pare e revise
   oferta, público e criativo antes de gastar mais.
 - Qualificado é quem a conversa classifica como `qualificado` **e** responde à sua primeira
