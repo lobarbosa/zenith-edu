@@ -16,6 +16,7 @@ import {
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { ensureMentee, isUniqueViolation } from "@/lib/mentees";
 import { ensureJourneyState } from "@/lib/agents/journey";
+import { getOrCreateDiagnosticSession } from "@/lib/diagnostic-sessions";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
@@ -102,6 +103,7 @@ function clienteQuePerdeACorrida(linha: Record<string, unknown>) {
   const query = {
     select: () => query,
     eq: () => query,
+    order: () => query,
     limit: () => {
       chamadas.push("limit");
       return query;
@@ -134,6 +136,18 @@ test("primeiro acesso: perder a corrida de criação devolve a linha, não um er
   const jornada = { id: "j1", etapa_atual: "FIND", mes: 1, etapas_liberadas: ["FIND"], proximo_encontro: null };
   const b = clienteQuePerdeACorrida(jornada);
   assert.deepEqual(await ensureJourneyState(b.client, "m1"), jornada);
+
+  // Sessão do diagnóstico: o índice único de 0013 faz a segunda abertura
+  // simultânea perder, e quem perde relê a sessão da outra.
+  const sessao = { id: "s1", status: "em_andamento" as const, current_block: 1 };
+  const c = clienteQuePerdeACorrida(sessao);
+  assert.deepEqual(await getOrCreateDiagnosticSession(c.client, "m1"), sessao);
+});
+
+test("diagnóstico: a migration 0013 cria o índice único e não apaga conversa", () => {
+  const sql = read("supabase/migrations/0013_sessao_diagnostico_unica.sql");
+  assert.match(sql, /create unique index[\s\S]*on diagnostic_sessions \(mentee_id\)/);
+  assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /\bdelete\b|\btruncate\b/i);
 });
 
 test("primeiro acesso: outro erro de banco continua sendo erro", async () => {
