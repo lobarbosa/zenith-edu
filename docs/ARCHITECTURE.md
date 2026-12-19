@@ -4243,3 +4243,33 @@ Decisões do Leo, 18 e 19/12, aplicadas nesta rodada:
   de R$ 800, ou R$ 8.640 no Pix à vista (10% de desconto). Turmas seguintes voltam a R$ 12.000.
   **Preço nunca é público:** só aparece na conversa comercial, depois do Diagnostic, pelo mentor.
   Conferido: o valor não aparece na LP, no prompt do agente nem nas telas públicas.
+
+
+---
+
+## 61. Agenda do Executive Diagnostic e status do funil do lead (19/12)
+
+Decisões do Leo de 19/12, executadas nesta rodada:
+
+- **Agenda.** `LP_LINK_AGENDAMENTO` gravada em produção com `https://calendly.com/lbarbosabusiness`
+  (variável criada via Vercel; deploy refeito para ela valer). No fim da conversa do qualificado
+  aparece o botão **Agendar o Executive Diagnostic™**, e o prazo de 24 horas úteis continua
+  visível como apoio. Conferido em produção com conversa de qualificado (`FIM_LINKS_AGENDA` com o
+  link do Calendly; `FIM_24H` verdadeiro; nenhum WhatsApp).
+- **Variável `LP_CONTATO_WHATSAPP`.** O código já não a lê (§60). **Não consegui removê-la:** as
+  ferramentas de Vercel disponíveis nesta sessão criam e editam variáveis, mas não apagam. A
+  remoção continua pendente, no painel da Vercel (Settings, Environment Variables), e não afeta
+  nada enquanto estiver lá.
+- **Status do funil do lead.** Migration `0018_lp_leads_funil.sql`: colunas `funil_status` e
+  `funil_em`, com check (agendado, realizado, proposta, fechado). Só aditiva, aplicada em produção
+  antes do merge e conferida (2 colunas, 1 check, RLS ligado, 0 políticas). Rota
+  `POST /api/mentor/leads/funil` (só mentor). Seletor no card do Console, com "Limpar". Rótulos em
+  `src/lib/lp-agent/funil.ts`, módulo puro, usado pela página do servidor e pelo componente.
+  Separado de `decisao`: a triagem é "convidado / não seguir"; o funil é o acompanhamento de quem
+  já está em conversa.
+- **Lição da própria rodada.** Um rótulo ficou exportado de componente `"use client"` e a página
+  do servidor o usava: é o erro da varredura §3 do `review-system`. Movido para o módulo puro
+  antes do commit.
+- **Testes:** 184 passando, com novos para o validador do funil. Lint sem erros, tipos e build ok.
+- **Fora desta rodada:** o link de agenda ainda não é usado para registrar agendamentos
+  automaticamente (o Calendly não é integrado); o status é marcado pelo mentor à mão.

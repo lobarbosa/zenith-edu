@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { FunilStatus } from "./funil";
 
 // Leads do agente da LP para o Console do mentor. lp_leads não tem policy:
 // só se lê com o client admin, e só depois da guarda de mentor na página.
@@ -24,6 +25,7 @@ export type LeadDaLp = {
   tratadoEm: string | null;
   decisao: "convidado" | "nao_seguir" | null;
   decisaoMotivo: string | null;
+  funilStatus: FunilStatus | null;
 };
 
 const LIMITE = 30;
@@ -32,7 +34,7 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
   const { data } = await admin
     .from("lp_leads")
     .select(
-      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, motivo_resumo, tratado_em, decisao, decisao_motivo"
+      "id, criado_em, desfecho, revisar_manual, nome, email, cargo, anos_especialidade, proxima_cadeira, lidera_pessoas, numero_pessoas, trava, motivo_resumo, tratado_em, decisao, decisao_motivo, funil_status"
     )
     .in("desfecho", ["qualificado", "limitrofe"])
     // Quem ainda não foi tratado vem primeiro; dentro de cada grupo, o mais recente.
@@ -57,5 +59,6 @@ export async function getLeadsDaLp(admin: SupabaseClient): Promise<LeadDaLp[]> {
     tratadoEm: row.tratado_em as string | null,
     decisao: (row.decisao as LeadDaLp["decisao"]) ?? null,
     decisaoMotivo: row.decisao_motivo as string | null,
+    funilStatus: (row.funil_status as FunilStatus | null) ?? null,
   }));
 }

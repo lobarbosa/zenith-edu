@@ -25,6 +25,8 @@ import { SinalActions } from "../sinal-actions";
 import { MENTEE_IDENTITY_COLUMNS } from "@/lib/mentees";
 import { getLeadsDaLp } from "@/lib/lp-agent/leads";
 import { LeadDecisao } from "./lead-decisao";
+import { LeadFunil } from "./lead-funil";
+import { FUNIL_ROTULO } from "@/lib/lp-agent/funil";
 
 const PATH = "/mentor/console";
 
@@ -119,6 +121,11 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                     {lead.decisao === "convidado" && <StatusPill tone="good">Convidado</StatusPill>}
                     {lead.decisao === "nao_seguir" && <StatusPill tone="neutral">Não seguir</StatusPill>}
                     {lead.tratadoEm && !lead.decisao && <StatusPill tone="neutral">Tratado</StatusPill>}
+                    {lead.funilStatus && (
+                      <StatusPill tone={lead.funilStatus === "fechado" ? "good" : "neutral"}>
+                        {FUNIL_ROTULO[lead.funilStatus]}
+                      </StatusPill>
+                    )}
                     <span className="text-xs text-muted-foreground">
                       {new Date(lead.criadoEm).toLocaleString("pt-BR", {
                         timeZone: "America/Sao_Paulo",
@@ -162,6 +169,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                   {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
                   {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}
                   <LeadDecisao leadId={lead.id} decisao={lead.decisao} motivo={lead.decisaoMotivo} />
+                  <LeadFunil leadId={lead.id} status={lead.funilStatus} />
                   </div>
                 </details>
               ))}
