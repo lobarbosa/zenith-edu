@@ -69,9 +69,11 @@ test("playbook: documento sem seção numerada fica inteiro na introdução", ()
 test("as telas longas do mentor paginam e recolhem", () => {
   const read = (f: string) => readFileSync(path.join(ROOT, f), "utf8");
   const console_ = read("src/app/(app)/mentor/console/page.tsx");
-  for (const lista of ["leadsPage", "sinaisPage", "pulsoPage", "custoPage"]) {
+  for (const lista of ["leadsPage", "sinaisPage", "custoPage"]) {
     assert.ok(console_.includes(`${lista}.items.map(`), `${lista} não está paginada`);
   }
+  // O pulso entrega a página ao componente que desenha a lista.
+  assert.ok(console_.includes("<PulsoLista itens={pulsoPage.items}"), "pulsoPage não está paginada");
   assert.ok(read("src/app/(app)/mentor/page.tsx").includes("rosterPage.items"));
   const ficha = read("src/app/(app)/mentor/[menteeId]/page.tsx");
   assert.ok(ficha.includes("notesPage.items.map("));

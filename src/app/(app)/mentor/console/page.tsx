@@ -7,30 +7,24 @@ import { getAuthUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMentor } from "@/lib/mentor";
 import { StatusPill } from "@/components/status-pill";
+import { PulsoLista, PulsoResumo } from "@/components/pulso-lista";
+import { SinalIcone, SinalSeveridadePill, SINAL_TIPO_LABEL } from "@/components/sinal-visual";
+import { Button } from "@/components/ui/button";
+import { IconArrowRight } from "@/components/icons";
 import { SyncPlaybooksButton } from "./sync-playbooks-button";
 import { StatTile } from "@/components/stat-tile";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Table, TableBody, TableRow, TableCell } from "@/components/ui/table";
 import {
   getSinaisNaoLidos,
   getPulsoDaTurma,
   getCustoPorMentee,
   getAlertas,
-  type Sinal,
 } from "@/lib/mentor-console";
 import { SinalActions } from "../sinal-actions";
 import { MENTEE_IDENTITY_COLUMNS } from "@/lib/mentees";
 import { getLeadsDaLp } from "@/lib/lp-agent/leads";
 import { LeadDecisao } from "./lead-decisao";
-
-const SINAL_TIPO_LABEL: Record<Sinal["tipo"], string> = {
-  contradicao: "Contradição",
-  resistencia: "Resistência",
-  risco: "Risco",
-  avanco: "Avanço",
-  fora_de_escopo: "Fora de escopo",
-};
-const SEVERIDADE_TONE = { alta: "bad", media: "warning", baixa: "neutral" } as const;
 
 const PATH = "/mentor/console";
 
@@ -185,21 +179,37 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
           {sinais.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhum sinal pendente.</p>
           ) : (
-            <div className="divide-y divide-border">
+            <ul className="divide-y divide-border">
               {sinaisPage.items.map((sinal) => (
-                <div key={sinal.id} className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <StatusPill tone={SEVERIDADE_TONE[sinal.severidade]}>{sinal.severidade}</StatusPill>
-                      <span className="text-xs text-muted-foreground">{SINAL_TIPO_LABEL[sinal.tipo]}</span>
+                <li key={sinal.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:gap-4">
+                  <SinalIcone tipo={sinal.tipo} severidade={sinal.severidade} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-foreground">{SINAL_TIPO_LABEL[sinal.tipo]}</span>
+                      <SinalSeveridadePill severidade={sinal.severidade} />
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(sinal.criadoEm).toLocaleDateString("pt-BR", {
+                          timeZone: "America/Sao_Paulo",
+                          day: "2-digit",
+                          month: "short",
+                        })}
+                      </span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-foreground">{sinal.menteeNome}</p>
-                    <p className="text-sm text-muted-foreground">{sinal.descricao}</p>
+                    <p className="mt-1 text-sm text-foreground">{sinal.menteeNome}</p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{sinal.descricao}</p>
                   </div>
-                  <SinalActions flagId={sinal.id} />
-                </div>
+                  <div className="flex flex-none flex-wrap items-center gap-2">
+                    <Button asChild size="sm">
+                      <Link href={`/mentor/${sinal.menteeId}?tab=notas&sinal=${sinal.id}#tratar-sinal`}>
+                        Tratar na ficha
+                        <IconArrowRight className="size-4" />
+                      </Link>
+                    </Button>
+                    <SinalActions flagId={sinal.id} />
+                  </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
           <Pagination page={sinaisPage} pathname={PATH} searchParams={searchParams} param="sinais" anchor="sinais" label="sinais" />
         </CardContent>
@@ -208,28 +218,8 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
       <Card id="pulso" className="scroll-mt-6 py-2">
         <CardContent>
           <CollapsibleSection title="Pulso da turma" meta={`${pulsoDaTurma.length} pessoas`} defaultOpen={searchParams.pulso !== undefined}>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Pessoa</TableHead>
-                <TableHead>Etapa</TableHead>
-                <TableHead>Atividade</TableHead>
-                <TableHead>Artefatos</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pulsoPage.items.map((p) => (
-                <TableRow key={p.menteeId}>
-                  <TableCell className="font-medium">{p.menteeNome}</TableCell>
-                  <TableCell className="text-muted-foreground">{p.etapaAtual ?? "—"}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {p.diasSemAtividade === null ? "sem atividade" : `${p.diasSemAtividade}d sem atividade`}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{p.artefatosConcluidos}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <PulsoResumo itens={pulsoDaTurma} />
+          <PulsoLista itens={pulsoPage.items} />
           <Pagination page={pulsoPage} pathname={PATH} searchParams={searchParams} param="pulso" anchor="pulso" label="pessoas" />
           </CollapsibleSection>
         </CardContent>

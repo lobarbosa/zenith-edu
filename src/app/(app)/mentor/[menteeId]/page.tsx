@@ -30,6 +30,15 @@ import { AcceptButton } from "./accept-button";
 import { GenerateProfileButton } from "./generate-profile-button";
 import { menteeDisplayName, menteeSubtitle } from "@/lib/mentees";
 import { NotesForm } from "./notes-form";
+import { SinalActions } from "../sinal-actions";
+import {
+  SinalIcone,
+  SinalSeveridadePill,
+  SINAL_TIPO_LABEL,
+  SEVERIDADE_LABEL,
+  type SinalSeveridade,
+  type SinalTipo,
+} from "@/components/sinal-visual";
 
 function formatBytes(value: number) {
   if (value < 1024) return `${value} B`;
@@ -92,6 +101,18 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
   if (!mentee) {
     notFound();
   }
+
+  // Vem do botão «Tratar na ficha» dos Sinais do Console. Só vale para um
+  // sinal desta pessoa; qualquer outro id é ignorado.
+  const sinalParam = typeof searchParams.sinal === "string" ? searchParams.sinal : null;
+  const { data: sinalRow } = sinalParam
+    ? await admin
+        .from("mentor_flags")
+        .select("id, tipo, severidade, descricao, criado_em, lido")
+        .eq("id", sinalParam)
+        .eq("mentee_id", menteeId)
+        .maybeSingle()
+    : { data: null };
 
   const aceito = mentee.papel !== "prospect";
   const turma = (Array.isArray(mentee.cohorts) ? mentee.cohorts[0] : mentee.cohorts)?.nome ?? null;
@@ -411,6 +432,33 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
 
           {tab === "notas" && (
             <>
+              {sinalRow && (
+                <Card id="tratar-sinal" className="scroll-mt-6 border-primary/40">
+                  <CardHeader>
+                    <CardTitle>Sinal para tratar</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+                      <SinalIcone tipo={sinalRow.tipo as SinalTipo} severidade={sinalRow.severidade as SinalSeveridade} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-foreground">
+                            {SINAL_TIPO_LABEL[sinalRow.tipo as SinalTipo]}
+                          </span>
+                          <SinalSeveridadePill severidade={sinalRow.severidade as SinalSeveridade} />
+                          {sinalRow.lido && <StatusPill tone="neutral">Já lido</StatusPill>}
+                        </div>
+                        <p className="mt-1 text-sm text-foreground">{sinalRow.descricao as string}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Registrado em {formatDate(sinalRow.criado_em as string)}. Escreva abaixo o que você vai fazer
+                          com isso; a nota fica no registro desta pessoa.
+                        </p>
+                      </div>
+                      {!sinalRow.lido && <SinalActions flagId={sinalRow.id as string} />}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
               <Card>
                 <CardHeader>
                   <CardTitle>Notas</CardTitle>
@@ -450,7 +498,18 @@ export default async function MenteeDetailPage(props: PageProps<"/mentor/[mentee
                     label="notas"
                   />
                   <div className="mt-6">
-                    <NotesForm menteeId={menteeId} etapaAtual={journey?.etapa_atual ?? null} />
+                    <NotesForm
+                      menteeId={menteeId}
+                      etapaAtual={journey?.etapa_atual ?? null}
+                      sinal={
+                        sinalRow && !sinalRow.lido
+                          ? {
+                              id: sinalRow.id as string,
+                              textoInicial: `Sinal (${SINAL_TIPO_LABEL[sinalRow.tipo as SinalTipo]}, severidade ${SEVERIDADE_LABEL[sinalRow.severidade as SinalSeveridade].toLowerCase()}): ${sinalRow.descricao}\n\nTratamento: `,
+                            }
+                          : null
+                      }
+                    />
                   </div>
                 </CardContent>
               </Card>

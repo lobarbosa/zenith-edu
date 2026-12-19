@@ -6,9 +6,22 @@ import { Button } from "@/components/ui/button";
 
 const ETAPAS = ["FIND", "UNDERSTAND", "CREATE", "LEAD", "INFLUENCE", "MOVE"];
 
-export function NotesForm({ menteeId, etapaAtual }: { menteeId: string; etapaAtual: string | null }) {
+export type SinalParaNota = { id: string; textoInicial: string };
+
+// Com `sinal`, a nota nasce do sinal que o mentor veio tratar: o texto já traz
+// o que o agente registrou, e salvar a nota pode marcar o sinal como lido.
+export function NotesForm({
+  menteeId,
+  etapaAtual,
+  sinal = null,
+}: {
+  menteeId: string;
+  etapaAtual: string | null;
+  sinal?: SinalParaNota | null;
+}) {
   const router = useRouter();
-  const [conteudo, setConteudo] = useState("");
+  const [conteudo, setConteudo] = useState(sinal?.textoInicial ?? "");
+  const [marcarLido, setMarcarLido] = useState(true);
   const [etapa, setEtapa] = useState(etapaAtual ?? ETAPAS[0]);
   const [visivelAoMentorado, setVisivelAoMentorado] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,6 +43,13 @@ export function NotesForm({ menteeId, etapaAtual }: { menteeId: string; etapaAtu
     });
 
     if (response.ok) {
+      if (sinal && marcarLido) {
+        await fetch("/api/mentor/flags", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ flagId: sinal.id }),
+        }).catch(() => null);
+      }
       setConteudo("");
       setVisivelAoMentorado(false);
       router.refresh();
@@ -46,7 +66,7 @@ export function NotesForm({ menteeId, etapaAtual }: { menteeId: string; etapaAtu
       <textarea
         value={conteudo}
         onChange={(event) => setConteudo(event.target.value)}
-        placeholder="Nota após o encontro..."
+        placeholder={sinal ? "O que você fez ou vai fazer sobre este sinal..." : "Nota após o encontro..."}
         rows={3}
         disabled={isSubmitting}
         className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -73,6 +93,17 @@ export function NotesForm({ menteeId, etapaAtual }: { menteeId: string; etapaAtu
           />
           Visível ao mentorado
         </label>
+        {sinal && (
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={marcarLido}
+              onChange={(event) => setMarcarLido(event.target.checked)}
+              disabled={isSubmitting}
+            />
+            Marcar o sinal como lido ao salvar
+          </label>
+        )}
         <Button type="submit" size="sm" disabled={isSubmitting}>
           {isSubmitting ? "Salvando..." : "Salvar nota"}
         </Button>
