@@ -3927,3 +3927,33 @@ critério reprovar o público do programa.
 
 As linhas de teste (marcadas `teste_interno`) foram apagadas; o gasto do dia ficou.
 
+
+---
+
+## 52. Menos de 8 anos de especialidade vai para revisão do mentor (19/12)
+
+Decisão do dono, sobre a pendência do §51: quem é compatível em tudo (próxima cadeira
+definida, lidera pessoas ou decide sobre negócio, produto ou arquitetura, trava clara),
+mas tem menos de 8 anos de especialidade, deixa de ser `nao_momento` e passa a ser
+**`limitrofe`**. O corte de 8 anos para o desfecho `qualificado` continua.
+
+- **Prompt:** nova definição de "limítrofe por tempo de especialidade", com a ressalva de que
+  quem decide é o mentor e de que a pessoa nunca é informada de estar acima ou abaixo de um
+  mínimo (consistente com o §51). O passo 6 (nome e e-mail) vale também para esse caso,
+  porque o mentor precisa de como retornar. A mensagem de encerramento é própria e **não
+  promete prazo nem retorno**: "um mentor vai olhar o seu caso com atenção. Se fizer
+  sentido, a mentoria entra em contato pelo e-mail informado". Sem e-mail, orienta a
+  escrever para o contato.
+- **Já era assim no resto:** `limitrofe` sempre vai para revisão manual
+  (`precisaRevisaoManual`), aparece no Console com a marca "Revisar", e não recebe o link
+  de contato (só o qualificado recebe). Não há e-mail de aviso: o Console é o registro.
+- **Console:** o texto do cartão diz que qualificados têm retorno em até 24 horas úteis e
+  que, nos limítrofes, quem decide se entra em contato é o mentor.
+- **Texto novo, aprovado por decisão do dono:** a mensagem de encerramento do limítrofe.
+
+**Conferido** em teste (a definição, a mensagem sem prazo, o passo 6, a revisão manual, a
+listagem no Console e o link só para o qualificado). **Não conferido com o modelo real**: o
+teste é uma conversa com menos de 8 anos de especialidade, que deve terminar em `limitrofe`
+com a mensagem nova e sem comentar o critério. O prompt é mais longo e o modelo pode ainda
+escolher `nao_momento`; nesse caso, a conversa fica em `lp_leads` e não aparece no Console.
+

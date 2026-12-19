@@ -448,3 +448,23 @@ test("prompt: os critérios de qualificação não podem ser comentados com o vi
     assert.match(LP_SYSTEM_PROMPT, limite);
   }
 });
+
+test("limítrofe: menos de 8 anos de especialidade vai para revisão do mentor, sem dizer isso à pessoa", () => {
+  assert.match(LP_SYSTEM_PROMPT, /Limítrofe por tempo de especialidade, desfecho "limitrofe"/);
+  assert.match(LP_SYSTEM_PROMPT, /menos de 8 anos de especialidade\. Quem decide esse caso é o mentor/);
+  assert.match(LP_SYSTEM_PROMPT, /ou ficar em limítrofe por tempo de especialidade, peça nome e e-mail/);
+  const encerramento = LP_SYSTEM_PROMPT.slice(LP_SYSTEM_PROMPT.indexOf("MENSAGEM DE ENCERRAMENTO"), LP_SYSTEM_PROMPT.indexOf("NOTAS DE OPERAÇÃO"));
+  assert.match(encerramento, /- Limítrofe: "Pelo que você descreveu, um mentor vai olhar o seu caso com atenção/);
+  assert.equal(/em até 24 horas/.test(encerramento), false, "a mensagem do limítrofe não promete prazo");
+  assert.match(LP_FULL_SYSTEM_PROMPT, /se qualifica ou fica em limítrofe por tempo de especialidade, o último turno vem depois do passo 6/);
+});
+
+test("limítrofe: sempre vai para revisão manual e aparece no Console, sem link de contato ao visitante", () => {
+  const q = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho":"limitrofe","cargo":"Desenvolvedor sênior","anos_especialidade":"5"}<</QUAL>>').qualificacao;
+  assert.equal(q?.desfecho, "limitrofe");
+  assert.equal(q ? precisaRevisaoManual(q) : false, true);
+  const rota = readFileSync(path.join(ROOT, "src/app/api/lp-agent/route.ts"), "utf8");
+  assert.match(rota, /contato: qualificado \? contatoPublico\(\) : null/, "só o qualificado recebe o link de contato");
+  const leads = readFileSync(path.join(ROOT, "src/lib/lp-agent/leads.ts"), "utf8");
+  assert.match(leads, /\.in\("desfecho", \["qualificado", "limitrofe"\]\)/, "o Console lista os limítrofes");
+});

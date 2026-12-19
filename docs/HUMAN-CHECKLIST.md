@@ -2,6 +2,8 @@
 
 ## 00000000. Agente da LP ligado (19/12)
 
+Menos de 8 anos de especialidade agora vai para `limitrofe`, que aparece no Console para o mentor decidir (§52). Vale uma conversa de teste com 5 anos de experiência para conferir.
+
 Detalhe em `docs/ARCHITECTURE.md` §50. O agente está ligado em produção. Falta o que só se
 prova ao vivo:
 
