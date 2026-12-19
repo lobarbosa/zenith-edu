@@ -1,5 +1,21 @@
 # Checklist de construção humana
 
+## 00000000. Agente da LP ligado (19/12)
+
+Detalhe em `docs/ARCHITECTURE.md` §50. O agente está ligado em produção. Falta o que só se
+prova ao vivo:
+
+- [ ] **Fazer duas conversas de ponta a ponta** em `/conversa` (use `?utm_source=teste_interno`):
+      uma como qualificado e uma como fora do perfil. Me avise e eu confiro os leads, o
+      gasto e a transcrição no banco, e apago as linhas de teste
+- [ ] **Revisão jurídica** do aviso e da seção da `/privacidade` (aprovados por você, não por advogado)
+- [ ] **Cumprir o pedido de revisão por uma pessoa** quando chegar e-mail: ler a conversa em `lp_leads`
+- [ ] **`LP_CONTATO_WHATSAPP` ou `LP_LINK_AGENDAMENTO`** na Vercel (sem eles, o qualificado
+      recebe só o aviso de contato por e-mail)
+- [ ] **Tratar os leads** no Console e marcar "Já tratei": retorno prometido em até 24 horas úteis
+- [ ] **Definir o limite de aceitação da métrica** (§50) e olhar depois de 30 dias
+- [ ] Para desligar: apagar `LP_AGENTE_ATIVO` na Vercel e refazer o deploy
+
 ## 0000000. CTA e tags da landing page (19/12)
 
 Detalhe em `docs/ARCHITECTURE.md` §44. O banner de cookies deixou de cobrir a

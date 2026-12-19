@@ -51,6 +51,34 @@ export default function PrivacidadePage() {
 
         <section className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
+            Assistente de qualificação do site
+          </h2>
+          <p>
+            Na página do programa, quem conversa com você é um assistente de inteligência
+            artificial, antes de qualquer cadastro. Com o seu aceite, registramos as respostas da
+            conversa (cargo, tempo de atuação, próxima cadeira, liderança e a principal trava
+            profissional) e, se você aceitar agendar, o seu nome e e-mail. Usamos esses dados para
+            avaliar se o Executive Diagnostic faz sentido para você e para agendar a conversa.
+            Se você falar de saúde, assédio, conflito de trabalho ou questão jurídica, a conversa
+            é encerrada e o conteúdo não é guardado.
+          </p>
+          <p>
+            Para gerar as respostas, o que você escreve é enviado ao provedor do modelo de
+            linguagem, a Anthropic, nos Estados Unidos, o que configura transferência
+            internacional de dados. Guardamos apenas um código irreversível derivado do seu
+            endereço de rede, por até 7 dias, para limitar abuso.
+          </p>
+          <p>
+            Conversas de quem não se qualifica são apagadas automaticamente em até 90 dias.
+            Conversas de quem se qualifica ficam enquanto houver relação com o programa. O
+            assistente classifica a conversa, mas essa classificação não é a decisão final: se
+            você não for encaminhado ao agendamento e quiser que uma pessoa da equipe reveja o
+            resultado, escreva para contato@tshapedexecutive.com.br.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wide text-primary">
             Cookies e armazenamento no seu navegador
           </h2>
           <p>
@@ -68,7 +96,7 @@ export default function PrivacidadePage() {
           <p>
             Dados operacionais: execução de contrato. Dados sensíveis compartilhados na conversa:
             consentimento explícito antes do primeiro diagnóstico, revogável com a exclusão da
-            conta. Cookies de medição: consentimento. Registro da origem da visita: legítimo
+            conta. Conversa com o assistente de qualificação: consentimento, dado antes da conversa. Cookies de medição: consentimento. Registro da origem da visita: legítimo
             interesse de saber quais canais trazem pessoas ao programa.
           </p>
         </section>
@@ -114,7 +142,7 @@ export default function PrivacidadePage() {
           <p>
             Dados da conta retidos enquanto a conta estiver ativa; após solicitação de exclusão,
             apagados em até 30 dias. Origem no navegador expira em até 180 dias; cookie do portal
-            em até 7 dias.
+            em até 7 dias. As conversas do assistente de qualificação seguem os prazos descritos acima.
           </p>
         </section>
 
