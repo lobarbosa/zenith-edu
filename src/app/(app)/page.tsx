@@ -7,6 +7,8 @@ import { isInProgram } from "@/lib/mentee-access";
 import { menteeStatus } from "@/lib/mentee-status";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ContinuarConversa } from "@/components/continuar-conversa";
+import { getUltimaConversa } from "@/lib/agents/ultima-conversa";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -14,6 +16,7 @@ export default async function HomePage() {
 
   const mentor = isMentor(user?.email);
   const cta = mentor ? null : await menteeCta(supabase, user!);
+  const continuar = mentor ? null : await menteeContinuar(supabase, user!);
 
   return (
     <main className="flex flex-1 items-center justify-center px-6">
@@ -33,6 +36,8 @@ export default async function HomePage() {
           ) : (
             cta
           )}
+
+          {continuar && <ContinuarConversa conversa={continuar} />}
         </CardContent>
       </Card>
     </main>
@@ -111,4 +116,12 @@ async function menteeCta(supabase: SupabaseClient, user: User) {
       </Link>
     </Button>
   );
+}
+
+// O cartão de continuar só aparece para quem está no programa: o copiloto é
+// liberado depois do aceite, e a página /copiloto recusa quem não foi aceito.
+async function menteeContinuar(supabase: SupabaseClient, user: User) {
+  const mentee = await ensureMenteeComOrigem(supabase, user);
+  if (!isInProgram(mentee)) return null;
+  return getUltimaConversa(supabase, mentee.id);
 }
