@@ -142,7 +142,9 @@ export async function POST(request: Request) {
     return Response.json({ erro: "Não consegui registrar a conversa. Tente de novo." }, { status: 500 });
   }
 
-  // Um aviso por sessão: reenvio da mesma conversa não gera outro e-mail.
+  // O registro em lp_leads é o aviso: o mentor vê os leads no Console
+  // (/mentor/console). O e-mail é um extra opcional, só quando o provedor
+  // estiver configurado; um por sessão.
   if (qualificado && !existente?.notificado_em) {
     const enviado = await avisarLeoSobreQualificado({ ...q, sessionId });
     if (enviado) {
@@ -150,8 +152,6 @@ export async function POST(request: Request) {
         .from("lp_leads")
         .update({ notificado_em: new Date().toISOString() })
         .eq("session_id", sessionId);
-    } else {
-      console.warn(JSON.stringify({ evento: "lp_agent_lead_sem_aviso", sessionId }));
     }
   }
 
@@ -160,5 +160,7 @@ export async function POST(request: Request) {
     encerrado: true,
     desfecho: q.desfecho,
     contato: qualificado ? contatoPublico() : null,
+    // Sem e-mail não há como a mentoria retornar: a tela orienta o visitante.
+    temEmail: Boolean(q.email),
   });
 }

@@ -1,12 +1,9 @@
 import type { Qualificacao } from "./qualificacao";
 
-// Aviso ao Leo para desfecho "qualificado". O canal é decisão pendente: não há
-// provedor de e-mail no repositório. Enquanto RESEND_API_KEY, LP_AVISO_PARA e
-// LP_AVISO_DE não estiverem definidos, a função devolve false e o lead fica
-// gravado com notificado_em nulo.
-//
-// WhatsApp não está aqui: não há integração disponível no repositório. O
-// visitante recebe o contato direto (LP_CONTATO_WHATSAPP) na própria conversa.
+// E-mail OPCIONAL para desfecho "qualificado". Decisão de 19/12/2026: o aviso
+// oficial é o registro em lp_leads, lido no Console do mentor. Este envio só
+// acontece se RESEND_API_KEY, LP_AVISO_PARA e LP_AVISO_DE existirem; sem
+// eles, devolve false e nada falha.
 
 export type LeadParaAviso = Qualificacao & { sessionId: string };
 

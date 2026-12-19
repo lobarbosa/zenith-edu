@@ -256,7 +256,9 @@
               });
               log.appendChild(link);
             } else if (resposta.desfecho === "qualificado") {
-              adicionar("agente", "A mentoria entra em contato pelo e-mail informado, em até 24 horas úteis.");
+              adicionar("agente", resposta.temEmail
+                ? "A mentoria entra em contato pelo e-mail informado, em até 24 horas úteis."
+                : "Para a mentoria retornar, escreva para contato@tshapedexecutive.com.br.");
             }
             log.scrollTop = log.scrollHeight;
           }

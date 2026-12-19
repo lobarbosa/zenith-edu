@@ -577,8 +577,9 @@ migrations regularizado (0001–0010 registradas).
 
 **Antes de ligar em produção**
 
-- [ ] `RESEND_API_KEY`, `LP_AVISO_PARA`, `LP_AVISO_DE` e um lead de teste
-      chegando no e-mail
+- [ ] Abrir `/mentor/console` como mentor e conferir o cartão "Leads da
+      landing page" com um lead de teste (o registro é o aviso; e-mail é
+      opcional)
 - [ ] `LP_CONTATO_WHATSAPP` ou `LP_LINK_AGENDAMENTO`
 - [ ] Texto do agente na política de privacidade do portal
 - [ ] Evento de conversão da Fase 2 combinado com a mídia paga

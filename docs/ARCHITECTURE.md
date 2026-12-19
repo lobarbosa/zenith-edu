@@ -3077,7 +3077,11 @@ existe para o visitante quando `LP_AGENTE_ATIVO=true`.
    aceite e as UTMs. O servidor valida, aplica o limite por IP e chama o modelo
    com `LP_FULL_SYSTEM_PROMPT`.
 4. Quando o modelo fecha um desfecho (bloco `<<QUAL>>`), o servidor grava em
-   `lp_leads` e, se for `qualificado`, avisa por e-mail uma vez por sessão.
+   `lp_leads`. **O registro é o aviso** (decisão de 19/12): qualificados e
+   limítrofes aparecem no Console do mentor (`/mentor/console`, "Leads da
+   landing page"). O e-mail é extra e opcional.
+5. O desfecho só vale em turno que não termina em pergunta; antes disso o
+   agente ainda conduz e o bloco é ignorado.
 
 `src/lib/landing.ts` serve as duas rotas no domínio da LP em vez de
 redirecionar para o app.
@@ -3111,6 +3115,7 @@ preço nem promete vaga.
 - O limite por IP vive em memória e não é compartilhado entre instâncias.
 - O histórico vem do navegador a cada chamada; o servidor não o guarda entre
   turnos.
-- Aviso de lead só por e-mail (Resend). Não há integração de WhatsApp.
+- O mentor precisa abrir o Console para ver leads novos; não há alerta ativo
+  nem marcação de "já tratei". Não há integração de WhatsApp.
 - Os branches do Supabase nascem sem privilégios padrão nas tabelas antigas,
   então não servem para testar o app inteiro, só migrations.

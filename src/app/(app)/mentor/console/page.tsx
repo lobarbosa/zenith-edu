@@ -17,6 +17,7 @@ import {
 } from "@/lib/mentor-console";
 import { SinalActions } from "../sinal-actions";
 import { MENTEE_IDENTITY_COLUMNS } from "@/lib/mentees";
+import { getLeadsDaLp, FAIXA_LABEL } from "@/lib/lp-agent/leads";
 
 const SINAL_TIPO_LABEL: Record<Sinal["tipo"], string> = {
   contradicao: "Contradição",
@@ -42,7 +43,8 @@ export default async function MentorConsolePage() {
     .order("created_at", { ascending: true });
   const menteesLite = mentees ?? [];
 
-  const [sinais, pulsoDaTurma, custoPorMentee] = await Promise.all([
+  const [leadsDaLp, sinais, pulsoDaTurma, custoPorMentee] = await Promise.all([
+    getLeadsDaLp(admin),
     getSinaisNaoLidos(admin),
     getPulsoDaTurma(admin, menteesLite),
     getCustoPorMentee(admin, menteesLite),
@@ -76,11 +78,73 @@ export default async function MentorConsolePage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Pessoas" value={menteesLite.length} />
+        <StatTile label="Leads da LP para contato" value={leadsDaLp.length} />
         <StatTile label="Sinais não lidos" value={sinais.length} />
         <StatTile label="Custo total" value={`US$ ${custoTotal.toFixed(2)}`} />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Leads da landing page</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Conversas do agente de qualificação que pedem contato, da mais recente para a mais
+            antiga. Não há aviso por e-mail: esta lista é o registro. Combinado com o visitante:
+            retorno em até 24 horas úteis.
+          </p>
+          {leadsDaLp.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum lead para contato.</p>
+          ) : (
+            <div className="divide-y divide-border">
+              {leadsDaLp.map((lead) => (
+                <div key={lead.id} className="space-y-1 py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusPill tone={lead.desfecho === "qualificado" ? "good" : "warning"}>
+                      {lead.desfecho === "qualificado" ? "Qualificado" : "Limítrofe"}
+                    </StatusPill>
+                    {lead.revisarManual && <StatusPill tone="warning">Revisar</StatusPill>}
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(lead.criadoEm).toLocaleString("pt-BR", {
+                        timeZone: "America/Sao_Paulo",
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium text-foreground">
+                    {lead.nome ?? "Nome não informado"}
+                    {lead.email ? (
+                      <>
+                        {" "}
+                        <a href={`mailto:${lead.email}`} className="font-normal text-primary hover:underline">
+                          {lead.email}
+                        </a>
+                      </>
+                    ) : (
+                      <span className="font-normal text-muted-foreground"> (sem e-mail: não há como retornar)</span>
+                    )}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {lead.cargo ?? "Cargo não informado"}
+                    {lead.anosEspecialidade ? `, ${lead.anosEspecialidade} anos na especialidade` : ""}
+                    {lead.proximaCadeira ? `. Próxima cadeira: ${lead.proximaCadeira}` : ""}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Lidera pessoas: {lead.lideraPessoas ?? "não informado"}
+                    {lead.numeroPessoas ? ` (${lead.numeroPessoas})` : ""}. Faixa:{" "}
+                    {lead.faixaRemuneracao ? FAIXA_LABEL[lead.faixaRemuneracao] ?? lead.faixaRemuneracao : "não perguntada"}
+                  </p>
+                  {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
+                  {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
