@@ -1,5 +1,28 @@
 # Checklist de construção humana
 
+## 000000000. Revisão geral e prioridades — o que só você faz (19/12)
+
+O conselho e a revisão do projeto estão em `docs/ARCHITECTURE.md` §59. O roteiro de
+operação, com prazos e modelos de mensagem, está em `docs/PLAYBOOK-LEAD-ATE-VENDA.md`.
+
+- [ ] **Ligar o aviso de lead por e-mail** (maior retorno por esforço; o código existe).
+      Crie uma conta no Resend, gere uma chave de API e cadastre na Vercel, em Production,
+      as três variáveis: `RESEND_API_KEY` (a chave, marcada como sensível), `LP_AVISO_PARA`
+      (o seu e-mail) e `LP_AVISO_DE` (um remetente de domínio verificado no Resend, por
+      exemplo `avisos@tshapedexecutive.com.br`). Refaça o deploy e peça um lead de teste.
+      Agora avisa também o limítrofe.
+- [ ] **Teste com 5 a 10 pessoas reais da sua rede**, com o link do playbook §5, antes de
+      gastar mais em mídia.
+- [ ] **Preencher o playbook**: preço e condições, prazo de pagamento, roteiro da conversa
+      comercial, orçamento diário de mídia e meta de custo por lead.
+- [ ] **Decisão de consentimento e LGPD** para a medição (ver ARCHITECTURE §59): hoje o pixel
+      só enxerga quem aceita cookies, cerca de 12% das visitas.
+- [ ] **Supabase, Authentication, proteção contra senha vazada** ("Leaked password
+      protection"): está desligada. Ligue em Authentication, Providers, Email. Só o painel
+      permite.
+- [ ] **Apagar as branches já mescladas** (mais de 30): o proxy desta sessão bloqueia a
+      remoção. No GitHub, Settings, General, ligue "Automatically delete head branches".
+
 ## 00000000. Agente da LP ligado (19/12)
 
 Menos de 8 anos de especialidade agora vai para `limitrofe`, que aparece no Console para o mentor decidir (§52). Vale uma conversa de teste com 5 anos de experiência para conferir.

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assuntoDoAviso, pedeAviso, CONSOLE_URL } from "@/lib/lp-agent/notificacao";
 import { lerDecisao } from "@/lib/lp-agent/decisao";
 import { lerTurnoDoModelo, precisaRevisaoManual, TOTAL_ETAPAS } from "@/lib/lp-agent/qualificacao";
 import { validarRequisicao, atingiuLimiteDeTurnos, ehSessionId, LIMITES } from "@/lib/lp-agent/validacao";
@@ -572,4 +573,17 @@ test("decisão do lead: id, decisão e motivo inválidos são recusados", () => 
   assert.equal(lerDecisao({ leadId: LEAD, decisao: 1 }).ok, false);
   assert.equal(lerDecisao({ leadId: LEAD, decisao: "nao_seguir", motivo: "x".repeat(301) }).ok, false);
   assert.equal(lerDecisao(null).ok, false);
+});
+
+test("aviso ao mentor: qualificado e limítrofe pedem aviso; os outros desfechos não", () => {
+  assert.equal(pedeAviso("qualificado"), true);
+  assert.equal(pedeAviso("limitrofe"), true);
+  assert.equal(pedeAviso("nao_momento"), false);
+  assert.equal(pedeAviso("fora_icp"), false);
+});
+
+test("aviso ao mentor: o assunto diferencia o limítrofe e o link leva ao Console", () => {
+  assert.match(assuntoDoAviso("qualificado"), /qualificado/i);
+  assert.match(assuntoDoAviso("limitrofe"), /limítrofe/i);
+  assert.ok(CONSOLE_URL.startsWith("https://app.tshapedexecutive.com.br/mentor/console"));
 });

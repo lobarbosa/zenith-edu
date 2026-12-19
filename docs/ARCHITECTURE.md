@@ -4110,3 +4110,95 @@ vêm das mesmas consultas (`getCustoPorMentee`) e o teto é o mesmo que dispara 
 - **Fora do escopo:** continua sem gráfico de série temporal ou painel de métricas, que o
   CLAUDE.md deixa fora desta fase; a barra é a leitura de uma pessoa contra o teto.
 - **Não conferido:** prints dos manuais publicados.
+
+---
+
+## 59. Revisão geral, conselho e medição (19/12)
+
+Pedido do dono: convocar o conselho, revisar o projeto, corrigir lacunas, apagar o obsoleto,
+decidir os próximos passos com foco na experiência inicial e nos primeiros leads e vendas, e
+validar pixels e conversões.
+
+### Medição: o que foi verificado
+
+- **Meta (pixel `1331312622454839`)**, 12 a 19/12: recebe todos os eventos do funil, inclusive os
+  novos (`cta_conversa`, `Lead`, `lp_chat_iniciado`, `lp_qualificacao_concluida`,
+  `cta_desenhe_seu_t`), só do domínio de produção (14 eventos antigos de uma prévia `.vercel.app`,
+  anteriores ao §44, não crescem). Conversão personalizada "Agendar o Executive Diagnostic" só
+  casa com `cta_diagnostic`, que agora é o caminho de contingência (agente desligado ou no teto).
+- **Tags em produção**, observadas sem enviar nada (todo host de terceiros abortado): antes do
+  aceite, só o Google Fonts; depois do aceite, GTM, Meta e LinkedIn carregam. O CTA abre
+  `/conversa` com as UTMs.
+- **Anúncios** (conta `1144936175128069`, 14 dias): destino é a LP com UTMs corretos
+  (`utm_source=meta`, `utm_medium=paid_social`). 985 cliques, 195 visitas à página (20%), R$ 130,
+  CPC R$ 0,13, otimização `LINK_CLICKS`. Pixel: cerca de 24 `PageView` em 7 dias. A LP não é
+  lenta (626 KB, 3,5 s de carga e LCP de 3,0 s em 4G lento), então a perda entre clique e visita
+  não se explica por peso: é clique acidental em vídeo e navegador interno.
+- **Não verificável daqui:** GA4 (evento-chave) e LinkedIn; `google_ads_conversao` e
+  `linkedin_conversao` seguem vazios.
+- **Leitura honesta:** a visibilidade do pixel é de cerca de 12% das visitas, por causa do aceite
+  de cookies. Medir o restante exigiria enviar dados ao Meta sem consentimento (ou com base legal
+  nova), o que é decisão do dono, não de engenharia. O banner trata aceitar e recusar com o
+  mesmo peso e assim fica.
+
+### Conselho
+
+Cinco conselheiros (Contrarian, Primeiros Princípios, Expansionista, Outsider, Executor) e três
+revisores cruzados, com respostas anonimizadas e embaralhadas; a síntese é minha. Só três das
+cinco revisões foram feitas, por custo.
+
+- **Convergência (5 a 0):** o gargalo não é produto, é tráfego e medição, e ainda não há lead
+  real vindo de anúncio. Ligar o aviso por e-mail ao mentor é a lacuna de maior retorno por
+  esforço. Adiar pagamento e vínculo automático lead–portal (Pix manual e e-mail resolvem as
+  primeiras vendas). Nada de dashboards. Trocar `LINK_CLICKS` por um evento de conversão, mas
+  só depois de a medição existir.
+- **Divergência:** carregar o pixel antes do consentimento ou usar a API de Conversões
+  (Executor, Expansionista, Outsider) contra manter o consentimento estrito (Contrarian, e a
+  restrição legal que os revisores apontaram). Prospecção manual como centro (Primeiros
+  Princípios) contra manter a mídia paga como canal. Apagar já a conversão e as tags vazias
+  (Contrarian, Outsider) contra esperar por lead real (Executor).
+- **Pontos cegos que só a revisão pegou:** ninguém definiu o que acontece **depois** do lead
+  qualificado (roteiro, prazo, quem fecha); ninguém propôs teto de gasto e regra de parada
+  enquanto a medição não funciona; a API de Conversões sem consentimento não resolve (sem
+  cookie ou dado pessoal o Meta não casa o evento ao clique) e exige base legal; com
+  R$ 130 não há volume para otimizar por conversão.
+- **Decisão (ver acima e a pergunta ao dono):** nada novo de produto até haver 10 conversas
+  reais; aviso e medição primeiro; roteiro de operação escrito (`PLAYBOOK-LEAD-ATE-VENDA.md`).
+
+### Revisão do projeto
+
+Varreduras do `review-system`: matriz de gates sem lacuna (toda rota que cria jornada tem
+gate; `lp-agent` e `lp-agent/status` são as exceções sem login, nomeadas no teste); enums sem
+`nullable` só os dois travados; nenhum client exporta função solta; cliente admin sem guarda só
+em três pontos que carregam a sessão pelo cliente com RLS antes de usar o admin; regra de limites
+em um único arquivo; segredos fora do browser. Advisors do Supabase: corrigidas as duas funções
+com `search_path` mutável (migration `0017`, aplicada e conferida; `match_knowledge_chunks`
+respondeu depois). Restam o aviso INFO "RLS sem policy" nas tabelas só de servidor (por desenho),
+a proteção contra senha vazada (painel do Supabase, é do dono) e avisos de desempenho (21 policies
+sem `select auth.uid()` e 8 chaves estrangeiras sem índice) que não pesam com o volume atual e
+foram deixados de fora de propósito.
+
+### Corrigido
+
+- Aviso por e-mail agora também para **limítrofe**, com o link do Console e assunto próprio
+  (`notificacao.ts`), com testes. Continua dependendo das três variáveis na Vercel (HUMAN-CHECKLIST).
+- Migration `0017` (funções com `search_path` fixo).
+- Apagado `docs/HANDOFF-agente-lp.md`, que descrevia um PR já mesclado.
+- Novo `docs/PLAYBOOK-LEAD-ATE-VENDA.md`.
+
+### Decisões do dono (19/12)
+
+- **Anúncios:** otimizar os dois conjuntos por visitas à página (`LANDING_PAGE_VIEWS`) em vez de
+  cliques no link, sem mexer no orçamento; regra de parada de R$ 300 sem lead qualificado de
+  verdade (playbook §6). Reinicia a fase de aprendizado.
+- **Consentimento:** manter o aceite de cookies estrito. O funil se lê por cliques, visitas e
+  leads reais, sabendo que o pixel subestima (cerca de 12% das visitas). Nada de API de
+  Conversões nem de pixel antes do aceite.
+- **Pagamento:** adiar a Fase 1 até o primeiro aluno em negociação; Pix manual e só aceitar no
+  programa depois de receber (playbook §1 e §4).
+
+### Deixado de lado de propósito
+
+Pagamento, InfinitePay, vínculo automático lead–cadastro, pixel no portal, API de Conversões,
+IDs do Google Ads e LinkedIn, tags do LinkedIn, dashboards. Motivo: sem lead real não há o que
+medir nem vender por esses caminhos; voltam quando houver o primeiro aluno em negociação.

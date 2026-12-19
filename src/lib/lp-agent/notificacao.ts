@@ -1,11 +1,24 @@
 import type { Qualificacao } from "./qualificacao";
 
-// E-mail OPCIONAL para desfecho "qualificado". Decisão de 19/12/2026: o aviso
-// oficial é o registro em lp_leads, lido no Console do mentor. Este envio só
-// acontece se RESEND_API_KEY, LP_AVISO_PARA e LP_AVISO_DE existirem; sem
+// E-mail OPCIONAL para os desfechos que pedem contato: "qualificado" e
+// "limitrofe" (este último o mentor precisa decidir). Decisão de 19/12/2026: o
+// aviso oficial é o registro em lp_leads, lido no Console do mentor. Este envio
+// só acontece se RESEND_API_KEY, LP_AVISO_PARA e LP_AVISO_DE existirem; sem
 // eles, devolve false e nada falha.
 
 export type LeadParaAviso = Qualificacao & { sessionId: string };
+
+export const CONSOLE_URL = "https://app.tshapedexecutive.com.br/mentor/console#leads";
+
+export function assuntoDoAviso(desfecho: Qualificacao["desfecho"]): string {
+  return desfecho === "limitrofe"
+    ? "Lead limítrofe na LP: você decide se chama"
+    : "Lead qualificado na LP do T-Shaped Executive";
+}
+
+export function pedeAviso(desfecho: Qualificacao["desfecho"]): boolean {
+  return desfecho === "qualificado" || desfecho === "limitrofe";
+}
 
 export async function avisarLeoSobreQualificado(lead: LeadParaAviso): Promise<boolean> {
   const chave = process.env.RESEND_API_KEY;
@@ -24,7 +37,10 @@ export async function avisarLeoSobreQualificado(lead: LeadParaAviso): Promise<bo
     `E-mail: ${lead.email ?? "—"}`,
     `Resumo: ${lead.motivo_resumo ?? "—"}`,
     ``,
-    `Responder em até 24 horas úteis.`,
+    lead.desfecho === "limitrofe"
+      ? `Perfil limítrofe: você decide se chama. Decida no Console.`
+      : `Responder em até 24 horas úteis.`,
+    `Console: ${CONSOLE_URL}`,
     `Registro: lp_leads, session ${lead.sessionId}`,
   ];
 
@@ -35,7 +51,7 @@ export async function avisarLeoSobreQualificado(lead: LeadParaAviso): Promise<bo
       body: JSON.stringify({
         from: de,
         to: [para],
-        subject: "Lead qualificado na LP do T-Shaped Executive",
+        subject: assuntoDoAviso(lead.desfecho),
         text: linhas.join("\n"),
       }),
     });

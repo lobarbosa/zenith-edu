@@ -8,7 +8,7 @@ import { atingiuLimiteDeTurnos, validarRequisicao } from "@/lib/lp-agent/validac
 import { dentroDoLimiteDeIp, ipDoRequest } from "@/lib/lp-agent/limites";
 import { custoDeHoje, hashDoIp, registrarUsoDoIp, somarCusto, tetoEstourado } from "@/lib/lp-agent/uso";
 import { gravarTurno, lerConversa, type MensagemDaConversa } from "@/lib/lp-agent/conversa";
-import { avisarLeoSobreQualificado } from "@/lib/lp-agent/notificacao";
+import { avisarLeoSobreQualificado, pedeAviso } from "@/lib/lp-agent/notificacao";
 import { lpAgenteAtivo } from "@/lib/lp-agent/ativo";
 import { contatoPublico } from "@/lib/lp-agent/contato";
 
@@ -264,7 +264,7 @@ export async function POST(request: Request) {
   // O registro em lp_leads é o aviso: o mentor vê os leads no Console
   // (/mentor/console). O e-mail é um extra opcional, só quando o provedor
   // estiver configurado; um por sessão.
-  if (qualificado && !existente?.notificado_em) {
+  if (pedeAviso(q.desfecho) && !existente?.notificado_em) {
     const enviado = await avisarLeoSobreQualificado({ ...q, sessionId });
     if (enviado) {
       await admin
