@@ -110,9 +110,45 @@ test("enum de saída de modelo é nullable, exceto no schema travado do perfil",
 
 const rotas = sources.filter((f) => f.includes(`${path.sep}api${path.sep}`) && f.endsWith("route.ts"));
 
-test("toda rota de API autentica", () => {
-  const semAuth = rotas.filter((f) => !read(f).includes("auth.getUser()")).map(rel);
+// Exceção aprovada em 19/12/2026. Rotas públicas por desenho: atendem o
+// visitante da landing page, que não tem conta. A exceção vale só para estes
+// dois arquivos; qualquer outra rota sem getUser() continua falhando. A rota
+// lp-agent pode usar o client admin apenas para ler e gravar lp_leads.
+// O que protege no lugar do login: interruptor LP_AGENTE_ATIVO, aceite em toda
+// chamada, limite por IP, de turnos e de tamanho, e lp_leads com RLS, sem
+// policy e sem privilégio para anon e authenticated (migration 0011).
+const ROTAS_PUBLICAS = [
+  path.join("api", "lp-agent", "route.ts"),
+  path.join("api", "lp-agent", "status", "route.ts"),
+];
+const ehRotaPublica = (f: string) => ROTAS_PUBLICAS.some((r) => f.endsWith(r));
+
+test("toda rota de API autentica, exceto as rotas públicas nomeadas", () => {
+  const semAuth = rotas
+    .filter((f) => !ehRotaPublica(f))
+    .filter((f) => !read(f).includes("auth.getUser()"))
+    .map(rel);
   assert.deepEqual(semAuth, []);
+});
+
+test("a lista de rotas públicas não cresce sem revisão", () => {
+  assert.equal(ROTAS_PUBLICAS.length, 2);
+  for (const r of ROTAS_PUBLICAS) {
+    assert.ok(rotas.some((f) => f.endsWith(r)), `rota pública nomeada não existe: ${r}`);
+  }
+});
+
+test("rota pública do agente da LP só toca lp_leads e respeita o interruptor", () => {
+  const rota = read(rotas.find((f) => f.endsWith(ROTAS_PUBLICAS[0]))!);
+  const tabelas = [...rota.matchAll(/\.from\("([^"]+)"\)/g)].map((m) => m[1]);
+  assert.ok(tabelas.length > 0);
+  assert.deepEqual([...new Set(tabelas)], ["lp_leads"]);
+  assert.ok(rota.includes("lpAgenteAtivo()"), "sem o interruptor a rota fica aberta sempre");
+  assert.ok(rota.includes("validarRequisicao("), "a entrada precisa passar pela validação");
+  assert.ok(rota.includes("dentroDoLimiteDeIp("), "o limite por IP precisa estar na rota");
+
+  const status = read(rotas.find((f) => f.endsWith(ROTAS_PUBLICAS[1]))!);
+  assert.equal(status.includes("createAdminClient"), false, "a rota de status não acessa o banco");
 });
 
 test("rota que cria jornada tem gate de programa", () => {
@@ -130,6 +166,8 @@ test("nenhum uso do client admin acontece sem autenticação ou guarda antes", (
   const semGuarda = sources
     .filter((f) => read(f).includes("createAdminClient()"))
     .filter((f) => !f.endsWith(path.join("supabase", "admin.ts")))
+    // Exceção aprovada em 19/12/2026 (ver ROTAS_PUBLICAS): só lp_leads.
+    .filter((f) => !f.endsWith(ROTAS_PUBLICAS[0]))
     .filter((f) => !/isMentor|isInProgram|requireProgram|auth\.getUser\(\)|getAuthUser\(\)/.test(read(f)))
     .map(rel);
   assert.deepEqual(semGuarda, []);

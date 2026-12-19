@@ -3060,3 +3060,136 @@ separada. Relatório de aquisição lê `first_*`; follow-up lê `last_*`.
 - Não há tela: a leitura é por consulta (`docs/HUMAN-CHECKLIST.md` §00000).
   Painel de métricas segue fora do escopo.
 
+
+## 39. Agente de qualificação da landing page (19/12)
+
+Primeiro agente público do projeto: conversa com o visitante da LP, sem login,
+qualifica pelos critérios aprovados e grava o lead. Entra **desligado**: só
+existe para o visitante quando `LP_AGENTE_ATIVO=true`.
+
+### O caminho
+
+1. `public/lp/agente.js` consulta `GET /api/lp-agent/status`. Se `ativo` não
+   for `true`, ou se a chamada falhar, a LP fica exatamente como é hoje.
+2. Ativo, o script monta a conversa em `#tse-agente-raiz` (seção "Próximo
+   passo"), troca os textos da seção e aponta os CTAs para `#conversa`.
+3. Cada resposta do visitante vai para `POST /api/lp-agent` com o histórico, o
+   aceite e as UTMs. O servidor valida, aplica o limite por IP e chama o modelo
+   com `LP_FULL_SYSTEM_PROMPT`.
+4. Quando o modelo fecha um desfecho (bloco `<<QUAL>>`), o servidor grava em
+   `lp_leads`. **O registro é o aviso** (decisão de 19/12): qualificados e
+   limítrofes aparecem no Console do mentor (`/mentor/console`, "Leads da
+   landing page"). O e-mail é extra e opcional.
+5. O desfecho só vale em turno que não termina em pergunta; antes disso o
+   agente ainda conduz e o bloco é ignorado.
+
+`src/lib/landing.ts` serve as duas rotas no domínio da LP em vez de
+redirecionar para o app.
+
+### O que é regra, e onde ela mora
+
+- **Aceite a cada requisição.** `validacao.ts` devolve 403 sem `aceite: true`.
+- **Nada do modelo vira HTML.** O script só usa `textContent`.
+- **O banco não confia na rota.** `lp_leads` tem RLS sem policy e privilégios
+  só para `service_role` (migration 0011). Anônimo e logado não leem nem
+  gravam, mesmo com a chave pública.
+- **Retenção.** Desfecho diferente de `qualificado` recebe `expira_em` de 90
+  dias. A limpeza é manual nesta versão.
+- **Tema sensível.** Se o modelo marcar `tema_sensivel`, trava, motivo e
+  transcrição não são gravados.
+
+### Exceção às regras travadas (aprovada em 19/12)
+
+As duas rotas do agente são as únicas rotas sem login do projeto. A exceção
+está nomeada em `tests/locked-rules.test.ts` (`ROTAS_PUBLICAS`) e vale só para
+esses dois arquivos. Três testes novos seguram o limite dela: a lista não
+cresce sem revisão; a rota só toca `lp_leads`; interruptor, validação e limite
+por IP precisam estar na rota.
+
+O `CLAUDE.md` ganhou a seção "Comportamento do agente de qualificação da LP":
+o limite "nunca oferecer o programa" é do agente de diagnóstico; o da LP pode
+explicar o programa e conduzir ao Diagnostic, sem preço, promessa, prova
+social inventada ou prescrição.
+
+### Limites conhecidos
+
+- O limite por IP vive em memória e não é compartilhado entre instâncias.
+- O histórico vem do navegador a cada chamada; o servidor não o guarda entre
+  turnos.
+- O mentor precisa abrir o Console para ver leads novos; não há alerta ativo
+  nem marcação de "já tratei". Não há integração de WhatsApp.
+- Os branches do Supabase nascem sem privilégios padrão nas tabelas antigas,
+  então não servem para testar o app inteiro, só migrations.
+
+### Revisão antes do merge, migration 0012 e conselho (19/12)
+
+Feita em outra sessão, a pedido do dono, antes de mesclar o PR #47.
+
+**O que rodou.** `review-system`, `validate-delivery` (tipos, lint, build e
+os 123 testes) e `ui-ux-pro-max`. A rota e as telas foram abertas num
+ambiente local, com Supabase e modelo de mentira — nenhum token gasto, nada
+gravado em produção.
+
+**O que se confirmou.**
+
+- Com `LP_AGENTE_ATIVO` ausente, a LP fica igual à da `main` (mesmos botões,
+  título e alturas) e `POST /api/lp-agent` responde 503. Cada visita passa a
+  pedir três coisas a mais: `agente.js`, `agente.css` e
+  `/api/lp-agent/status`.
+- Com o agente ligado: recusa sem aceite (403), corpo inválido (400) e
+  excesso de turnos; o limite por IP corta na 31ª requisição da hora; tema
+  sensível grava o lead sem transcrição; sem a coluna `faixa_alvo` o lead é
+  gravado mesmo assim; a mesma sessão não duplica linha.
+- A conversa vai do aceite ao encerramento pela tela, no computador e no
+  celular. O cartão "Leads da landing page" do Console renderiza — era o
+  item nunca visto do handoff.
+
+**O que apareceu.**
+
+- No celular a caixa da conversa tem 915 px numa tela de 664 px: quando os
+  botões de faixa aparecem, a pergunta sai da vista. O banner de cookies
+  cobre o aceite de privacidade na chegada. Recarregar apaga a conversa.
+- Ao ativar, a LP reescreve depois do carregamento o título da seção, os
+  passos e todos os botões de chamada, com salto de layout.
+- Não há teto global de gasto. O histórico vem do navegador, então dá para
+  forjar leads "qualificados" e encher a lista do Console, que mostra 30 e
+  não tem marcação de "já tratei".
+- A exclusão em 90 dias que o aviso promete é manual.
+- O Console mostra `lidera_pessoas` cru ("nao_informado", "nao").
+- 30 requisições por IP por hora dão cerca de três conversas completas por
+  hora atrás de um mesmo NAT corporativo.
+
+**Migration 0012.** Aplicada em 19/12 no projeto `vyoqtlkklmcdcjpivtgv` e
+conferida por leitura direta: `faixa_alvo` é `text`, anulável, com a lista
+de valores do arquivo; `lp_leads` segue com RLS, sem policy e sem privilégio
+para `anon` e `authenticated`; 0 linhas.
+
+**Conselho** (cinco leituras do mesmo modelo, revisão cruzada e síntese —
+não é evidência com visitante real):
+
+| Decisão | Veredito | Placar |
+| --- | --- | --- |
+| Página dedicada `/conversa` | Sim; a versão embutida não é a que liga em produção | 5 a 0 |
+| Manter a pergunta 7 (faixa alvo) | Cortar | 4 a 1 |
+| Mesclar agora, desligado | Sim | 4 a 1 |
+
+Sobre a pergunta 7: a resposta não entra em nenhum critério, os botões de
+"até R$ 15 mil" a "acima de R$ 60 mil" ancoram um salário que o aviso ao
+lado não desfaz, e o mentor colhe a expectativa na primeira conversa. O voto
+contrário a defendeu como o dado mais valioso do roteiro. A pergunta 6 ficou
+sob a mesma suspeita. Se a 7 sair, a coluna `faixa_alvo` fica sem uso e sai
+com outra migration.
+
+O que a revisão cruzada acrescentou e segue aberto: decisão automatizada sem
+via de revisão humana (LGPD, art. 20); o aviso não declara o provedor de IA
+nem a transferência internacional; eventos de desfecho ou faixa não podem ir
+a pixel; o critério "lidera pessoas ou decide sobre negócio" pode reprovar o
+próprio público; não há métrica nem linha de base para decidir ligar.
+
+**Não exercitado nesta revisão:** o modelo real (os 8 casos do preview não
+foram refeitos), o e-mail opcional, e a repetição da pergunta 7 citada no
+handoff, que segue sem causa.
+
+**Decisão do dono em 19/12:** mesclar com o agente desligado. Ligar continua
+dependendo das condições em `docs/HUMAN-CHECKLIST.md` §8.
+
