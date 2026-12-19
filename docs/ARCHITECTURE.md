@@ -3236,3 +3236,96 @@ precisam rodar de novo no preview.
 A pergunta 6 (faixa de hoje) fica. O conselho a pôs sob a mesma suspeita;
 não foi pedido cortá-la.
 
+---
+
+## 40. Paginação e seções recolhíveis nas telas longas (19/12)
+
+Pedido do dono: validar todas as páginas com a skill `ui-ux-pro-max`,
+preferindo paginação e seções recolhíveis onde houver informação demais.
+
+### 40.1 O que a skill diz
+
+A base da skill não tem uma regra chamada "paginação". O que ela traz sobre
+excesso de informação: `progressive-disclosure` (revelar aos poucos, não
+despejar tudo de início), truncar conteúdo longo **com opção de expandir**,
+tabela larga no celular com rolagem horizontal ou cartão, estado vazio com
+mensagem, e virtualizar listas acima de 50 itens. A escolha de paginar é do
+dono; as seções recolhíveis são a aplicação direta da primeira regra.
+
+### 40.2 A medição
+
+As vinte telas foram abertas no computador (1320×860) e no celular
+(390×664), com volume realista num banco de mentira: 43 pessoas, 34 leads,
+30 sinais, 14 artefatos, 34 notas, 40 mensagens de diagnóstico e 3 mil de
+copiloto. Medida: quantas telas de rolagem cada página tem.
+
+| Tela | Antes (computador / celular) | Depois |
+| --- | --- | --- |
+| Ficha, aba Artefatos | 18,6 / 41,3 | 3,1 / 7,4 |
+| Console da turma | 14,5 / 25,7 | 3,1 / 5,6 |
+| Playbook | 12,5 / 21,7 | 3,3 / 5,8 |
+| Copiloto (histórico) | 6,4 / 11,6 | 1,4 / 2,4 |
+| Ficha, aba Diagnóstico | 3,9 / 6,7 | 1,7 / 3,9 |
+| Meus mentorados | 3,4 / 4,5 | 1,7 / 2,3 |
+
+O que sobra na aba Artefatos são os rascunhos abertos — conteúdo que o
+mentor precisa ler para validar.
+
+### 40.3 O que mudou
+
+Duas peças, sem biblioteca nova:
+
+- **`paginate` e `Pagination`** (`src/lib/pagination.ts`,
+  `src/components/pagination.tsx`). A página vem da URL (`?sinais=2`), então
+  o componente segue de servidor e o endereço guarda onde a pessoa está. O
+  link de uma lista preserva a página das outras e leva à âncora da seção.
+  Página fora da faixa cai na mais próxima válida.
+- **`CollapsibleSection`** (`src/components/collapsible-section.tsx`):
+  `<details>` nativo. Funciona sem JavaScript, responde a teclado e leitor
+  de tela, e a busca do navegador abre a seção onde o texto está.
+
+Onde entraram:
+
+- **Console:** leads, sinais, pulso e custo com dez por página; cada lead é
+  uma linha que abre; Pulso e Custo vêm recolhidos, com o número no título,
+  e abrem sozinhos quando a pessoa está paginando dentro deles.
+- **Meus mentorados:** dez por página, com quem já está no programa
+  primeiro — a turma de 5 a 8 cabe na primeira página.
+- **Ficha:** um tipo de artefato por seção, aberto só o que é rascunho;
+  versões anteriores de perfil e de artefato recolhidas; transcrição por
+  bloco, com o último aberto; notas com dez por página.
+- **Playbook:** uma seção por página (`?secao=3`), com anterior e próxima.
+  No celular não havia sumário nenhum; agora há, recolhido em "Seções".
+  `?secao=todas` mantém a leitura corrida.
+- **Copiloto:** as seis últimas mensagens à vista; o histórico anterior em
+  "Conversa anterior". O que é escrito na sessão nunca é recolhido.
+
+`ProfileVersion` e `ArtifactVersion` saíram da página da ficha para
+arquivos próprios, porque passaram a ser usados em dois lugares cada.
+
+### 40.4 O que ficou como estava, e por quê
+
+- **`/perfil`, `/jornada`, `/mapas`** (2 a 3,7 telas no celular): são o
+  conteúdo principal de cada tela, e a Jornada já usa seções recolhíveis.
+- **`/privacidade`** (3,9 telas no celular): texto legal. Recolher trechos
+  de uma política de privacidade é decisão jurídica, não de interface.
+- **A landing page:** página de marketing, revisada em PRs próprios.
+- **A coluna da direita da ficha** empilha abaixo do conteúdo no celular e
+  soma cerca de duas telas a cada aba. Não foi mexida.
+
+### 40.5 Conferido, e os limites
+
+`tsc`, `lint`, `build` e 130 testes (sete novos em
+`tests/pagination.test.ts`). No navegador, com modelo e banco de mentira:
+paginar uma lista não mexe na outra, a âncora leva à seção, seção aninhada
+mostra o rótulo certo, abrir com teclado funciona, alvos de toque com 44 px,
+sem rolagem horizontal, sem erro de console.
+
+Um defeito achado na conferência e corrigido: uma seção fechada dentro de
+outra aberta mostrava "Fechar". O `group-open` do Tailwind olha qualquer
+ancestral; o rótulo passou a depender do `<details>` pai direto.
+
+Limites: a paginação fatia a lista depois de ela vir inteira do banco — a
+tela encurta, a consulta não. Serve enquanto as listas forem de dezenas. E
+nada disso foi visto com dados reais de produção.
+

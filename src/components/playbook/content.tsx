@@ -186,8 +186,10 @@ function Block({ block }: { block: PlaybookBlock }) {
   }
 }
 
-export function PlaybookContent({ content }: { content: string }) {
-  const blocks = parsePlaybook(content);
+// `blocks` deixa a página escolher o que exibir (uma seção por vez); sem ele,
+// o conteúdo inteiro é lido e exibido.
+export function PlaybookContent({ content, blocks: given }: { content?: string; blocks?: PlaybookBlock[] }) {
+  const blocks = given ?? parsePlaybook(content ?? "");
   return (
     <article>
       {blocks.map((block, index) => (

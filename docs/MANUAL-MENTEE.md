@@ -201,6 +201,9 @@ um painel de conversa. Se preferir tela cheia, há uma página dedicada.
 
 É a mesma conversa nos dois lugares — o mesmo histórico, o mesmo copiloto.
 
+Ao abrir, aparecem as últimas trocas. O que veio antes fica em "Conversa
+anterior", no topo, e abre com um clique.
+
 ![O copiloto aberto sobre a Jornada. O botão fica no canto inferior direito, em qualquer tela.](images/mentorado-copiloto-widget.png)
 
 ### Você não escolhe o copiloto
@@ -279,7 +282,13 @@ estiver no mês 4.
 Conteúdo do programa — playbooks e material de apoio — filtrado pelas
 etapas que você já liberou. O que ainda não abriu não aparece.
 
-Cada playbook abre com um resumo de uma página e um sumário lateral, e
+Cada playbook é lido uma seção por vez. No fim de cada seção há os links
+"Anterior" e "Próxima"; o sumário (ao lado no computador, em "Seções" no
+celular) leva direto a qualquer uma e marca a que está aberta. Quem prefere
+a leitura corrida — ou quer imprimir — usa "Ler tudo numa página", no fim
+do sumário.
+
+Cada playbook abre com um resumo de uma página e
 segue a mesma ordem: por que o tema importa, o que os dados mostram, o
 método (com diagrama), os erros mais comuns, um exercício e um checklist.
 Três coisas valem atenção:

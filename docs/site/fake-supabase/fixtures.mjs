@@ -97,7 +97,7 @@ const mentees = [
     created_at: d("2026-10-20T12:00:00Z"), papel: "mentorado", aceito_em: d("2026-11-05T12:00:00Z"),
     nome: "Ana", sobrenome: "Ribeiro", cargo: "Diretora de Engenharia de Dados", empresa: "Varejista de médio porte",
     linkedin: "linkedin.com/in/exemplo-ana", telefone: "+55 11 90000-0001", data_nascimento: "1985-03-14",
-    carreira_inicio_ano: 2009, consentimento_em: d("2026-10-20T12:30:00Z"), consentimento_versao: "2026-12-04",
+    carreira_inicio_ano: 2009, consentimento_em: d("2026-10-20T12:30:00Z"), consentimento_versao: "2026-12-11",
     cohort_id: IDS.cohort,
   },
   {
@@ -105,7 +105,7 @@ const mentees = [
     created_at: d("2026-11-18T12:00:00Z"), papel: "prospect", aceito_em: null,
     nome: "Rafael", sobrenome: "Tavares", cargo: "Gerente Sênior de Operações", empresa: "Operadora logística",
     linkedin: "linkedin.com/in/exemplo-rafael", telefone: "+55 21 90000-0002", data_nascimento: "1987-08-02",
-    carreira_inicio_ano: 2014, consentimento_em: d("2026-11-18T12:30:00Z"), consentimento_versao: "2026-12-04",
+    carreira_inicio_ano: 2014, consentimento_em: d("2026-11-18T12:30:00Z"), consentimento_versao: "2026-12-11",
     cohort_id: null,
   },
   {
