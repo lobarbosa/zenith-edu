@@ -4019,3 +4019,22 @@ não é logado, por privacidade, então a forma exata do defeito não está conf
 quebrado (conversa fecha em 100%, campo travado, lead gravado com nome e e-mail, log com
 `json_invalido` e `recuperada`) e com desfecho estruturado (sem aviso de incompleto).
 **Não conferido com o modelo real:** depende de uma nova conversa de teste.
+
+---
+
+## 55. O pedido de nome e e-mail não comenta o perfil (19/12)
+
+Nos testes em produção do §54 o agente, ao pedir nome e e-mail, comentou o perfil antes da
+mensagem de encerramento: "Pelo seu perfil, um mentor vai olhar seu caso…" e, na segunda
+rodada, "Como o seu perfil tem alguns pontos que merecem uma avaliação mais próxima…". Na
+qualificada, o mesmo turno antecipava "o Executive Diagnostic faz sentido para o seu momento".
+Isso fere a regra de não avaliar a pessoa durante a conversa.
+
+**Ajuste pedido pelo dono, em `src/lib/lp-agent/prompt.ts`:** nova regra em "O que você nunca
+faz" (nunca comentar o perfil antes da mensagem de encerramento, inclusive no pedido de nome e
+e-mail) e passo 6 do roteiro com o pedido neutro e uma fórmula fixa: "Para o contato com a
+mentoria, pode me passar seu nome e e-mail? Se preferir não informar, seguimos sem isso."
+Nada mais mudou: critérios, mensagens de encerramento e limites são os mesmos.
+
+**Teste de texto** em `tests/lp-agent.test.ts`. **Não conferido com o modelo real:** depende
+de nova rodada em produção (uma limítrofe e uma qualificada), olhando o turno que pede o contato.
