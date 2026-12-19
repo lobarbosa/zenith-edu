@@ -8,6 +8,7 @@
 .tse-ag-log{display:flex;flex-direction:column;gap:12px;padding:20px;min-height:220px;max-height:min(52dvh,460px);overflow-y:auto;overscroll-behavior:contain}
 .tse-ag-msg{max-width:88%;padding:12px 14px;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere}
 .tse-ag-msg p + p{margin-top:10px}
+.tse-ag-pergunta{border-left:2px solid var(--lime);padding-left:12px;color:var(--lime)}
 .tse-ag-visitante{align-self:flex-end;border-color:var(--lime);background:transparent}
 .tse-ag-espera{color:var(--mute);letter-spacing:.3em}
 .tse-ag-contato{align-self:flex-start;margin-top:4px}

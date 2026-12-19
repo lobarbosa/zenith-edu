@@ -94,6 +94,25 @@ export async function POST(request: Request) {
             type: "object",
             properties: {
               texto: { type: "string", description: "Mensagem ao visitante, com o bloco de desfecho ao final quando houver." },
+              qualificacao: {
+                type: "object",
+                description:
+                  "Só no turno de encerramento: os mesmos campos do bloco <<QUAL>>. Nos demais turnos, omita este campo.",
+                properties: {
+                  desfecho: { type: "string", enum: ["qualificado", "nao_momento", "fora_icp", "limitrofe"] },
+                  cargo: { type: "string" },
+                  anos_especialidade: { type: "string" },
+                  proxima_cadeira: { type: "string" },
+                  lidera_pessoas: { type: "string", enum: ["sim", "nao", "nao_informado"] },
+                  numero_pessoas: { type: "string" },
+                  trava: { type: "string" },
+                  nome: { type: "string" },
+                  email: { type: "string" },
+                  motivo_resumo: { type: "string" },
+                  tema_sensivel: { type: "boolean" },
+                },
+                required: ["desfecho"],
+              },
               etapa: { type: "integer", minimum: 1, maximum: TOTAL_ETAPAS, description: "Pergunta do roteiro (1 a 6) feita ou repetida neste turno." },
             },
             required: ["texto", "etapa"],
@@ -121,13 +140,13 @@ export async function POST(request: Request) {
   await somarCusto(admin, priced.custoUsd, conversa === null);
 
   const chamada = resposta.content.find((bloco) => bloco.type === "tool_use");
-  const entrada = (chamada?.type === "tool_use" ? chamada.input : null) as { texto?: unknown; etapa?: unknown } | null;
+  const entrada = (chamada?.type === "tool_use" ? chamada.input : null) as { texto?: unknown; etapa?: unknown; qualificacao?: unknown } | null;
   // Sem a chamada da ferramenta, cai no texto solto: a conversa segue, só sem etapa.
   const saidaBruta =
     typeof entrada?.texto === "string"
       ? entrada.texto
       : resposta.content.map((bloco) => (bloco.type === "text" ? bloco.text : "")).join("");
-  const turno = lerTurnoDoModelo(saidaBruta);
+  const turno = lerTurnoDoModelo(saidaBruta, entrada?.qualificacao);
   const etapaDaFerramenta = Number(entrada?.etapa);
   if (Number.isInteger(etapaDaFerramenta) && etapaDaFerramenta >= 1 && etapaDaFerramenta <= TOTAL_ETAPAS) {
     turno.etapa = etapaDaFerramenta;
@@ -141,6 +160,9 @@ export async function POST(request: Request) {
         sessionId,
         bloco_invalido: turno.blocoInvalido,
         campos_invalidos: turno.camposInvalidos ?? null,
+        motivo_bloco: turno.motivoBloco ?? null,
+        recuperada: turno.recuperada ?? false,
+        qualificacao_na_ferramenta: entrada?.qualificacao != null,
         desfecho_prematuro: turno.prematuro ?? false,
         stop_reason: resposta.stop_reason,
       })

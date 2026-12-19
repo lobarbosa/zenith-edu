@@ -3977,3 +3977,45 @@ Decisões do dono em 19/12: apagar as colunas e dar a revisão jurídica por fei
   `/privacidade` está concluída ("revisão ok"). Registrado como informado por ele; o laudo
   não está no repositório.
 
+
+---
+
+## 54. Encerramento que não fechava; link para o programa; pergunta destacada (19/12)
+
+Duas conversas de teste com o modelo real terminaram com a mensagem de encerramento certa,
+mas a tela ficou em "Pergunta 6 de 6 (83%)", com o campo aberto, e nada foi gravado:
+`lp_conversas.encerrada = false` e nenhuma linha em `lp_leads`. O log do servidor trazia
+`bloco_invalido: true` sem nenhum campo inválido, ou seja, o bloco `<<QUAL>>{json}<</QUAL>>`
+não chegou a ser lido como JSON. Os dois casos tinham desfecho de fim de roteiro (um
+limítrofe sem e-mail e um qualificado com nome e e-mail); o qualificado perdia o contato.
+
+**Causa:** o desfecho dependia de o modelo escrever um JSON perfeito dentro de uma string.
+Qualquer falha (aspas sem escape, fechamento ausente) deixava a conversa aberta depois de a
+despedida já ter saído. Não foi possível reproduzir com o modelo real daqui; o conteúdo do bloco
+não é logado, por privacidade, então a forma exata do defeito não está confirmada.
+
+**Correção, em três camadas (`qualificacao.ts` e `/api/lp-agent`):**
+1. **Desfecho estruturado.** A ferramenta `responder` ganhou o campo opcional `qualificacao`,
+   com os mesmos campos do bloco e enums validados pela API. Quando vem válido, vale mais que o
+   bloco do texto (que continua sendo removido da tela). O prompt não mudou.
+2. **Bloco ilegível não prende mais a conversa.** Se o bloco veio mas não pôde ser lido (JSON
+   quebrado, fechamento ausente, campo inválido) e o turno não termina em pergunta, o servidor
+   junta o que dá para ler por expressão regular: desfecho, nome, e-mail e demais campos. Sem
+   desfecho legível, o padrão é o do prompt para a dúvida: `limitrofe`, que vai para o mentor.
+   `tema_sensivel` também é detectado no bloco quebrado, para a transcrição continuar sem ser
+   guardada. Desfecho explicitamente vazio ("ainda não") não encerra.
+3. **Diagnóstico.** O aviso `lp_agent_turno_incompleto` agora traz `motivo_bloco`
+   (`sem_fechamento`, `json_invalido`, `campos_invalidos`), `recuperada` e
+   `qualificacao_na_ferramenta`. Nunca o conteúdo.
+
+**Tela (`public/lp/agente.js`, `agente.css`, `conversa.html`):**
+- Ao fim da conversa, qualquer que seja o desfecho, aparece o botão "Conhecer o programa
+  completo", que leva à LP (`/`). Dispara `lp_ver_programa_clicado`. Não há redirecionamento
+  automático: ele cortaria a mensagem de encerramento e o botão do WhatsApp.
+- O parágrafo da mensagem do agente que contém uma pergunta ganha filete lima à esquerda e cor
+  lima (`tse-ag-pergunta`), na abertura e nas respostas, para a pessoa ver o que responder.
+
+**Conferido** com o app compilado, banco e modelo simulados, nos dois caminhos: com bloco
+quebrado (conversa fecha em 100%, campo travado, lead gravado com nome e e-mail, log com
+`json_invalido` e `recuperada`) e com desfecho estruturado (sem aviso de incompleto).
+**Não conferido com o modelo real:** depende de uma nova conversa de teste.

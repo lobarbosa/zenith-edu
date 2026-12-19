@@ -85,9 +85,13 @@
     return { first: first || null, last: last };
   }
 
-  function paragrafos(alvo, texto, classe) {
+  // Com destacar, o parágrafo que faz uma pergunta ganha destaque: é o que a
+  // pessoa precisa responder, e não pode se perder no meio do texto.
+  function paragrafos(alvo, texto, classe, destacar) {
     String(texto).split(/\n{2,}/).forEach(function (p) {
-      if (p.trim()) alvo.appendChild(el("p", classe, p.trim()));
+      if (!p.trim()) return;
+      var pergunta = destacar && p.indexOf("?") !== -1;
+      alvo.appendChild(el("p", pergunta ? (classe ? classe + " " : "") + "tse-ag-pergunta" : classe, p.trim()));
     });
   }
 
@@ -124,7 +128,7 @@
     caixa.appendChild(log);
 
     var abertura = el("div", "tse-ag-msg tse-ag-agente");
-    paragrafos(abertura, status.abertura);
+    paragrafos(abertura, status.abertura, null, true);
     log.appendChild(abertura);
 
     var detalhes = el("details", "tse-ag-priv");
@@ -205,7 +209,7 @@
 
     function adicionar(papel, texto) {
       var m = el("div", "tse-ag-msg tse-ag-" + papel);
-      paragrafos(m, texto);
+      paragrafos(m, texto, null, papel === "agente");
       log.appendChild(m);
       log.scrollTop = log.scrollHeight;
       return m;
@@ -231,6 +235,14 @@
           ? "A mentoria entra em contato pelo e-mail informado, em até 24 horas úteis."
           : "Para a mentoria retornar, escreva para contato@tshapedexecutive.com.br.");
       }
+      // Depois do desfecho a pessoa pode conhecer o programa inteiro, que a
+      // conversa não explica.
+      var programa = el("a", "btn btn-line tse-ag-contato", "Conhecer o programa completo");
+      programa.href = "/";
+      programa.addEventListener("click", function () {
+        disparar("lp_ver_programa_clicado", { origem: "conversa_encerrada" });
+      });
+      log.appendChild(programa);
       log.scrollTop = log.scrollHeight;
     }
 
