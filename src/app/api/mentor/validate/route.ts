@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isMentor } from "@/lib/mentor";
 import { ensureMentee } from "@/lib/mentees";
+import { avancarEtapa } from "@/lib/agents/avanco-etapa";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -70,7 +71,7 @@ async function validateArtifact(mentorMenteeId: string, artifactId: string) {
     })
     .eq("id", artifactId)
     .eq("status", "rascunho_agente")
-    .select("id")
+    .select("id, mentee_id")
     .maybeSingle();
 
   if (error) {
@@ -79,5 +80,10 @@ async function validateArtifact(mentorMenteeId: string, artifactId: string) {
   if (!data) {
     return new Response("Artefato não encontrado ou já validado.", { status: 404 });
   }
+
+  // Se este mapa era o último que faltava para a etapa, ela fecha e a próxima
+  // abre aqui mesmo. Quando ainda faltam mapas, avancarEtapa só devolve o
+  // motivo, e a validação já gravada vale do mesmo jeito.
+  await avancarEtapa(admin, data.mentee_id, mentorMenteeId);
   return Response.json({ ok: true });
 }
