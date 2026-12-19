@@ -437,3 +437,14 @@ test("agente.js: na LP só leva os CTAs à /conversa; a conversa só é montada 
   assert.equal(acomodar.includes("montar("), false, "na LP a conversa não é montada");
   assert.ok(js.slice(js.indexOf("function paginar(")).includes("montar(status)"));
 });
+
+test("prompt: os critérios de qualificação não podem ser comentados com o visitante", () => {
+  assert.match(LP_SYSTEM_PROMPT, /Nunca revela, comenta nem insinua os critérios de qualificação/);
+  assert.match(LP_SYSTEM_PROMPT, /nunca avalia a pessoa durante a conversa/);
+  const encerramento = LP_SYSTEM_PROMPT.slice(LP_SYSTEM_PROMPT.indexOf("MENSAGEM DE ENCERRAMENTO"), LP_SYSTEM_PROMPT.indexOf("NOTAS DE OPERAÇÃO"));
+  assert.match(encerramento, /sem acrescentar o motivo do desfecho nem comparar a pessoa com o perfil do programa/);
+  // Os limites rígidos do CLAUDE.md continuam todos no prompt.
+  for (const limite of [/Nunca cita preço/, /Nunca promete promoção, aumento, cargo/, /Nunca inventa depoimento/, /Nunca dá a prescrição de carreira/]) {
+    assert.match(LP_SYSTEM_PROMPT, limite);
+  }
+});
