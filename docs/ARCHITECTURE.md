@@ -3831,3 +3831,69 @@ no domínio da LP; em uma prévia ou em `*.vercel.app`, abra
 O `lp_cta_agendar_clicado` e os demais eventos da página dependem do aceite de
 cookies, como na LP.
 
+
+---
+
+## 50. Agente da LP ligado em produção (19/12)
+
+Decisão do dono em 19/12: "tudo está aprovado" e "faça tudo que precise para colocar o
+agente para rodar". Fecha as condições do HUMAN-CHECKLIST §8 (pacotes §47, §48 e §49).
+
+**O que foi feito**
+
+- Texto do aviso de privacidade (`2026-12-19-lp3`) aprovado pelo dono. Entra na
+  `/privacidade` do portal uma seção sobre o assistente (dados, provedor de IA e
+  transferência internacional, retenção, e a revisão por uma pessoa). **A revisão
+  jurídica é do dono**: o texto foi aprovado por ele, não passou por advogado.
+- `LP_AGENTE_ATIVO=true` e `LP_TETO_USD_DIA=10` em Production na Vercel, e novo
+  deploy. As chaves do banco e da Anthropic já existiam em Production (o
+  diagnóstico as usa). `LP_CONTATO_WHATSAPP` e `LP_LINK_AGENDAMENTO` não foram
+  definidos: sem contato configurado, o qualificado lê "a mentoria entra em contato pelo
+  e-mail informado, em até 24 horas úteis", e o lead aparece no Console.
+- **Para desligar:** apagar a variável `LP_AGENTE_ATIVO` (ou deixá-la diferente de
+  `true`) e refazer o deploy. A LP volta ao CTA do portal; `/conversa` mostra o caminho
+  do portal. O teto de US$ 10 por dia desliga sozinho no dia em que estourar.
+
+**O que NÃO foi feito, e por quê**
+
+- **Os casos do plano de teste com o modelo real não foram rodados daqui.** A chave da
+  Anthropic não pode ser salva como credencial de rede (a plataforma não aceita para o
+  domínio da Anthropic), o ambiente não a tem, e o AI Gateway da Vercel recusou a
+  chamada (401). Fica de pé o que foi conferido antes: o prompt anterior foi testado ao
+  vivo em 19/12 por outra sessão; as mudanças de hoje (pergunta 6 cortada, critério
+  ampliado) foram conferidas com o modelo de mentira. **As primeiras conversas reais são
+  o teste:** quem as fizer deve usar `utm_source=teste_interno` e depois apagar o lead de
+  teste.
+- Colunas `faixa_alvo` e `faixa_remuneracao`: ficam no banco, vazias. Apagá-las não é
+  necessário para o agente rodar, e é irreversível.
+
+**Métrica e linha de base** (proposta; o limite de aceitação é do dono)
+
+- Medida principal: leads qualificados por 100 visitas únicas à LP (visitas pelo GA4 ou
+  pelo Meta), contra a linha de base de cadastros no portal por 100 visitas no período
+  anterior (origem do cadastro, §38). Segunda: custo por lead qualificado.
+- Onde ler, no banco:
+
+```sql
+-- conversas novas e gasto por dia (guardado por 90 dias)
+select dia, conversas, custo_usd from lp_custo_dia order by dia desc;
+-- desfechos dos últimos 30 dias (não qualificados expiram em 90 dias)
+select desfecho, count(*) from lp_leads where criado_em > now() - interval '30 days' group by 1;
+-- leads para contato: pendentes e tratados
+select count(*) filter (where tratado_em is null) as pendentes,
+       count(*) filter (where tratado_em is not null) as tratados
+from lp_leads where desfecho in ('qualificado', 'limitrofe');
+```
+
+- Janela sugerida: 30 dias depois de ligar, ou 20 leads qualificados, o que vier antes.
+  Se o custo por qualificado ou a taxa de abandono (conversas iniciadas que não chegam
+  ao desfecho) ficarem fora do esperado, desligar e revisar o roteiro.
+
+**Depois de ligar, conferir**
+
+- `/api/lp-agent/status` responde `ativo: true`, e a LP mostra "Começar a conversa".
+- Fazer uma conversa de ponta a ponta como qualificado e outra como fora do perfil,
+  conferir os dois leads no Console e o gasto em `lp_custo_dia`, e apagar as linhas de
+  teste.
+- Na primeira manhã depois da rotina das 06:17 UTC, conferir `cron.job_run_details`.
+
