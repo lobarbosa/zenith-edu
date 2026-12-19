@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { DiagnosticProgress } from "@/components/diagnostic-progress";
 import {
   DIAGNOSTIC_KICKOFF_MESSAGE,
   DIAGNOSTIC_META_MARKER,
@@ -51,12 +52,16 @@ async function streamReply(
 export function DiagnosticChat({
   sessionId,
   initialMessages,
+  blocoInicial,
 }: {
   sessionId: string;
   initialMessages: Message[];
+  blocoInicial: number;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [bloco, setBloco] = useState(blocoInicial);
+  const [concluido, setConcluido] = useState(false);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState(false);
@@ -97,6 +102,10 @@ export function DiagnosticChat({
         });
       });
 
+      if (meta) {
+        setBloco(meta.bloco);
+        setConcluido(meta.concluido);
+      }
       if (meta?.concluido) {
         router.refresh();
       }
@@ -120,23 +129,56 @@ export function DiagnosticChat({
 
   return (
     <div className="shell-narrow flex flex-1 flex-col px-6">
-      <header className="py-10">
+      <header className="space-y-6 py-10">
         <p className="text-xs font-bold uppercase tracking-widest text-primary">
           Executive Diagnostic
         </p>
+        <DiagnosticProgress bloco={bloco} concluido={concluido} />
       </header>
 
-      <div className="flex-1 space-y-8 pb-8">
-        {visibleMessages.map((message, index) => (
-          <div key={index} className="space-y-1">
-            <p className="font-sans text-xs font-bold uppercase tracking-wide text-muted-foreground">
-              {message.role === "user" ? "Você" : "Agente"}
-            </p>
-            <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
-              {message.content || (isStreaming && index === visibleMessages.length - 1 ? "..." : "")}
-            </p>
-          </div>
-        ))}
+      <div className="flex-1 space-y-6 pb-8" role="log" aria-live="polite">
+        {visibleMessages.map((message, index) => {
+          const digitando = isStreaming && index === visibleMessages.length - 1 && !message.content;
+          if (message.role === "user") {
+            return (
+              <div key={index} className="flex justify-end">
+                <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm border border-primary/60 px-4 py-3 text-base leading-relaxed text-foreground">
+                  {message.content}
+                </p>
+              </div>
+            );
+          }
+          return (
+            <div key={index} className="flex justify-start gap-3">
+              <span
+                aria-hidden="true"
+                className="mt-2 size-2 flex-none rounded-full bg-primary"
+              />
+              <div className="max-w-[88%] space-y-2">
+                <p className="font-sans text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                  Agente
+                </p>
+                <div className="rounded-2xl rounded-tl-sm bg-card px-4 py-3">
+                  {digitando ? (
+                    <span className="flex items-center gap-1 py-1" aria-label="O agente está respondendo">
+                      {[0, 1, 2].map((i) => (
+                        <span
+                          key={i}
+                          className="size-1.5 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none"
+                          style={{ animationDelay: `${i * 150}ms` }}
+                        />
+                      ))}
+                    </span>
+                  ) : (
+                    <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
+                      {message.content}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
 
         {error && (
           <p className="text-sm text-destructive">
@@ -165,7 +207,7 @@ export function DiagnosticChat({
           }}
           disabled={isStreaming}
           rows={2}
-          placeholder="Responda aqui..."
+          placeholder={concluido ? "Diagnóstico concluído" : "Responda aqui..."}
           aria-label="Sua resposta ao Executive Diagnostic"
           className="flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
         />

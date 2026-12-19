@@ -55,5 +55,11 @@ export default async function DiagnosticoPage() {
     .eq("session_id", session.id)
     .order("created_at", { ascending: true });
 
-  return <DiagnosticChat sessionId={session.id} initialMessages={messages ?? []} />;
+  return (
+    <DiagnosticChat
+      sessionId={session.id}
+      initialMessages={messages ?? []}
+      blocoInicial={session.current_block}
+    />
+  );
 }
