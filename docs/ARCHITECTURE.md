@@ -3587,3 +3587,29 @@ conversão ao LinkedIn. Sem rede real: nada foi enviado às plataformas.
 LinkedIn não registram conversão do CTA; e o Meta recebe o CTA só como evento
 personalizado, que não serve de conversão padrão para otimizar anúncio.
 
+
+---
+
+## 45. Meta recebe o clique no CTA como Lead (19/12)
+
+Decisão do dono, sobre o pendente da §44: o clique no CTA do Diagnostic passa a
+mandar ao Meta o evento padrão `Lead`, além do personalizado (`cta_diagnostic`
+ou `cta_conversa`), que continua. Evento personalizado não serve como
+conversão para otimizar anúncio; o padrão serve.
+
+- **Uma vez por visita.** Quem clica no CTA do hero e de novo na barra do
+  celular é o mesmo interesse; contar duas vezes inflaria o Lead. O
+  personalizado segue por clique, com a posição do botão.
+- **Só o CTA que leva ao Diagnostic.** Vale para `cta_diagnostic` e, com o
+  agente ligado, para `cta_conversa`. Os cliques que só rolam a página
+  (`#proximo`, `#leitura`) não são Lead.
+- **Depois do aceite**, como as outras tags: clique antes do aceite fica na fila
+  e sai quando a pessoa aceita.
+- **Conferido** na LP servida localmente, com o agente desligado e ligado
+  (simulado): um `Lead` por visita com três cliques, o clique anterior ao aceite
+  incluído. Nada foi enviado ao Meta real.
+
+**O que isso mede, e o que não mede:** é o clique, não o cadastro. Ele otimiza
+anúncio para quem tem a intenção de agendar, e não para quem de fato se cadastra
+no portal; esse dado não volta para o pixel (o portal não tem pixel).
+

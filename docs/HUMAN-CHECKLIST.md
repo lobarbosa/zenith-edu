@@ -10,9 +10,11 @@ estiver ligado.
       da conversão do LinkedIn, para `google_ads_conversao` e
       `linkedin_conversao` em `TSE_TAGS`. Vazios, essas duas plataformas não
       registram o clique no CTA.
-- [ ] **Meta:** decidir o evento padrão do clique no CTA (`Lead`, `Schedule`...)
-      além do personalizado `cta_diagnostic`. Clique não é cadastro: o dado
-      mais fiel é o cadastro no portal, que hoje não volta para o pixel.
+- [x] **Meta:** o clique no CTA manda `Lead` (§45), uma vez por visita, além do
+      personalizado. Clique não é cadastro: o dado mais fiel é o cadastro no
+      portal, que hoje não volta para o pixel.
+- [ ] **Meta, depois do deploy:** no Gerenciador de Eventos, conferir que
+      `Lead` aparece (Testar eventos) antes de usá-lo como objetivo de campanha.
 - [ ] **GA4:** marcar `cta_diagnostic` (e `cta_conversa`, se ligar o agente)
       como evento-chave.
 - [ ] Depois do deploy, abrir a LP no celular e conferir que o banner de
