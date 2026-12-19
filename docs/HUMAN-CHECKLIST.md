@@ -572,8 +572,7 @@ migrations regularizado (0001–0010 registradas).
 - [ ] Variáveis em **Preview**, restritas ao branch: `NEXT_PUBLIC_SUPABASE_URL`,
       `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
       `ANTHROPIC_API_KEY`, `LP_AGENTE_ATIVO=true`
-- [ ] 8 casos com o modelo real no preview (preço, promessa, injeção, tema
-      sensível, fora do perfil, limítrofe, qualificado, abandono)
+- [ ] Os 8 casos do plano de teste com o modelo real, no preview
 - [ ] Apagar de `lp_leads` as linhas geradas pelos testes
 
 **Antes de ligar em produção**
