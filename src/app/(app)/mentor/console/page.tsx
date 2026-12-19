@@ -21,7 +21,7 @@ import {
 import { SinalActions } from "../sinal-actions";
 import { MENTEE_IDENTITY_COLUMNS } from "@/lib/mentees";
 import { getLeadsDaLp } from "@/lib/lp-agent/leads";
-import { LeadTratadoButton } from "./lead-tratado-button";
+import { LeadDecisao } from "./lead-decisao";
 
 const SINAL_TIPO_LABEL: Record<Sinal["tipo"], string> = {
   contradicao: "Contradição",
@@ -105,8 +105,9 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
         </CardHeader>
         <CardContent>
           <p className="mb-4 text-sm text-muted-foreground">
-            Conversas do agente de qualificação que pedem contato. Quem ainda não foi tratado vem
-            primeiro, do mais recente para o mais antigo; marque «Já tratei» depois de responder.
+            Conversas do agente de qualificação que pedem contato. Quem ainda não tem decisão vem
+            primeiro, do mais recente para o mais antigo; decida entre convidar para o Executive
+            Diagnostic ou não seguir.
             Não há aviso por e-mail: esta lista é o registro. Qualificados: retorno em até 24 horas
             úteis, combinado com o visitante. Limítrofes (Revisar): você decide se entra em contato.
           </p>
@@ -121,7 +122,9 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                       {lead.desfecho === "qualificado" ? "Qualificado" : "Limítrofe"}
                     </StatusPill>
                     {lead.revisarManual && <StatusPill tone="warning">Revisar</StatusPill>}
-                    {lead.tratadoEm && <StatusPill tone="neutral">Tratado</StatusPill>}
+                    {lead.decisao === "convidado" && <StatusPill tone="good">Convidado</StatusPill>}
+                    {lead.decisao === "nao_seguir" && <StatusPill tone="neutral">Não seguir</StatusPill>}
+                    {lead.tratadoEm && !lead.decisao && <StatusPill tone="neutral">Tratado</StatusPill>}
                     <span className="text-xs text-muted-foreground">
                       {new Date(lead.criadoEm).toLocaleString("pt-BR", {
                         timeZone: "America/Sao_Paulo",
@@ -155,7 +158,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {lead.cargo ?? "Cargo não informado"}
-                    {lead.anosEspecialidade ? `, ${lead.anosEspecialidade} anos na especialidade` : ""}
+                    {lead.anosEspecialidade ? `, ${lead.anosEspecialidade}${/anos?/i.test(lead.anosEspecialidade) ? "" : " anos"} na especialidade` : ""}
                     {lead.proximaCadeira ? `. Próxima cadeira: ${lead.proximaCadeira}` : ""}
                   </p>
                   <p className="text-sm text-muted-foreground">
@@ -164,7 +167,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                   </p>
                   {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
                   {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}
-                  <LeadTratadoButton leadId={lead.id} tratado={Boolean(lead.tratadoEm)} />
+                  <LeadDecisao leadId={lead.id} decisao={lead.decisao} motivo={lead.decisaoMotivo} />
                   </div>
                 </details>
               ))}

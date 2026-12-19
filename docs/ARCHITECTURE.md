@@ -4038,3 +4038,28 @@ Nada mais mudou: critérios, mensagens de encerramento e limites são os mesmos.
 
 **Teste de texto** em `tests/lp-agent.test.ts`. **Não conferido com o modelo real:** depende
 de nova rodada em produção (uma limítrofe e uma qualificada), olhando o turno que pede o contato.
+
+---
+
+## 56. Decisão do mentor no lead da LP: convidar ou não seguir (19/12)
+
+O Console só oferecia "Já tratei" no lead, que não distinguia quem foi chamado de quem foi
+descartado, e não havia como "aceitar" ou "rejeitar". Decisão do dono: dois botões no card,
+**Convidar para o Diagnostic** e **Não seguir**. O aceite no programa não muda: segue na ficha
+do mentorado, depois do diagnóstico e do perfil validado (e, na Fase 1 do pagamento, só
+libera depois de pago).
+
+- **Migration `0016_lp_leads_decisao.sql`:** `lp_leads.decisao` (`convidado` | `nao_seguir`,
+  com check), `decisao_em` e `decisao_motivo` (até 300 caracteres, com check). Só aditiva.
+  Aplicada em produção antes do merge e conferida: 3 colunas, 2 checks, RLS ligado, 0 políticas.
+- **Rota `POST /api/mentor/leads/decidir`** (só mentor), no lugar de `/leads/tratar`: recebe
+  `leadId`, `decisao` (ou `null` para desfazer) e `motivo` opcional. A decisão preenche
+  `tratado_em`, que segue sendo o marcador de "saiu da fila" e o que o quadro do topo conta;
+  desfazer limpa os dois. Validação pura em `src/lib/lp-agent/decisao.ts`, com testes.
+- **Tela:** `lead-decisao.tsx` substitui `lead-tratado-button.tsx`. Marcas "Convidado" e "Não
+  seguir" no lugar de "Tratado" (que continua aparecendo só para lead tratado sem decisão).
+  Convidar **só registra**: não envia e-mail nem mensagem; o contato é do mentor.
+- **Texto de "5 anos anos":** o card repetia "anos" quando o valor já vinha com a palavra
+  ("5 anos anos na especialidade"); corrigido.
+- **Fora do escopo:** vincular o lead ao cadastro do portal e a camada de pagamento
+  (Fase 1) seguem esperando o sinal do dono.
