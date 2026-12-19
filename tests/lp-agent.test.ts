@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lerTurnoDoModelo, precisaRevisaoManual } from "@/lib/lp-agent/qualificacao";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { lerTurnoDoModelo, precisaRevisaoManual, TOTAL_ETAPAS } from "@/lib/lp-agent/qualificacao";
 import { validarRequisicao, LIMITES } from "@/lib/lp-agent/validacao";
 import { dentroDoLimiteDeIp } from "@/lib/lp-agent/limites";
-import { LP_SYSTEM_PROMPT } from "@/lib/lp-agent/prompt";
+import { LP_FULL_SYSTEM_PROMPT, LP_PRIVACY_NOTICE, LP_SYSTEM_PROMPT } from "@/lib/lp-agent/prompt";
 import { contatoPublico } from "@/lib/lp-agent/contato";
 import { landingRoute } from "@/lib/landing";
 
@@ -226,19 +229,49 @@ test("etapa: marcador é lido e nunca chega ao visitante", () => {
 test("etapa: marcador cortado ou fora da faixa não vaza nem vale", () => {
   assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>1<</ETA").texto, "Qual é o seu cargo?");
   assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>9<</ETAPA>>").etapa, null);
+  // O roteiro tem 7 perguntas desde o corte da faixa alvo: 8 já está fora.
+  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>8<</ETAPA>>").etapa, null);
+  assert.equal(lerTurnoDoModelo("Qual é o seu nome?\n<<ETAPA>>7<</ETAPA>>").etapa, 7);
   assert.equal(lerTurnoDoModelo("Qual é o seu cargo?").etapa, null);
 });
 
-test("etapa: marcador junto do desfecho não invalida o bloco; faixa alvo é lida", () => {
+test("etapa: marcador junto do desfecho não invalida o bloco", () => {
   const r = lerTurnoDoModelo(
-    'O próximo passo é agendar a conversa. Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_remuneracao":"20_a_30_mil","faixa_alvo":"40_a_60_mil"}<</QUAL>>\n<<ETAPA>>8<</ETAPA>>'
+    'O próximo passo é agendar a conversa. Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_remuneracao":"20_a_30_mil"}<</QUAL>>\n<<ETAPA>>7<</ETAPA>>'
   );
   assert.equal(r.qualificacao?.desfecho, "qualificado");
-  assert.equal(r.qualificacao?.faixa_alvo, "40_a_60_mil");
+  assert.equal(r.qualificacao?.faixa_remuneracao, "20_a_30_mil");
+  assert.equal(r.etapa, 7);
   assert.equal(r.texto.includes("<<"), false);
 });
 
-test("faixa alvo fora da lista invalida o bloco", () => {
-  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_alvo":"100_mil"}<</QUAL>>');
-  assert.deepEqual(r.camposInvalidos, ["faixa_alvo"]);
+// A pergunta da faixa que a pessoa associa à próxima cadeira saiu em
+// 19/12/2026, por decisão do dono: não entrava em critério nenhum e ancorava
+// um salário num produto que não promete remuneração. Estes testes seguram o
+// corte nos quatro lugares em que ela vivia.
+test("faixa alvo: saiu do prompt, do aviso de privacidade, da tela e do que é gravado", () => {
+  assert.equal(/faixa_alvo|associa à próxima cadeira/.test(LP_FULL_SYSTEM_PROMPT), false);
+  assert.equal(/associa à próxima cadeira/.test(LP_PRIVACY_NOTICE), false);
+  assert.equal(TOTAL_ETAPAS, 7);
+
+  const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const ler = (f: string) => readFileSync(path.join(raiz, f), "utf8");
+  assert.equal(ler("src/app/api/lp-agent/route.ts").includes("faixa_alvo"), false);
+  assert.equal(ler("src/lib/lp-agent/leads.ts").includes("faixa_alvo"), false);
+  const tela = ler("public/lp/agente.js");
+  assert.match(tela, /var TOTAL_ETAPAS = 7;/);
+  assert.equal(/R\$ 40 a 60 mil|Acima de R\$ 60 mil/.test(tela), false);
+});
+
+test("faixa alvo: se o modelo ainda devolver o campo, ele é descartado sem invalidar o bloco", () => {
+  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_alvo":"40_a_60_mil"}<</QUAL>>');
+  assert.equal(r.blocoInvalido, false);
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal("faixa_alvo" in (r.qualificacao ?? {}), false);
+});
+
+test("o número de perguntas é o mesmo no prompt, no servidor e na tela", () => {
+  const numeradas = [...LP_SYSTEM_PROMPT.matchAll(/^(\d)\. /gm)].map((m) => Number(m[1]));
+  assert.deepEqual(numeradas, [1, 2, 3, 4, 5, 6, 7]);
+  assert.match(LP_FULL_SYSTEM_PROMPT, /número \(1 a 7\)/);
 });

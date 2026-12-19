@@ -18,10 +18,12 @@ PR #47 em rascunho, sem conflito com a `main`.
 
 1. ~~Aplicar a 0012 em produção e mesclar o PR #47.~~ Feito em 19/12: 0012
    aplicada, PR mesclado com o agente desligado.
-2. Manter a pergunta 7 (faixa que a pessoa associa à próxima cadeira)? Risco:
+2. ~~Manter a pergunta 7?~~ **Cortada em 19/12** (ver `docs/ARCHITECTURE.md`
+   §39). O texto original da pendência: faixa que a pessoa associa à próxima cadeira. Risco:
    sugere promessa de remuneração; a redação diz que não há promessa.
 3. Aprovar textos novos: pergunta 7, ordem do roteiro, frase do aviso de
-   privacidade (versão do aceite `2026-12-19-lp`).
+   privacidade (versão do aceite `2026-12-19-lp`; depois do corte da pergunta 7,
+   `2026-12-19-lp2`).
 4. Página dedicada `/conversa` em formato híbrido (LP mantém resumo e botão).
    Avaliação feita: recomendada. Falta a revisão do conselho.
 5. Oferta para não qualificado: aula gratuita para "não é o momento" e "fora do

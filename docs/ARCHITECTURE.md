@@ -3193,6 +3193,48 @@ handoff, que segue sem causa.
 **Decisão do dono em 19/12:** mesclar com o agente desligado. Ligar continua
 dependendo das condições em `docs/HUMAN-CHECKLIST.md` §8.
 
+### A pergunta da faixa alvo saiu (19/12)
+
+Decisão do dono, depois do conselho (4 a 1 por cortar): a pergunta 7 — a
+faixa de remuneração que a pessoa associa à próxima cadeira — sai do
+roteiro. Ela não entrava em nenhum critério de qualificação, os botões de
+"até R$ 15 mil" a "acima de R$ 60 mil" ancoravam um salário que o aviso ao
+lado não desfazia, e o mentor colhe essa expectativa na primeira conversa.
+
+O roteiro passa a ter 7 perguntas: nome e e-mail viram a 7. Mudou junto,
+porque o número e o campo viviam em cinco lugares:
+
+- **Prompt** (`src/lib/lp-agent/prompt.ts`): sai o passo, o campo
+  `faixa_alvo` do bloco de desfecho e a menção no adendo técnico; "1 a 8"
+  vira "1 a 7"; o desfecho só é decidido depois da pergunta 6.
+- **Aviso de privacidade:** a frase dos dados coletados deixa de citar a
+  faixa da próxima cadeira. Texto de aviso mudou, então a versão do aceite
+  muda: `2026-12-19-lp2`. Ninguém aceitou a versão anterior em produção — a
+  tabela tinha 0 linhas.
+- **Servidor:** `TOTAL_ETAPAS = 7`; o campo sai do schema do desfecho e da
+  linha gravada. Sai também a regravação "sem a coluna", que só existia para
+  o intervalo entre o merge e a migration 0012.
+- **Tela** (`public/lp/agente.js`): 7 etapas, botões de faixa só na 6.
+- **Console:** o cartão deixa de mostrar "Faixa que associa à próxima
+  cadeira".
+
+Se o modelo ainda devolver `faixa_alvo` no bloco, o campo é descartado sem
+invalidar o desfecho (teste).
+
+**A coluna `faixa_alvo` continua no banco, vazia e sem uso.** Removê-la é
+uma migration destrutiva em produção e fica para decisão do dono. A ordem
+aqui é a inversa da habitual: primeiro este código em produção, depois o
+`drop column` — o código anterior lia a coluna no Console.
+
+**Conferido:** `tsc`, `lint`, `build` e 125 testes; a conversa percorrida no
+navegador com modelo de mentira ("Pergunta 6 de 7", botões só na 6,
+encerramento em 100%, lead gravado sem o campo e com a versão nova do
+aceite). **Não conferido:** o modelo real seguindo o roteiro de 7
+perguntas. O prompt mudou; antes de ligar, os casos do plano de teste
+precisam rodar de novo no preview.
+
+A pergunta 6 (faixa de hoje) fica. O conselho a pôs sob a mesma suspeita;
+não foi pedido cortá-la.
 
 ---
 
