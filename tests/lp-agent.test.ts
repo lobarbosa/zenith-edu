@@ -30,27 +30,32 @@ test("qualificação: bloco válido é removido do texto e lido", () => {
   assert.equal(r.qualificacao?.email, undefined, "e-mail vazio vira undefined");
 });
 
-test("qualificação: JSON quebrado não derruba a resposta; marca bloco inválido", () => {
+test("qualificação: JSON quebrado não derruba nem prende a conversa; o desfecho legível é recuperado", () => {
   const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho": "qualificado"<</QUAL>>');
-  assert.equal(r.qualificacao, null);
   assert.equal(r.blocoInvalido, true);
+  assert.equal(r.motivoBloco, "json_invalido");
+  assert.equal(r.recuperada, true);
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
   assert.equal(r.texto, "Obrigado.");
 });
 
-test("qualificação: desfecho fora do vocabulário é rejeitado", () => {
+test("qualificação: desfecho fora do vocabulário vira limítrofe, que vai para o mentor", () => {
   const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"vendido"}<</QUAL>>');
-  assert.equal(r.qualificacao, null);
   assert.equal(r.blocoInvalido, true);
+  assert.equal(r.qualificacao?.desfecho, "limitrofe");
 });
 
-test("qualificação: lidera_pessoas fora do vocabulário é rejeitado", () => {
+test("qualificação: lidera_pessoas fora do vocabulário é descartado e o desfecho fica", () => {
   const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"fora_icp","lidera_pessoas":"talvez"}<</QUAL>>');
-  assert.equal(r.qualificacao, null);
+  assert.equal(r.qualificacao?.desfecho, "fora_icp");
+  assert.equal(r.qualificacao?.lidera_pessoas, undefined);
 });
 
-test("qualificação: e-mail inválido é rejeitado", () => {
-  const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"qualificado","email":"nao-e-email"}<</QUAL>>');
-  assert.equal(r.qualificacao, null);
+test("qualificação: e-mail inválido não perde o desfecho nem o resto do bloco", () => {
+  const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"qualificado","cargo":"CTO","email":"nao-e-email"}<</QUAL>>');
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal(r.qualificacao?.email, undefined);
+  assert.deepEqual(r.camposInvalidos, ["email"]);
 });
 
 test("revisão manual: qualificado sem os campos mínimos vai para revisão", () => {
@@ -83,8 +88,10 @@ test("validação: o navegador não manda histórico, e histórico mandado é ig
 test("qualificação: resposta cortada no meio do bloco não vaza campos internos", () => {
   const r = lerTurnoDoModelo('Obrigado pela conversa.\n<<QUAL>>{"desfecho":"fora_icp","motivo_resumo":"júnior, bus');
   assert.equal(r.texto, "Obrigado pela conversa.");
-  assert.equal(r.qualificacao, null);
   assert.equal(r.blocoInvalido, true);
+  assert.equal(r.motivoBloco, "sem_fechamento");
+  assert.equal(r.qualificacao?.desfecho, "fora_icp");
+  assert.equal(r.qualificacao?.motivo_resumo, undefined);
 });
 
 test("qualificação: tema_sensivel é false quando ausente e true quando marcado", () => {
@@ -176,10 +183,67 @@ test("qualificação: desfecho vazio não encerra a conversa e nomeia o campo", 
   assert.equal(r.texto, "Qual é o seu cargo?");
 });
 
-test("qualificação: valor fora do enum continua inválido", () => {
+test("qualificação: valor fora do enum continua registrado como inválido", () => {
   const r = lerTurnoDoModelo('Ok.\n<<QUAL>>{"desfecho":"fora_icp","lidera_pessoas":"talvez"}<</QUAL>>');
   assert.equal(r.blocoInvalido, true);
   assert.deepEqual(r.camposInvalidos, ["lidera_pessoas"]);
+});
+
+// 19/12, com o modelo real: duas conversas terminaram com a mensagem de
+// encerramento certa, mas o bloco não foi lido e a tela ficou em 83%, com o
+// campo aberto e nenhum lead gravado.
+test("encerramento: bloco ilegível recupera nome, e-mail e desfecho do que dá para ler", () => {
+  const r = lerTurnoDoModelo(
+    'Pelo que você descreveu, o Executive Diagnostic faz sentido para o seu momento. O próximo passo é agendar a conversa. Obrigado.\n<<QUAL>>{"desfecho":"qualificado","cargo":"Dev sênior","nome":"Ana Souza","email":"ana@exemplo.com","trava":"visibilidade "com a diretoria"","tema_sensivel":false}<</QUAL>>'
+  );
+  assert.equal(r.recuperada, true);
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal(r.qualificacao?.nome, "Ana Souza");
+  assert.equal(r.qualificacao?.email, "ana@exemplo.com");
+  assert.ok(!r.texto.includes("QUAL"));
+});
+
+test("encerramento: bloco ilegível sem desfecho legível cai em limítrofe, com revisão manual", () => {
+  const r = lerTurnoDoModelo("Obrigado pela conversa.\n<<QUAL>>{desfecho: limitrofe}<</QUAL>>");
+  assert.equal(r.qualificacao?.desfecho, "limitrofe");
+  assert.equal(precisaRevisaoManual(r.qualificacao!), true);
+});
+
+test("encerramento: tema sensível em bloco ilegível continua sendo marcado, para não guardar o texto", () => {
+  const r = lerTurnoDoModelo(
+    'Esse tema foge do que posso conduzir. Obrigado pela conversa.\n<<QUAL>>{"desfecho":"fora_icp","trava":"texto "quebrado"","tema_sensivel":true}<</QUAL>>'
+  );
+  assert.equal(r.qualificacao?.tema_sensivel, true);
+});
+
+test("encerramento: bloco ilegível num turno que termina em pergunta não encerra", () => {
+  const r = lerTurnoDoModelo('Qual é o seu cargo?\n<<QUAL>>{"desfecho":"qualificado"');
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.blocoInvalido, true);
+});
+
+test("desfecho estruturado da ferramenta vale e não depende do bloco no texto", () => {
+  const r = lerTurnoDoModelo("Obrigado pela conversa.", { desfecho: "nao_momento", cargo: "Analista", email: "" });
+  assert.equal(r.blocoInvalido, false);
+  assert.equal(r.qualificacao?.desfecho, "nao_momento");
+  assert.equal(r.qualificacao?.cargo, "Analista");
+});
+
+test("desfecho estruturado vence um bloco ilegível no texto", () => {
+  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{quebrado', { desfecho: "qualificado", nome: "Ana" });
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal(r.qualificacao?.nome, "Ana");
+  assert.equal(r.recuperada, undefined);
+  assert.equal(r.texto, "Obrigado.");
+});
+
+test("desfecho estruturado vazio, inválido ou em pergunta não encerra", () => {
+  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?", { desfecho: "qualificado" }).qualificacao, null);
+  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?", { desfecho: "qualificado" }).prematuro, true);
+  assert.equal(lerTurnoDoModelo("Certo.", { desfecho: "" }).qualificacao, null);
+  assert.equal(lerTurnoDoModelo("Certo.", { desfecho: "vendido" }).qualificacao, null);
+  assert.equal(lerTurnoDoModelo("Certo.", null).qualificacao, null);
+  assert.equal(lerTurnoDoModelo("Certo.", "texto solto").qualificacao, null);
 });
 
 // Achado com o modelo real (19/12): numa pergunta sobre preço o modelo
