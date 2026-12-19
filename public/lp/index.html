@@ -870,6 +870,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .end-ph img{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 45%);mask-image:linear-gradient(to top,transparent 0,#000 45%)}
   .end-t{padding:0 0 72px;margin-top:-40px}
   .mcta{display:block}.foot{padding-bottom:72px}
+  .mcta.show~.tse-cookies{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 }
 </style>
 <section class="end">
@@ -1101,9 +1102,11 @@ var TSE_TAGS = {
   function js(src){var e=document.createElement('script');e.async=true;e.src=src;document.head.appendChild(e)}
   function envia(n,p){
     p=p||{};
-    if(window.gtag){gtag('event',n,p);if(n==='cta_diagnostic'&&C.google_ads_conversao)gtag('event','conversion',{send_to:C.google_ads_conversao})}
+    // cta_conversa é o mesmo clique quando o agente de qualificação está ligado: o CTA deixa de abrir o login
+    var cta=n==='cta_diagnostic'||n==='cta_conversa';
+    if(window.gtag){gtag('event',n,p);if(cta&&C.google_ads_conversao)gtag('event','conversion',{send_to:C.google_ads_conversao})}
     if(window.fbq){if(n==='view_proximo_passo')fbq('track','ViewContent',{content_name:'Proximo passo'});else fbq('trackCustom',n,p)}
-    if(n==='cta_diagnostic'&&C.linkedin_conversao&&window.lintrk)lintrk('track',{conversion_id:+C.linkedin_conversao});
+    if(cta&&C.linkedin_conversao&&window.lintrk)lintrk('track',{conversion_id:+C.linkedin_conversao});
   }
   function track(n,p){if(!has)return;if(on)envia(n,p);else fila.push([n,p])}
   window.tseTrack=track;
@@ -1141,7 +1144,7 @@ var TSE_TAGS = {
   if(c==='sim')carrega();
   else if(c!=='nao'){
     var b=document.createElement('div');
-    b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies de medição');
+    b.className='tse-cookies';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies de medição');
     b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:200;max-width:560px;margin:0 auto;background:#17181A;border:1px solid #2A2A26;padding:18px 20px;font:14px/1.5 "Helvetica Neue",Arial,sans-serif;color:#F4F4F0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 20px 50px rgba(0,0,0,.7)';
     b.innerHTML='<span style="flex:1 1 260px">Usamos cookies para medir o desempenho desta página e das nossas campanhas.</span><button type="button" data-c="nao" style="padding:10px 14px;border:1px solid #2A2A26;color:#F4F4F0">Recusar</button><button type="button" data-c="sim" style="padding:10px 16px;background:#CDDA7E;color:#0E0E0E;font-weight:700">Aceitar</button>';
     b.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;try{localStorage.setItem(KEY,t.dataset.c)}catch(x){}b.remove();if(t.dataset.c==='sim')carrega()});

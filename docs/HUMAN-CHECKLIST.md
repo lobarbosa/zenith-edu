@@ -1,5 +1,23 @@
 # Checklist de construção humana
 
+## 0000000. CTA e tags da landing page (19/12)
+
+Detalhe em `docs/ARCHITECTURE.md` §44. O banner de cookies deixou de cobrir a
+barra de CTA no celular, e a conversão do CTA vale também quando o agente
+estiver ligado.
+
+- [ ] **IDs de conversão** (só você tem): o do Google Ads (`AW-XXXX/YYYY`) e o
+      da conversão do LinkedIn, para `google_ads_conversao` e
+      `linkedin_conversao` em `TSE_TAGS`. Vazios, essas duas plataformas não
+      registram o clique no CTA.
+- [ ] **Meta:** decidir o evento padrão do clique no CTA (`Lead`, `Schedule`...)
+      além do personalizado `cta_diagnostic`. Clique não é cadastro: o dado
+      mais fiel é o cadastro no portal, que hoje não volta para o pixel.
+- [ ] **GA4:** marcar `cta_diagnostic` (e `cta_conversa`, se ligar o agente)
+      como evento-chave.
+- [ ] Depois do deploy, abrir a LP no celular e conferir que o banner de
+      cookies não tapa a barra "Agendar o Executive Diagnostic".
+
 ## 000000. Depois da paginação e das seções recolhíveis (19/12)
 
 Detalhe em `docs/ARCHITECTURE.md` §40.
