@@ -4195,8 +4195,10 @@ foram deixados de fora de propósito.
 ### Decisões do dono (19/12)
 
 - **Anúncios:** otimizar os dois conjuntos por visitas à página (`LANDING_PAGE_VIEWS`) em vez de
-  cliques no link, sem mexer no orçamento (R$ 25 por dia em cada um; a decisão foi tomada sobre um
-  número de gasto errado, ver a correção acima, e o orçamento fica em aberto); regra de parada de R$ 300 sem lead qualificado de
+  cliques no link. Publicado e conferido ao vivo em 19/12. A decisão foi tomada sobre um número de
+  gasto errado (ver a correção acima); com o número certo, o dono **reduziu o orçamento de R$ 25
+  para R$ 10 por dia em cada conjunto (R$ 20 por dia no total)**, também publicado e conferido
+  ao vivo; regra de parada de R$ 300 sem lead qualificado de
   verdade (playbook §6). Reinicia a fase de aprendizado.
 - **Consentimento:** manter o aceite de cookies estrito. O funil se lê por cliques, visitas e
   leads reais, sabendo que o pixel subestima (cerca de 12% das visitas). Nada de API de
