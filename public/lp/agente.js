@@ -26,6 +26,14 @@
     passos: ["Conversa de qualificação.", "Executive Diagnostic™ e leitura nos quatro pilares.", "Decisão sobre entrar no programa."],
   };
 
+  // Faixas mostradas como botões nas perguntas 6 (hoje) e 7 (próxima cadeira).
+  // O texto do botão vai como resposta do visitante; o agente enquadra.
+  var TOTAL_ETAPAS = 8;
+  var FAIXAS = {
+    6: ["Até R$ 5 mil", "R$ 5 a 10 mil", "R$ 10 a 15 mil", "R$ 15 a 20 mil", "R$ 20 a 30 mil", "Acima de R$ 30 mil", "Prefiro não informar"],
+    7: ["Até R$ 15 mil", "R$ 15 a 20 mil", "R$ 20 a 30 mil", "R$ 30 a 40 mil", "R$ 40 a 60 mil", "Acima de R$ 60 mil", "Prefiro não informar"],
+  };
+
   function sessionId() {
     var id = null;
     try { id = sessionStorage.getItem(CHAVE_SESSAO); } catch (e) { /* bloqueado */ }
@@ -95,6 +103,22 @@
     topo.appendChild(el("span", "tse-ag-ia", "Assistente de IA"));
     caixa.appendChild(topo);
 
+    var prog = el("div", "tse-ag-prog");
+    var progTexto = el("span", "tse-ag-prog-texto", "Início");
+    var progPct = el("span", "tse-ag-prog-pct", "0%");
+    var progTrilho = el("div", "tse-ag-prog-trilho");
+    progTrilho.setAttribute("role", "progressbar");
+    progTrilho.setAttribute("aria-label", "Progresso da conversa");
+    progTrilho.setAttribute("aria-valuemin", "0");
+    progTrilho.setAttribute("aria-valuemax", "100");
+    progTrilho.setAttribute("aria-valuenow", "0");
+    var progBarra = el("span", "tse-ag-prog-barra");
+    progTrilho.appendChild(progBarra);
+    prog.appendChild(progTexto);
+    prog.appendChild(progPct);
+    prog.appendChild(progTrilho);
+    caixa.appendChild(prog);
+
     var log = el("div", "tse-ag-log");
     log.setAttribute("role", "log");
     log.setAttribute("aria-live", "polite");
@@ -121,6 +145,12 @@
     var dica = el("p", "tse-ag-dica", "Para responder, marque o aceite acima.");
     dica.id = "tse-ag-dica";
     caixa.appendChild(dica);
+
+    var opcoes = el("div", "tse-ag-opcoes");
+    opcoes.setAttribute("role", "group");
+    opcoes.setAttribute("aria-label", "Opções de faixa");
+    opcoes.hidden = true;
+    caixa.appendChild(opcoes);
 
     var form = el("form", "tse-ag-form");
     var campo = el("textarea", "tse-ag-campo");
@@ -155,6 +185,38 @@
     var iniciou = false;
     var aceiteDado = false;
     var aguardando = false;
+    var etapaAtual = 0;
+    var pctAtual = 0;
+
+    // O progresso nunca anda para trás: se o agente repetir uma pergunta, a
+    // barra fica onde estava.
+    function progresso(etapa, concluida) {
+      if (typeof etapa === "number" && etapa >= 1 && etapa <= TOTAL_ETAPAS) etapaAtual = etapa;
+      var pct = concluida ? 100 : etapaAtual ? Math.round(((etapaAtual - 1) / TOTAL_ETAPAS) * 100) : 0;
+      if (pct > pctAtual) pctAtual = pct;
+      progBarra.style.width = pctAtual + "%";
+      progPct.textContent = pctAtual + "%";
+      progTrilho.setAttribute("aria-valuenow", String(pctAtual));
+      progTexto.textContent = concluida
+        ? "Conversa concluída"
+        : etapaAtual ? "Pergunta " + etapaAtual + " de " + TOTAL_ETAPAS : "Início";
+    }
+
+    function mostrarOpcoes() {
+      var lista = !encerrado && !aguardando ? FAIXAS[etapaAtual] : null;
+      opcoes.textContent = "";
+      opcoes.hidden = !lista;
+      if (!lista) return;
+      lista.forEach(function (rotulo) {
+        var b = el("button", "tse-ag-opcao", rotulo);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          campo.value = rotulo;
+          form.requestSubmit ? form.requestSubmit() : enviar.click();
+        });
+        opcoes.appendChild(b);
+      });
+    }
 
     function atualizar() {
       var pode = (aceite.checked || aceiteDado) && !encerrado && !aguardando;
@@ -204,6 +266,7 @@
       campo.value = "";
       aguardando = true;
       atualizar();
+      mostrarOpcoes();
       var espera = adicionar("agente tse-ag-espera", "…");
 
       function falhou(msg) {
@@ -234,12 +297,15 @@
           if (!res.ok || typeof res.corpo.texto !== "string") {
             falhou(res.corpo.erro || "Não consegui responder agora. Tente de novo.");
             atualizar();
+            mostrarOpcoes();
             campo.focus();
             return;
           }
           var resposta = res.corpo;
           mensagens.push({ role: "assistant", content: resposta.texto });
           adicionar("agente", resposta.texto);
+
+          progresso(resposta.etapa, resposta.encerrado === true);
 
           if (resposta.encerrado) {
             encerrado = true;
@@ -263,13 +329,15 @@
             log.scrollTop = log.scrollHeight;
           }
           atualizar();
-          if (!encerrado) campo.focus();
+          mostrarOpcoes();
+          if (!encerrado && !FAIXAS[etapaAtual]) campo.focus();
         })
         .catch(function () {
           if (espera.parentNode) log.removeChild(espera);
           aguardando = false;
           falhou("Sem conexão. Tente de novo.");
           atualizar();
+          mostrarOpcoes();
           campo.focus();
         });
     });

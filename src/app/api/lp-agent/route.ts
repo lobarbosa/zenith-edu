@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { priceUsage } from "@/lib/agents/pricing";
 import { logModelUsage } from "@/lib/agents/usage-log";
 import { LP_FULL_SYSTEM_PROMPT, LP_CONSENT_VERSION } from "@/lib/lp-agent/prompt";
-import { lerTurnoDoModelo, precisaRevisaoManual } from "@/lib/lp-agent/qualificacao";
+import { lerTurnoDoModelo, precisaRevisaoManual, TOTAL_ETAPAS } from "@/lib/lp-agent/qualificacao";
 import { validarRequisicao } from "@/lib/lp-agent/validacao";
 import { dentroDoLimiteDeIp, ipDoRequest } from "@/lib/lp-agent/limites";
 import { avisarLeoSobreQualificado } from "@/lib/lp-agent/notificacao";
@@ -91,7 +91,14 @@ export async function POST(request: Request) {
 
   const q = turno.qualificacao;
   if (!q) {
-    return Response.json({ texto: turno.texto, encerrado: false, desfecho: null, contato: null });
+    return Response.json({
+      texto: turno.texto,
+      encerrado: false,
+      desfecho: null,
+      contato: null,
+      etapa: turno.etapa,
+      totalEtapas: TOTAL_ETAPAS,
+    });
   }
 
   const admin = createAdminClient();
@@ -105,8 +112,7 @@ export async function POST(request: Request) {
     .eq("session_id", sessionId)
     .maybeSingle();
 
-  const { error } = await admin.from("lp_leads").upsert(
-    {
+  const linha = {
       session_id: sessionId,
       atualizado_em: agora.toISOString(),
       desfecho: q.desfecho,
@@ -122,6 +128,7 @@ export async function POST(request: Request) {
       motivo_resumo: sensivel ? null : q.motivo_resumo ?? null,
       transcricao: sensivel ? [] : [...mensagens, { role: "assistant", content: turno.texto }],
       faixa_remuneracao: q.faixa_remuneracao ?? null,
+      faixa_alvo: q.faixa_alvo ?? null,
       nome: q.nome ?? null,
       email: q.email ?? null,
       origem: origem ?? null,
@@ -133,9 +140,18 @@ export async function POST(request: Request) {
       expira_em: qualificado
         ? null
         : new Date(agora.getTime() + DIAS_RETENCAO_NAO_QUALIFICADO * 864e5).toISOString(),
-    },
-    { onConflict: "session_id" }
-  );
+    };
+
+  let { error } = await admin.from("lp_leads").upsert(linha, { onConflict: "session_id" });
+
+  // A coluna faixa_alvo chega pela migration 0012. Enquanto ela não estiver
+  // aplicada, o lead é gravado sem a faixa alvo em vez de se perder.
+  if (error && error.message.includes("faixa_alvo")) {
+    console.warn(JSON.stringify({ evento: "lp_agent_sem_coluna_faixa_alvo", sessionId }));
+    const { faixa_alvo: _semColuna, ...semFaixaAlvo } = linha;
+    void _semColuna;
+    ({ error } = await admin.from("lp_leads").upsert(semFaixaAlvo, { onConflict: "session_id" }));
+  }
 
   if (error) {
     console.error(JSON.stringify({ evento: "lp_agent_erro_gravacao", erro: error.message }));
@@ -162,5 +178,7 @@ export async function POST(request: Request) {
     contato: qualificado ? contatoPublico() : null,
     // Sem e-mail não há como a mentoria retornar: a tela orienta o visitante.
     temEmail: Boolean(q.email),
+    etapa: TOTAL_ETAPAS,
+    totalEtapas: TOTAL_ETAPAS,
   });
 }

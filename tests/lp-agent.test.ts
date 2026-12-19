@@ -215,3 +215,30 @@ test("qualificação: encerramento sem pergunta mantém o desfecho", () => {
   assert.equal(r.qualificacao?.desfecho, "fora_icp");
   assert.equal(r.prematuro, undefined);
 });
+
+test("etapa: marcador é lido e nunca chega ao visitante", () => {
+  const r = lerTurnoDoModelo("Há quantos anos você atua na sua especialidade?\n<<ETAPA>>2<</ETAPA>>");
+  assert.equal(r.etapa, 2);
+  assert.equal(r.texto, "Há quantos anos você atua na sua especialidade?");
+  assert.equal(r.qualificacao, null);
+});
+
+test("etapa: marcador cortado ou fora da faixa não vaza nem vale", () => {
+  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>1<</ETA").texto, "Qual é o seu cargo?");
+  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?\n<<ETAPA>>9<</ETAPA>>").etapa, null);
+  assert.equal(lerTurnoDoModelo("Qual é o seu cargo?").etapa, null);
+});
+
+test("etapa: marcador junto do desfecho não invalida o bloco; faixa alvo é lida", () => {
+  const r = lerTurnoDoModelo(
+    'O próximo passo é agendar a conversa. Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_remuneracao":"20_a_30_mil","faixa_alvo":"40_a_60_mil"}<</QUAL>>\n<<ETAPA>>8<</ETAPA>>'
+  );
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal(r.qualificacao?.faixa_alvo, "40_a_60_mil");
+  assert.equal(r.texto.includes("<<"), false);
+});
+
+test("faixa alvo fora da lista invalida o bloco", () => {
+  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho":"qualificado","faixa_alvo":"100_mil"}<</QUAL>>');
+  assert.deepEqual(r.camposInvalidos, ["faixa_alvo"]);
+});

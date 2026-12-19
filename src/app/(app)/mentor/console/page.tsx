@@ -136,6 +136,8 @@ export default async function MentorConsolePage() {
                     Lidera pessoas: {lead.lideraPessoas ?? "não informado"}
                     {lead.numeroPessoas ? ` (${lead.numeroPessoas})` : ""}. Faixa:{" "}
                     {lead.faixaRemuneracao ? FAIXA_LABEL[lead.faixaRemuneracao] ?? lead.faixaRemuneracao : "não perguntada"}
+                    . Faixa que associa à próxima cadeira:{" "}
+                    {lead.faixaAlvo ? FAIXA_LABEL[lead.faixaAlvo] ?? lead.faixaAlvo : "não perguntada"}
                   </p>
                   {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
                   {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}
