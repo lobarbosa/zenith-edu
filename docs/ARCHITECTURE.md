@@ -3613,3 +3613,53 @@ conversão para otimizar anúncio; o padrão serve.
 anúncio para quem tem a intenção de agendar, e não para quem de fato se cadastra
 no portal; esse dado não volta para o pixel (o portal não tem pixel).
 
+
+---
+
+## 46. Auditoria das tags (GA4, Meta, LinkedIn) e tags só no domínio de produção (19/12)
+
+Pedido do dono: fazer as buscas e os testes necessários para corrigir as tags.
+O que cada plataforma recebe foi lido onde havia acesso, e o código foi
+conferido contra a documentação.
+
+**Meta (lido pela API de Ads, pixel `1331312622454839`).** O pixel está ativo e
+recebe da LP em produção: `PageView`, `ViewContent` e os eventos personalizados
+(`viu_secao`, `rolagem`, `engajou_30s`, `interacao_*`, `faq_aberta`,
+`desenhou_o_t`). De 01/12 a 19/12: 22 `PageView` e 3 `cta_diagnostic` (todos em
+11/12), então o clique no CTA chega. Sem Conversions API (`NOT_ONBOARDED`).
+Sem correspondência avançada (a LP não tem formulário). **Defeito achado:** em
+19/12, 14 eventos vieram de um endereço de prévia da Vercel
+(`zenith-...vercel.app`), não do domínio de produção. Quem abre uma prévia e
+aceita os cookies mandava dado de teste para o pixel real. **Corrigido:** os
+pixels só carregam em `tshapedexecutive.com.br` e `www`; em prévia ou
+localhost não carrega nada e o banner de cookies não aparece (a origem da
+visita continua indo no link do portal).
+
+**GA4.** Sem acesso à propriedade (nenhum conector), então não foi possível ler
+o que chega. O código está certo: a tag `G-4C1QLG72FQ`, `gtag('config')` e o
+evento `cta_diagnostic` com `posicao`. Pendente do lado do GA4: marcar o evento
+como evento-chave e usar a contagem **uma vez por sessão** (Admin, Exibição de
+dados, Eventos-chave, menu da linha, Alterar método de contagem); vale só para
+eventos futuros.
+
+**LinkedIn.** Sem acesso à conta. O código segue a documentação da Insight Tag
+(`_linkedin_data_partner_ids`, `lintrk('track', {conversion_id})`). Conversão
+específica de evento, que usa a tag que a LP já carrega, é o caminho certo;
+conversão por URL exigiria a tag também no domínio do portal. Dois riscos que
+só dá para ver na conta: o Partner ID `10230010` precisa ser o da conta, e a
+conversão precisa existir para ter ID. `linkedin_conversao` segue vazio.
+
+**Google Ads.** Caminho recomendado: vincular o GA4 e importar o evento-chave
+`cta_diagnostic`; assim `google_ads_conversao` fica vazio. Usar os dois
+(importação e rótulo no código) conta a conversão em dobro; se for o caso,
+deixar um deles como secundário.
+
+**Conferido** com a LP servida localmente sob nomes de domínio simulados:
+domínio de produção e `www` carregam GA, Meta e LinkedIn, mostram o banner e
+enfileiram os eventos; um nome de prévia e `localhost` não carregam nada. Sem
+rede real: nada foi enviado às plataformas.
+
+Fontes: [método de contagem de eventos-chave](https://support.google.com/analytics/answer/13366706),
+[conversão específica de evento no LinkedIn](https://www.linkedin.com/help/lms/answer/a425606),
+[eventos-chave do GA4 como conversão no Google Ads](https://support.google.com/google-ads/answer/10632359).
+
