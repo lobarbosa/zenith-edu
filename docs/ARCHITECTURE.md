@@ -4238,3 +4238,8 @@ Decisões do Leo, 18 e 19/12, aplicadas nesta rodada:
   pelo e-mail informado em até 24 horas úteis". Custo US$ 0,074. Lead gravado e apagado depois
   do teste (só fica o limítrofe de teste, de 19/12, para o seu teste no Console).
 - **Fora desta rodada:** status do funil do lead (próxima prioridade) e o link de agenda.
+
+- **Preço da Founding Cohort** (decisão do Leo de 11/12/2026, registrada em 19/12): R$ 9.600 em 12x
+  de R$ 800, ou R$ 8.640 no Pix à vista (10% de desconto). Turmas seguintes voltam a R$ 12.000.
+  **Preço nunca é público:** só aparece na conversa comercial, depois do Diagnostic, pelo mentor.
+  Conferido: o valor não aparece na LP, no prompt do agente nem nas telas públicas.

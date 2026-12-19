@@ -2,9 +2,8 @@
 
 Roteiro de operação para o fundador, escrito em 19/12/2026 a partir da revisão do
 conselho (ARCHITECTURE §59). A plataforma já qualifica e registra; o que faltava era
-dizer o que se faz depois, com prazo. Aprovado pelo dono em 19/12, **exceto o preço**: o
-valor do investimento e as condições de pagamento ficam em `[preencher]` até o dono informar
-o número (a sugestão inicial de R$ 12.000, da `SPEC-SOFTWARE.md`, foi recusada).
+dizer o que se faz depois, com prazo. Aprovado pelo dono em 19/12. O preço da Founding Cohort é
+decisão do Leo de 11/12/2026 (§3b).
 
 ## 1. O funil, com o dono de cada passo
 
@@ -17,7 +16,7 @@ o número (a sugestão inicial de R$ 12.000, da `SPEC-SOFTWARE.md`, foi recusada
 | Convite ao Executive Diagnostic | você | botão "Convidar" no Console | no mesmo contato |
 | Diagnóstico e Perfil Executivo | lead e agente | `/mentor` | até 7 dias |
 | Devolutiva e conversa comercial | você | reunião | até 3 dias após o perfil |
-| Pagamento | lead | Pix na conta da empresa | **48 horas** depois do "sim" |
+| Pagamento | lead | Pix na conta da pessoa física (ver §3b) | **48 horas** depois do "sim" |
 | Aceite no programa | você | ficha da pessoa, "Aceitar no programa" | **só depois do pagamento recebido** |
 
 Regra: **só se aceita no programa quem já pagou.** Hoje o aceite libera a jornada na hora
@@ -67,18 +66,17 @@ Registre aqui o que funcionar, para virar padrão.
 
 ## 3b. Investimento e condições
 
-- **Investimento:** `[preencher: o dono informa o valor]`.
-- **Formas de pagamento:** Pix à vista (sem taxa), parcelamento sem juros e cartão só quando
-  a pessoa pedir, com o link da InfinitePay e os juros repassados a ela. Valores e número de
-  parcelas: `[preencher]`.
-- **Vagas:** turma de 5 a 8. Pode-se mencionar o limite real de vagas, e só ele.
-- **Reembolso: devolução integral em até 7 dias**, alinhada ao prazo de arrependimento da
-  compra à distância do Código de Defesa do Consumidor (art. 49). Confirmar com o jurídico
-  se vale para o seu caso (pessoa física).
-- **Cobrança e contrato: pessoa física para a primeira turma (Founding Cohort)**, decisão do
-  Leo de 19/12, vigente. Contrato curto por e-mail antes do pagamento. A migração para a
-  Zenith (PJ) vem depois. A validação com o contador é pendência anotada do Leo e não bloqueia
-  o uso desta decisão.
+**Preço da Founding Cohort (primeira turma)** — decisão do Leo de 11/12/2026:
+
+- **R$ 9.600 em 12x de R$ 800**, ou **R$ 8.640 no Pix à vista** (10% de desconto sobre R$ 9.600).
+- **Turmas seguintes voltam a R$ 12.000.**
+- **Ressalva: o preço nunca é público.** Não aparece na LP, no agente de qualificação nem no
+  Diagnostic. Só é apresentado na conversa comercial, depois da devolutiva do diagnóstico, e
+  só pelo mentor. O agente não cita valor, parcela, desconto nem forma de pagamento.
+- **Formas de pagamento:** Pix à vista com 10% de desconto; parcelado em 12x de R$ 800; cartão
+  só quando a pessoa pedir, com o link da InfinitePay (taxa variável por plano; confirmar no
+  painel antes de oferecer). Juros do cartão, se houver, ficam por conta de quem paga:
+  `[preencher: confirmar com o Leo]`.
 
 ## 4. Pagamento até a Fase 1
 
