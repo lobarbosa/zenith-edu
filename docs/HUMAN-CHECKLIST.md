@@ -18,10 +18,8 @@ operação, com prazos e modelos de mensagem, está em `docs/PLAYBOOK-LEAD-ATE-V
       Agora avisa também o limítrofe.
 - [ ] **Teste com 5 a 10 pessoas reais da sua rede**, com o link do playbook §5, antes de
       gastar mais em mídia.
-- [x] **Playbook preenchido** em 19/12 (prazos, roteiro, reembolso de 7 dias, metas de mídia).
-      **Falta só o preço e as condições de pagamento**: informe o valor do investimento e como
-      parcelar, e eu atualizo `docs/PLAYBOOK-LEAD-ATE-VENDA.md` (§3, §3b e §4) e a meta de custo
-      por lead.
+- [x] **Playbook preenchido** em 19/12, com o preço da Founding Cohort (R$ 9.600 em 12x de R$ 800,
+      ou R$ 8.640 no Pix; decisão do Leo de 11/12). Preço nunca é público.
 - [ ] **Decisão de consentimento e LGPD** para a medição (ver ARCHITECTURE §59): hoje o pixel
       só enxerga quem aceita cookies, cerca de 12% das visitas.
 - [ ] **Supabase, proteção contra senha vazada**: desligada. O plano é Pro, então o recurso
