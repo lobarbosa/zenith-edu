@@ -4063,3 +4063,30 @@ libera depois de pago).
   ("5 anos anos na especialidade"); corrigido.
 - **Fora do escopo:** vincular o lead ao cadastro do portal e a camada de pagamento
   (Fase 1) seguem esperando o sinal do dono.
+
+---
+
+## 57. Console e ficha do mentor: sinais com ação, pulso visual, blocos legíveis (19/12)
+
+Pedido do dono, a partir do uso do Console em produção. Só apresentação e um atalho de fluxo:
+nenhuma métrica nova, nenhuma tabela nova, nenhuma biblioteca nova.
+
+- **Sinais com ação.** Cada sinal ganha ícone pelo tipo e cor pela severidade
+  (`sinal-visual.tsx`, usado também na ficha) e o botão **Tratar na ficha**, que abre
+  `/mentor/<mentorado>?tab=notas&sinal=<id>#tratar-sinal`. A ficha lê o sinal só se ele for
+  daquela pessoa (`mentor_flags.id` e `mentee_id`), mostra um painel "Sinal para tratar" e abre
+  o formulário de nota já com o texto do sinal ("Sinal (Tipo, severidade): descrição").
+  Salvar a nota pode marcar o sinal como lido (caixa marcada por padrão); **Marcar como lido**
+  segue disponível sem nota. Usa as rotas existentes `/api/mentor/notes` e `/api/mentor/flags`.
+- **Pulso da turma.** A tabela virou lista (`pulso-lista.tsx`): avatar com iniciais, a etapa em
+  seis segmentos, a atividade com ícone e cor (`pulse-status.ts`: até 7 dias em ritmo, até 30
+  esfriando, acima parado, nulo sem atividade) e os artefatos concluídos; cada linha leva à
+  ficha. No topo, a contagem por situação. Os limites são de leitura, não regra do produto.
+  A paginação continua; o teste dela agora confere que `PulsoLista` recebe `pulsoPage.items`.
+- **Blocos do diagnóstico.** `transcript.tsx` mostra número, nome e foco de cada bloco
+  (`diagnostic-blocks.ts`) e a conversa em dois registros: mentorado em destaque, agente
+  discreto. **Abrir todos / Fechar todos** (componente de cliente mínimo, só alterna o `open`
+  dos `<details>`). Os nomes dos blocos duplicam o prompt do diagnóstico, que não é importado
+  por client; `tests/mentor-views.test.ts` confere que os oito batem com ele.
+- **Ícones:** `components/icons.tsx`, SVGs próprios; sem biblioteca de ícones.
+- **Não conferido:** os prints dos manuais publicados não foram regenerados.

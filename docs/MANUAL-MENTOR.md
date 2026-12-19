@@ -72,8 +72,11 @@ Depois, duas colunas. **À esquerda, o que você consulta**, em abas:
   validar e rejeitar quando for rascunho. As anteriores ficam em
   "Versões anteriores", que abre com um clique.
 - **Diagnóstico** — quando começou, quando terminou, tokens, custo, e a
-  transcrição dos oito blocos, um bloco por seção. O último vem aberto,
-  porque é onde a conversa parou; os outros abrem com um clique.
+  transcrição dos oito blocos, um bloco por seção, cada um com o número, o nome
+  (Contexto e trajetória, Ambição, Gap…) e o que ele quer descobrir. A fala do
+  mentorado vem em destaque, com filete lima; a do agente, mais discreta. O último
+  bloco vem aberto, porque é onde a conversa parou; os outros abrem com um clique, ou
+  todos de uma vez em **Abrir todos** e **Fechar todos**.
 - **Artefatos** — um tipo por seção, com a versão e o status no título.
   Vem aberto só o que pede a sua revisão (rascunho); o que já foi validado
   fica recolhido. Dentro de cada tipo, "Versões anteriores". Tipos sem
@@ -112,10 +115,17 @@ pessoa.
   no limítrofe, que costuma ser quem tem menos de 8 anos de especialidade, você
   decide se entra em contato. Dez por página. Não há aviso por e-mail: esta lista é o
   registro.
-- **Sinais não lidos** — o que a plataforma detectou e você ainda não viu.
-  Dez por página.
-- **Pulso da turma** — por pessoa: etapa, dias sem atividade, artefatos
-  concluídos. Vem recolhido, com o número de pessoas no título.
+- **Sinais não lidos** — o que a plataforma detectou e você ainda não viu. Cada
+  sinal tem ícone pelo tipo (contradição, resistência, risco, avanço, fora de escopo),
+  a severidade e a data. **Tratar na ficha** leva à aba *Notas e anexos* da pessoa,
+  com o sinal em destaque e a nota já aberta com o texto dele: escreva o que vai fazer
+  e, ao salvar, o sinal é marcado como lido (dá para desmarcar). **Marcar como lido**
+  continua disponível sem escrever nota. Dez por página.
+- **Pulso da turma** — uma linha por pessoa, que leva à ficha: iniciais, a etapa em
+  seis segmentos (o que ficou para trás em verde, a atual em lima), a atividade com cor
+  e ícone (em ritmo até 7 dias, esfriando até 30, parado acima disso) e os artefatos
+  concluídos. No topo, a contagem de quantos estão em cada situação. Vem recolhido,
+  com o número de pessoas no título.
 - **Custo** — por pessoa e total. Vem recolhido, com o total no título.
 
 Cada lista tem a sua própria paginação: avançar os sinais não muda a
