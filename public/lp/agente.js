@@ -186,12 +186,14 @@
     var aceiteDado = false;
     var aguardando = false;
     var etapaAtual = 0;
+    var etapaInformada = false;
     var pctAtual = 0;
 
     // O progresso nunca anda para trás: se o agente repetir uma pergunta, a
     // barra fica onde estava.
     function progresso(etapa, concluida) {
-      if (typeof etapa === "number" && etapa >= 1 && etapa <= TOTAL_ETAPAS) etapaAtual = etapa;
+      etapaInformada = typeof etapa === "number" && etapa >= 1 && etapa <= TOTAL_ETAPAS;
+      if (etapaInformada) etapaAtual = etapa;
       var pct = concluida ? 100 : etapaAtual ? Math.round(((etapaAtual - 1) / TOTAL_ETAPAS) * 100) : 0;
       if (pct > pctAtual) pctAtual = pct;
       progBarra.style.width = pctAtual + "%";
@@ -203,7 +205,8 @@
     }
 
     function mostrarOpcoes() {
-      var lista = !encerrado && !aguardando ? FAIXAS[etapaAtual] : null;
+      // Só com a etapa confirmada neste turno: botão de pergunta antiga confunde.
+      var lista = !encerrado && !aguardando && etapaInformada ? FAIXAS[etapaAtual] : null;
       opcoes.textContent = "";
       opcoes.hidden = !lista;
       if (!lista) return;

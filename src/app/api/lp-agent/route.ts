@@ -50,6 +50,24 @@ export async function POST(request: Request) {
       model: MODELO,
       max_tokens: MAX_TOKENS_SAIDA,
       system: LP_FULL_SYSTEM_PROMPT,
+      // Saída estruturada: a etapa do roteiro vem num campo próprio. Como
+      // marcador solto no texto, o modelo a omitia em parte dos turnos e a
+      // tela mostrava os botões da pergunta errada.
+      tools: [
+        {
+          name: "responder",
+          description: "Envia a resposta ao visitante e informa a pergunta do roteiro em curso.",
+          input_schema: {
+            type: "object",
+            properties: {
+              texto: { type: "string", description: "Mensagem ao visitante, com o bloco de desfecho ao final quando houver." },
+              etapa: { type: "integer", minimum: 1, maximum: TOTAL_ETAPAS, description: "Pergunta do roteiro (1 a 8) feita ou repetida neste turno." },
+            },
+            required: ["texto", "etapa"],
+          },
+        },
+      ],
+      tool_choice: { type: "tool", name: "responder" },
       messages: mensagens.map((m) => ({ role: m.role, content: m.content })),
     });
   } catch (erro) {
@@ -66,12 +84,21 @@ export async function POST(request: Request) {
     stopReason: resposta.stop_reason,
   });
 
-  const saidaBruta = resposta.content
-    .map((bloco) => (bloco.type === "text" ? bloco.text : ""))
-    .join("");
+  const chamada = resposta.content.find((bloco) => bloco.type === "tool_use");
+  const entrada = (chamada?.type === "tool_use" ? chamada.input : null) as { texto?: unknown; etapa?: unknown } | null;
+  // Sem a chamada da ferramenta, cai no texto solto: a conversa segue, só sem etapa.
+  const saidaBruta =
+    typeof entrada?.texto === "string"
+      ? entrada.texto
+      : resposta.content.map((bloco) => (bloco.type === "text" ? bloco.text : "")).join("");
   const turno = lerTurnoDoModelo(saidaBruta);
+  const etapaDaFerramenta = Number(entrada?.etapa);
+  if (Number.isInteger(etapaDaFerramenta) && etapaDaFerramenta >= 1 && etapaDaFerramenta <= TOTAL_ETAPAS) {
+    turno.etapa = etapaDaFerramenta;
+  }
+  const paradaEsperada = resposta.stop_reason === "tool_use" || resposta.stop_reason === "end_turn";
 
-  if (turno.blocoInvalido || turno.prematuro || resposta.stop_reason !== "end_turn") {
+  if (turno.blocoInvalido || turno.prematuro || !paradaEsperada) {
     console.warn(
       JSON.stringify({
         evento: "lp_agent_turno_incompleto",

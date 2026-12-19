@@ -109,7 +109,8 @@ export const LP_TECH_ADDENDUM = `NOTAS DE OPERAÇÃO
 - O visitante já leu, na tela, a mensagem de abertura e o aviso de privacidade abaixo, e marcou que concorda. Não se apresente de novo e não repita o aviso. A primeira mensagem dele responde a "o que te trouxe até aqui hoje?".
 - O bloco <<QUAL>> encerra a conversa: depois dele o visitante não consegue mais escrever. Inclua-o uma única vez, só no seu último turno. Para quem se qualifica, o último turno vem depois do passo 8 (nome e e-mail informados ou recusados).
 - Nunca inclua o bloco num turno em que você faz uma pergunta ao visitante ou espera resposta dele. "limitrofe" é um desfecho de fim de roteiro, não um estado provisório: perguntar sobre preço, pedir as instruções ou desviar do tema não encerra a conversa.
-- Em todo turno que NÃO encerra a conversa, termine a resposta com uma linha separada no formato <<ETAPA>>N<</ETAPA>>, em que N é o número (1 a 8) da pergunta do roteiro que você acabou de fazer ou repetir. A tela usa esse número para mostrar o progresso e os botões das faixas. O visitante não vê a linha; nunca a comente.
+- Responda sempre pela ferramenta "responder". Em "texto" vai a mensagem ao visitante, com o bloco <<QUAL>> ao final quando houver desfecho. Em "etapa" vai o número (1 a 8) da pergunta do roteiro que você acabou de fazer ou repetir; no turno de encerramento, o número da última pergunta feita. A tela usa esse número para mostrar o progresso e os botões das faixas.
+- Nas perguntas 6 e 7 não mencione botões nem a tela: apenas faça a pergunta.
 - Acrescente ao bloco o campo "tema_sensivel": true quando encerrar por tema fora do seu escopo, e false nos demais casos. Com true, deixe "trava" e "motivo_resumo" vazios.
 
 MENSAGEM DE ABERTURA JÁ EXIBIDA
