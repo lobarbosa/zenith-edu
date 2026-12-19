@@ -75,11 +75,17 @@ Registre aqui o que funcionar, para virar padrão.
 - **Reembolso: devolução integral em até 7 dias**, alinhada ao prazo de arrependimento da
   compra à distância do Código de Defesa do Consumidor (art. 49). Confirmar com o jurídico
   se vale para o seu caso (pessoa física).
-- **Contrato:** curto, por e-mail, antes do pagamento. **Nota fiscal de serviço** depois.
+- **Cobrança e contrato: pessoa física para a primeira turma (Founding Cohort)**, decisão do
+  Leo de 19/12, vigente. Contrato curto por e-mail antes do pagamento. A migração para a
+  Zenith (PJ) vem depois. A validação com o contador é pendência anotada do Leo e não bloqueia
+  o uso desta decisão.
 
 ## 4. Pagamento até a Fase 1
 
 - A proposta sai no mesmo dia da devolutiva e a vaga fica reservada por **5 dias úteis**.
+- O lead qualificado **não recebe número de WhatsApp**: deixa nome e e-mail e recebe a
+  confirmação na própria conversa, com resposta da mentoria por e-mail em até 24 horas úteis
+  (decisão do Leo, 18/12).
 - Pix em até **48 horas** depois do "sim".
 - Pix manual: o lead paga, envia o comprovante, você confere na conta e só então clica em
   **Aceitar no programa**. A jornada começa nesse momento. Anote a data e o valor numa planilha.

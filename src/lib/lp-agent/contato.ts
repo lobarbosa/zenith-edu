@@ -1,19 +1,14 @@
-// Próximo passo entregue ao visitante qualificado. Interino: WhatsApp da
-// mentoria (LP_CONTATO_WHATSAPP). Quando houver link de agendamento,
-// LP_LINK_AGENDAMENTO tem prioridade.
+// Próximo passo entregue ao visitante qualificado. Decisão do Leo (18/12): o
+// qualificado NÃO vê número de WhatsApp; ele deixa nome e e-mail e a mentoria
+// responde por e-mail em até 24 horas úteis. O único contato possível é uma
+// agenda externa (LP_LINK_AGENDAMENTO), quando o Leo fornecer a URL.
 //
-// Só https em domínios esperados: o valor vira um link clicável na LP.
+// Só https: o valor vira um link clicável na LP.
 
-const WHATSAPP = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//;
-
-export type Contato = { tipo: "agendamento" | "whatsapp"; url: string } | null;
+export type Contato = { tipo: "agendamento"; url: string } | null;
 
 export function contatoPublico(env: Record<string, string | undefined> = process.env): Contato {
   const agenda = env.LP_LINK_AGENDAMENTO?.trim();
   if (agenda && agenda.startsWith("https://")) return { tipo: "agendamento", url: agenda };
-
-  const whatsapp = env.LP_CONTATO_WHATSAPP?.trim();
-  if (whatsapp && WHATSAPP.test(whatsapp)) return { tipo: "whatsapp", url: whatsapp };
-
   return null;
 }

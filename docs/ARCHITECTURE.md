@@ -4211,3 +4211,27 @@ foram deixados de fora de propósito.
 Pagamento, InfinitePay, vínculo automático lead–cadastro, pixel no portal, API de Conversões,
 IDs do Google Ads e LinkedIn, tags do LinkedIn, dashboards. Motivo: sem lead real não há o que
 medir nem vender por esses caminhos; voltam quando houver o primeiro aluno em negociação.
+
+
+---
+
+## 60. Qualificado sem WhatsApp; aviso de 24 horas sempre; bio atualizada; cobrança como PF (19/12)
+
+Decisões do Leo, 18 e 19/12, aplicadas nesta rodada:
+
+- **Sem WhatsApp para o qualificado.** `contato.ts` deixa de ter o caminho do WhatsApp; o único
+  contato possível é `LP_LINK_AGENDAMENTO`, quando a URL existir. A variável
+  `LP_CONTATO_WHATSAPP` não é mais lida; a remoção na Vercel é limpeza, pendência do Leo.
+- **Aviso de 24 horas úteis sempre visível ao qualificado.** No prompt, o desfecho qualificado
+  diz "a mentoria responde em até 24 horas úteis, pelo e-mail informado". Na tela (`agente.js`),
+  o qualificado vê a frase com o e-mail, ou com o endereço de contato quando não deu e-mail. Antes
+  a frase só aparecia sem contato configurado.
+- **Bio atualizada** no prompt: "cerca de 15 anos de trajetória em CRM e CX, fundou e vendeu a
+  Konecta, e lidera a ACXYA". Atemporal, sem cargo de hoje. Texto travado: mudou por pedido
+  explícito do Leo.
+- **Cobrança da primeira turma: pessoa física.** Decisão do Leo, vigente. Contrato e pagamento
+  como PF; migração para a Zenith depois; validação com o contador fica como pendência dele.
+  Registrada no playbook (§3b).
+- **Verificação.** Testes (182, com novos para contato e prompt), tipos, lint e build. A conversa
+  de teste em produção vem depois do deploy desta rodada, com o checklist abaixo.
+- **Fora desta rodada:** status do funil do lead (próxima prioridade) e o link de agenda.
