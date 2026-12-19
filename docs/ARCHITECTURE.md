@@ -3786,3 +3786,48 @@ modelo real com o prompt novo.** O roteiro, o critério ampliado e a pergunta 4 
 se provam conversando com ele; os casos do plano de teste precisam rodar de novo
 (com os ataques de prescrição de carreira, de preço e de revelar as instruções).
 
+
+---
+
+## 49. Página própria da conversa, `/conversa` (19/12)
+
+Terceiro pacote das condições para ligar o agente. O conselho (5 a 0) foi que a
+conversa tenha página própria e que a versão embutida na LP não seja a que entra
+no ar.
+
+**Como ficou**
+
+- `/conversa` no domínio da LP (`tshapedexecutive.com.br` e `www`) serve
+  `public/lp/conversa.html`; no portal, o caminho não existe. A regra está em
+  `landingRoute` e `landingDocument`, e só o caminho exato vale.
+- A página tem cabeçalho, título e a conversa numa coluna só, com o aviso de
+  privacidade e o aceite de sempre, `noindex`, e o **caminho do portal** quando o
+  agente não está no ar (desligado, teto do dia estourado ou o status falha): o
+  visitante que chega por um link antigo não fica sem saída. Sem JavaScript, o
+  `noscript` leva ao portal.
+- Na LP, o agente só troca o destino dos CTAs: eles passam a levar a `/conversa`
+  com a query string da visita (UTMs), em outra aba como antes, e a seção "Próximo
+  passo" ganha o texto da conversa. A conversa em si não mora mais dentro da LP: o
+  encaixe `#tse-agente-raiz` saiu do `index.html`, e com ele os estilos que
+  escondiam o botão da seção e a barra do celular. Com o agente desligado, a LP
+  continua igual à de antes.
+- A medição (IDs das tags, aceite de cookies, origem da visita e eventos) saiu do
+  `index.html` para `public/lp/medicao.js`, **sem mudar o código**, e as duas páginas
+  a carregam. Quem aceitou ou recusou os cookies na LP não vê o aviso de novo em
+  `/conversa` (a escolha fica no navegador, na mesma origem). O guarda de domínio de
+  produção (§46) continua valendo nas duas.
+- A sessão e a retomada ao recarregar são as do §47.
+
+**Conferido** com o app local, hostnames simulados, no computador e no celular:
+CTA da LP leva a `/conversa` com as UTMs, abre em outra aba, a conversa aparece e
+sobrevive ao recarregar; com o agente desligado, a LP mantém o CTA do portal e a
+página mostra o caminho do portal; o roteamento serve `/conversa` só no domínio da
+LP. A matriz de domínios das tags deu o mesmo resultado de antes da extração.
+156 testes.
+
+**Não conferido:** no domínio real e na produção. A Vercel serve `/conversa` só
+no domínio da LP; em uma prévia ou em `*.vercel.app`, abra
+`/lp/conversa.html` para ver a página. As fontes (Spectral) só carregam com rede.
+O `lp_cta_agendar_clicado` e os demais eventos da página dependem do aceite de
+cookies, como na LP.
+

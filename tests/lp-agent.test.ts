@@ -402,3 +402,38 @@ test("aviso: nomeia o provedor de IA, a transferência internacional e a revisã
   assert.match(LP_PRIVACY_NOTICE, /uma pessoa da equipe reveja o resultado/);
   assert.equal(LP_CONSENT_VERSION, "2026-12-19-lp3");
 });
+
+// --- Página /conversa e medição compartilhada ---
+
+test("página /conversa: sem índice, carrega a medição e o agente, e tem o caminho do portal quando o agente não está no ar", () => {
+  const html = readFileSync(path.join(ROOT, "public/lp/conversa.html"), "utf8");
+  assert.match(html, /<html[^>]*data-tse-conversa/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /<script src="\/lp\/medicao\.js"><\/script>/);
+  assert.match(html, /<script src="\/lp\/agente\.js" defer><\/script>/);
+  assert.ok(html.indexOf("/lp/medicao.js") < html.indexOf("/lp/agente.js"), "a medição precisa vir antes do agente");
+  assert.match(html, /id="tse-agente-raiz"/);
+  const indisponivel = html.slice(html.indexOf('id="tse-indisponivel"'), html.indexOf("</noscript>"));
+  assert.match(indisponivel, /app\.tshapedexecutive\.com\.br\/login/);
+  assert.match(html, /<noscript>[\s\S]*app\.tshapedexecutive\.com\.br\/login/);
+});
+
+test("LP: a conversa não mora mais dentro dela, e a medição vem do arquivo compartilhado", () => {
+  const lp = readFileSync(path.join(ROOT, "public/lp/index.html"), "utf8");
+  assert.equal(lp.includes('id="tse-agente-raiz"'), false);
+  assert.equal(/var TSE_TAGS/.test(lp), false, "os IDs das tags vivem só em medicao.js");
+  assert.match(lp, /<script src="\/lp\/medicao\.js"><\/script>/);
+  const medicao = readFileSync(path.join(ROOT, "public/lp/medicao.js"), "utf8");
+  assert.match(medicao, /var TSE_TAGS = \{/);
+  assert.match(medicao, /tshapedexecutive\.com\.br/, "o guarda de domínio de produção precisa estar no arquivo");
+});
+
+test("agente.js: na LP só leva os CTAs à /conversa; a conversa só é montada na página", () => {
+  const js = readFileSync(path.join(ROOT, "public/lp/agente.js"), "utf8");
+  assert.match(js, /var PAGINA = "\/conversa";/);
+  assert.match(js, /PAGINA \+ location\.search/, "as UTMs da visita vão na URL da conversa");
+  assert.match(js, /data-tse-conversa/);
+  const acomodar = js.slice(js.indexOf("function acomodar()"), js.indexOf("function paginar("));
+  assert.equal(acomodar.includes("montar("), false, "na LP a conversa não é montada");
+  assert.ok(js.slice(js.indexOf("function paginar(")).includes("montar(status)"));
+});
