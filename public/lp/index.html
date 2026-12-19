@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/lp/agente.css">
 <style>
 /* Plano: mesma identidade do deck comercial. Preto editorial, serifa Spectral, rótulos em caixa alta
    espaçada, um único acento verde-lima. Coluna de 1160px, texto à esquerda, fotos sangrando à direita. */
@@ -770,6 +771,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <p class="how">Abre o portal do programa. Você entra, responde o diagnóstico e recebe a leitura na conversa.</p>
     </div>
     <div class="rv" style="--d:.15s">
+      <div id="tse-agente-raiz"><span id="conversa"></span></div>
       <ol>
         <li><b>1</b>Diagnostic agendado.</li>
         <li><b>2</b>Leitura da sua posição nos quatro pilares.</li>
@@ -1176,5 +1178,6 @@ var TSE_TAGS = {
   setTimeout(function(){track('engajou_30s')},30000);
 })();
 </script>
+<script src="/lp/agente.js" defer></script>
 </body>
 </html>

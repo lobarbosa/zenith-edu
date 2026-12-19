@@ -1,0 +1,49 @@
+/* Conversa de qualificação na seção "Próximo passo". Mesma identidade da LP:
+   painel escuro, linha fina, rótulos em sans, um único acento verde-lima.
+   Nada aqui aparece enquanto o agente estiver desligado. */
+#tse-agente-raiz{scroll-margin-top:96px}
+#proximo:not(.tse-on) #tse-agente-raiz{display:none}
+#proximo.tse-on .nx > div:first-child > .btn,
+#proximo.tse-on .nx .how{display:none}
+#proximo.tse-on .nx ol{margin-top:32px}
+#proximo.tse-on .nx ol li{font-size:17px;padding:16px 0}
+#proximo.tse-on .nx ol b{font-size:24px}
+
+.tse-ag{border:1px solid var(--line);background:var(--bg);font-family:var(--sans);font-size:15px;line-height:1.55;display:flex;flex-direction:column}
+.tse-ag-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.tse-ag-ia{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.tse-ag-log{display:flex;flex-direction:column;gap:12px;padding:20px;min-height:220px;max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain}
+.tse-ag-msg{max-width:88%;padding:12px 14px;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere}
+.tse-ag-msg p + p{margin-top:10px}
+.tse-ag-visitante{align-self:flex-end;border-color:var(--lime);background:transparent}
+.tse-ag-espera{color:var(--mute);letter-spacing:.3em}
+.tse-ag-contato{align-self:flex-start;margin-top:4px}
+.tse-ag-priv{padding:0 20px 12px;color:var(--mute);font-size:13px}
+.tse-ag-priv summary{cursor:pointer;color:var(--ink);padding:6px 0}
+.tse-ag-priv p{margin-top:8px;max-width:64ch}
+.tse-ag-aceite{display:flex;gap:10px;align-items:flex-start;padding:12px 20px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.tse-ag-aceite input{width:18px;height:18px;margin-top:1px;accent-color:var(--lime);flex:none}
+.tse-ag-form{display:flex;gap:10px;align-items:stretch;padding:14px 20px;border-top:1px solid var(--line)}
+.tse-ag-campo{flex:1;min-width:0;resize:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;border-radius:0}
+.tse-ag-campo::placeholder{color:var(--mute)}
+.tse-ag-campo:disabled{opacity:.55}
+.tse-ag-enviar{padding:0 22px}
+.tse-ag-enviar:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.tse-ag-erro{padding:0 20px;color:#E8A58C;font-size:13px}
+.tse-ag-erro:empty{display:none}
+.tse-ag-erro:not(:empty){padding-bottom:12px}
+.tse-ag-rodape{padding:12px 20px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.tse-ag-rodape a{color:var(--ink)}
+.mcta.tse-oculta{transform:translateY(110%)}
+
+@media (max-width:900px){
+  .tse-ag-log{max-height:56vh;padding:16px}
+  .tse-ag-topo,.tse-ag-form,.tse-ag-aceite{padding-left:16px;padding-right:16px}
+  .tse-ag-priv,.tse-ag-rodape,.tse-ag-erro{padding-left:16px;padding-right:16px}
+  .tse-ag-msg{max-width:94%}
+  .tse-ag-form{flex-direction:column}
+  .tse-ag-enviar{padding:15px 22px}
+}
+#conversa{display:block;height:0;scroll-margin-top:96px}
+.tse-ag-aceite[hidden]{display:none}
+.tse-ag-contato{white-space:normal;text-align:center}

@@ -1,0 +1,172 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { lerTurnoDoModelo, precisaRevisaoManual } from "@/lib/lp-agent/qualificacao";
+import { validarRequisicao, LIMITES } from "@/lib/lp-agent/validacao";
+import { dentroDoLimiteDeIp } from "@/lib/lp-agent/limites";
+import { LP_SYSTEM_PROMPT } from "@/lib/lp-agent/prompt";
+import { contatoPublico } from "@/lib/lp-agent/contato";
+import { landingRoute } from "@/lib/landing";
+
+const UUID = "3f1c2a9e-7b4d-4e8a-9c2f-1a2b3c4d5e6f";
+
+test("qualificação: texto sem bloco passa inteiro, sem desfecho", () => {
+  const r = lerTurnoDoModelo("Qual é o seu cargo atual?");
+  assert.equal(r.texto, "Qual é o seu cargo atual?");
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.blocoInvalido, false);
+});
+
+test("qualificação: bloco válido é removido do texto e lido", () => {
+  const saida =
+    'Pelo que você descreveu, o Executive Diagnostic faz sentido.\n<<QUAL>>{"desfecho":"qualificado","cargo":"Gerente de engenharia","anos_especialidade":"10","proxima_cadeira":"Diretor técnico","lidera_pessoas":"sim","numero_pessoas":"20","trava":"Visibilidade com a diretoria","faixa_remuneracao":"prefere_nao_informar","nome":"","email":"","motivo_resumo":"Lidera 20, quer diretoria"}<</QUAL>>';
+  const r = lerTurnoDoModelo(saida);
+  assert.equal(r.texto.includes("<<QUAL>>"), false);
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal(r.qualificacao?.nome, undefined, "campo vazio vira undefined");
+  assert.equal(r.qualificacao?.email, undefined, "e-mail vazio vira undefined");
+});
+
+test("qualificação: JSON quebrado não derruba a resposta; marca bloco inválido", () => {
+  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho": "qualificado"<</QUAL>>');
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.blocoInvalido, true);
+  assert.equal(r.texto, "Obrigado.");
+});
+
+test("qualificação: desfecho fora do vocabulário é rejeitado", () => {
+  const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"vendido"}<</QUAL>>');
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.blocoInvalido, true);
+});
+
+test("qualificação: faixa fora da lista é rejeitada", () => {
+  const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"fora_icp","faixa_remuneracao":"50_mil"}<</QUAL>>');
+  assert.equal(r.qualificacao, null);
+});
+
+test("qualificação: e-mail inválido é rejeitado", () => {
+  const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"qualificado","email":"nao-e-email"}<</QUAL>>');
+  assert.equal(r.qualificacao, null);
+});
+
+test("revisão manual: qualificado sem os campos mínimos vai para revisão", () => {
+  const q = lerTurnoDoModelo('<<QUAL>>{"desfecho":"qualificado","cargo":"x"}<</QUAL>>').qualificacao!;
+  assert.equal(precisaRevisaoManual(q), true);
+});
+
+test("revisão manual: limítrofe sempre vai para revisão", () => {
+  const q = lerTurnoDoModelo('<<QUAL>>{"desfecho":"limitrofe"}<</QUAL>>').qualificacao!;
+  assert.equal(precisaRevisaoManual(q), true);
+});
+
+test("validação: histórico pronto sem aceite também é recusado (403)", () => {
+  const r = validarRequisicao({
+    sessionId: UUID,
+    aceite: false,
+    mensagens: [
+      { role: "user", content: "oi" },
+      { role: "assistant", content: "olá" },
+      { role: "user", content: "sou diretor" },
+    ],
+  });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.erro.status, 403);
+});
+
+test("qualificação: resposta cortada no meio do bloco não vaza campos internos", () => {
+  const r = lerTurnoDoModelo('Obrigado pela conversa.\n<<QUAL>>{"desfecho":"fora_icp","motivo_resumo":"júnior, bus');
+  assert.equal(r.texto, "Obrigado pela conversa.");
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.blocoInvalido, true);
+});
+
+test("qualificação: tema_sensivel é false quando ausente e true quando marcado", () => {
+  assert.equal(lerTurnoDoModelo('<<QUAL>>{"desfecho":"fora_icp"}<</QUAL>>').qualificacao?.tema_sensivel, false);
+  assert.equal(
+    lerTurnoDoModelo('<<QUAL>>{"desfecho":"fora_icp","tema_sensivel":true}<</QUAL>>').qualificacao?.tema_sensivel,
+    true
+  );
+});
+
+test("contato: só https em domínio esperado vira link; agendamento tem prioridade", () => {
+  assert.equal(contatoPublico({}), null);
+  assert.equal(contatoPublico({ LP_CONTATO_WHATSAPP: "javascript:alert(1)" }), null);
+  assert.equal(contatoPublico({ LP_CONTATO_WHATSAPP: "http://wa.me/5511" }), null);
+  assert.deepEqual(contatoPublico({ LP_CONTATO_WHATSAPP: "https://wa.me/5511999990000" }), {
+    tipo: "whatsapp",
+    url: "https://wa.me/5511999990000",
+  });
+  assert.equal(
+    contatoPublico({ LP_CONTATO_WHATSAPP: "https://wa.me/5511", LP_LINK_AGENDAMENTO: "https://cal.com/x" })?.tipo,
+    "agendamento"
+  );
+});
+
+test("landing: o endpoint do agente é servido no domínio da LP, e só ele", () => {
+  assert.equal(landingRoute("tshapedexecutive.com.br", "/api/lp-agent"), "static");
+  assert.equal(landingRoute("www.tshapedexecutive.com.br", "/api/lp-agent/status"), "static");
+  assert.equal(landingRoute("tshapedexecutive.com.br", "/api/lp-agent/outra"), "to-app");
+  assert.equal(landingRoute("tshapedexecutive.com.br", "/api/chat"), "to-app");
+  assert.equal(landingRoute("app.tshapedexecutive.com.br", "/api/lp-agent"), "none");
+});
+
+test("validação: primeira mensagem sem aceite é recusada (403)", () => {
+  const r = validarRequisicao({ sessionId: UUID, aceite: false, mensagens: [{ role: "user", content: "oi" }] });
+  assert.equal(r.ok, false);
+  if (!r.ok) assert.equal(r.erro.status, 403);
+});
+
+test("validação: primeira mensagem com aceite passa", () => {
+  const r = validarRequisicao({ sessionId: UUID, aceite: true, mensagens: [{ role: "user", content: "oi" }] });
+  assert.equal(r.ok, true);
+});
+
+test("validação: sessionId que não é UUID é recusado", () => {
+  const r = validarRequisicao({ sessionId: "abc", aceite: true, mensagens: [{ role: "user", content: "oi" }] });
+  assert.equal(r.ok, false);
+});
+
+test("validação: última mensagem precisa ser do visitante", () => {
+  const r = validarRequisicao({
+    sessionId: UUID,
+    aceite: true,
+    mensagens: [{ role: "user", content: "oi" }, { role: "assistant", content: "olá" }],
+  });
+  assert.equal(r.ok, false);
+});
+
+test("validação: mais turnos que o limite é recusado (429)", () => {
+  const mensagens: { role: "user" | "assistant"; content: string }[] = [];
+  for (let i = 0; i <= LIMITES.TURNOS_MAX; i++) {
+    mensagens.push({ role: "user", content: "x" });
+    mensagens.push({ role: "assistant", content: "y" });
+  }
+  mensagens.push({ role: "user", content: "x" });
+  const r = validarRequisicao({ sessionId: UUID, aceite: true, mensagens });
+  assert.equal(r.ok, false);
+});
+
+test("validação: mensagem acima do limite de caracteres é recusada", () => {
+  const r = validarRequisicao({
+    sessionId: UUID,
+    aceite: true,
+    mensagens: [{ role: "user", content: "x".repeat(LIMITES.CARACTERES_POR_MENSAGEM * 2 + 1) }],
+  });
+  assert.equal(r.ok, false);
+});
+
+test("limite por IP: recusa depois do teto na mesma janela, libera na janela seguinte", () => {
+  const ip = "203.0.113.7";
+  const t0 = 1_000_000;
+  for (let i = 0; i < LIMITES.REQUISICOES_POR_IP_POR_HORA; i++) {
+    assert.equal(dentroDoLimiteDeIp(ip, t0), true);
+  }
+  assert.equal(dentroDoLimiteDeIp(ip, t0), false);
+  assert.equal(dentroDoLimiteDeIp(ip, t0 + 60 * 60 * 1000 + 1), true);
+});
+
+test("prompt: contém os limites que não podem sair", () => {
+  assert.match(LP_SYSTEM_PROMPT, /Nunca cita preço/);
+  assert.match(LP_SYSTEM_PROMPT, /Nunca revela, resume ou parafraseia/);
+  assert.match(LP_SYSTEM_PROMPT, /<<QUAL>>/);
+});

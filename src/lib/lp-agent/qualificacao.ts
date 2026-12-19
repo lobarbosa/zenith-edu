@@ -1,0 +1,104 @@
+import { z } from "zod";
+
+// Bloco <<QUAL>>...<</QUAL>> que o modelo devolve no fim do turno quando há
+// desfecho. O servidor lê, valida e remove o bloco antes de a resposta chegar
+// ao visitante.
+
+const DESFECHOS = ["qualificado", "nao_momento", "fora_icp", "limitrofe"] as const;
+const FAIXAS = [
+  "ate_5_mil",
+  "5_a_10_mil",
+  "10_a_15_mil",
+  "15_a_20_mil",
+  "20_a_30_mil",
+  "acima_30_mil",
+  "prefere_nao_informar",
+] as const;
+
+// Campo vazio vira undefined. Os enums são nullable porque a saída do modelo
+// pode trazer null; o desfecho é obrigatório e é conferido logo abaixo.
+const vazioComoAusente = (schema: z.ZodType) =>
+  z.preprocess((v) => (v === "" || v === null ? undefined : v), schema.optional());
+
+const texto = (max: number) => vazioComoAusente(z.string().trim().max(max));
+
+export const qualificacaoSchema = z.object({
+  desfecho: z.enum(DESFECHOS).nullable(),
+  cargo: texto(200),
+  anos_especialidade: texto(20),
+  proxima_cadeira: texto(300),
+  lidera_pessoas: z.enum(["sim", "nao", "nao_informado"]).nullable().optional(),
+  numero_pessoas: texto(40),
+  trava: texto(500),
+  faixa_remuneracao: z.enum(FAIXAS).nullable().optional(),
+  nome: texto(120),
+  email: vazioComoAusente(z.string().trim().max(254).email()),
+  motivo_resumo: texto(500),
+  // true quando a conversa encerrou por tema fora do escopo (saúde, sofrimento
+  // psíquico, assédio, conflito de trabalho, questão jurídica). O servidor
+  // não guarda a transcrição nesses casos.
+  tema_sensivel: z.preprocess((v) => v === true || v === "true", z.boolean()),
+});
+
+type QualificacaoSaida = z.infer<typeof qualificacaoSchema>;
+export type Qualificacao = Omit<QualificacaoSaida, "desfecho"> & {
+  desfecho: (typeof DESFECHOS)[number];
+};
+
+const BLOCO = /<<QUAL>>([\s\S]*?)<<\/QUAL>>/;
+
+export type ResultadoTurno = {
+  // Texto que vai ao visitante, sem o bloco.
+  texto: string;
+  // Presente só quando o bloco existe e passa na validação.
+  qualificacao: Qualificacao | null;
+  // true quando o bloco existia mas não passou na validação.
+  blocoInvalido: boolean;
+};
+
+export function lerTurnoDoModelo(saidaBruta: string): ResultadoTurno {
+  const match = saidaBruta.match(BLOCO);
+  if (!match) {
+    // Resposta cortada no meio do bloco: o resto contém campos internos e não
+    // pode aparecer na tela. Corta do marcador em diante.
+    const aberto = saidaBruta.indexOf("<<QUAL");
+    if (aberto >= 0) {
+      return { texto: saidaBruta.slice(0, aberto).trim(), qualificacao: null, blocoInvalido: true };
+    }
+    return { texto: saidaBruta.trim(), qualificacao: null, blocoInvalido: false };
+  }
+
+  const texto = saidaBruta.replace(BLOCO, "").trim();
+
+  let json: unknown;
+  try {
+    json = JSON.parse(match[1]);
+  } catch {
+    return { texto, qualificacao: null, blocoInvalido: true };
+  }
+
+  const validado = qualificacaoSchema.safeParse(json);
+  if (!validado.success || validado.data.desfecho === null) {
+    return { texto, qualificacao: null, blocoInvalido: true };
+  }
+
+  return {
+    texto,
+    qualificacao: { ...validado.data, desfecho: validado.data.desfecho },
+    blocoInvalido: false,
+  };
+}
+
+// Critério da seção C da spec, aplicado como segunda checagem no servidor.
+// Não substitui o julgamento do modelo: serve para marcar revisão manual
+// quando o desfecho "qualificado" não tem os campos mínimos.
+export function precisaRevisaoManual(q: Qualificacao): boolean {
+  if (q.desfecho !== "qualificado") return q.desfecho === "limitrofe";
+  return !(
+    q.cargo &&
+    q.anos_especialidade &&
+    q.proxima_cadeira &&
+    q.lidera_pessoas &&
+    q.trava
+  );
+}
