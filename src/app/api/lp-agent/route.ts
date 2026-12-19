@@ -4,20 +4,19 @@ import { priceUsage } from "@/lib/agents/pricing";
 import { logModelUsage } from "@/lib/agents/usage-log";
 import { LP_FULL_SYSTEM_PROMPT, LP_CONSENT_VERSION } from "@/lib/lp-agent/prompt";
 import { lerTurnoDoModelo, precisaRevisaoManual, TOTAL_ETAPAS } from "@/lib/lp-agent/qualificacao";
-import { validarRequisicao } from "@/lib/lp-agent/validacao";
+import { atingiuLimiteDeTurnos, validarRequisicao } from "@/lib/lp-agent/validacao";
 import { dentroDoLimiteDeIp, ipDoRequest } from "@/lib/lp-agent/limites";
+import { custoDeHoje, hashDoIp, registrarUsoDoIp, somarCusto, tetoEstourado } from "@/lib/lp-agent/uso";
+import { gravarTurno, lerConversa, type MensagemDaConversa } from "@/lib/lp-agent/conversa";
 import { avisarLeoSobreQualificado } from "@/lib/lp-agent/notificacao";
 import { lpAgenteAtivo } from "@/lib/lp-agent/ativo";
 import { contatoPublico } from "@/lib/lp-agent/contato";
 
 // Endpoint PÚBLICO: sem login. Não reaproveita /api/chat (que exige mentee).
-// Toda proteção está aqui: kill switch, limite por IP, limite de turnos e de
-// tamanho, aceite de privacidade em toda requisição.
-//
-// Limite conhecido da v1: o histórico vem do navegador. Quem forjar o
-// histórico consegue fabricar um desfecho "qualificado" para si mesmo. O dano
-// é um lead falso e um e-mail ao Leo (um por sessão). Guardar a conversa no
-// servidor fecha isso e fica para a v2.
+// Toda proteção está aqui: kill switch, limite por IP e teto de gasto do dia
+// (no banco, valem entre instâncias), aceite de privacidade em toda
+// requisição, e a conversa guardada no servidor: o navegador manda só a
+// mensagem nova, então não há histórico para forjar.
 
 const anthropic = new Anthropic();
 const MODELO = "claude-sonnet-5";
@@ -33,8 +32,23 @@ export async function POST(request: Request) {
     return Response.json({ erro: "Indisponível no momento." }, { status: 503 });
   }
 
-  if (!dentroDoLimiteDeIp(ipDoRequest(request))) {
+  const ip = ipDoRequest(request);
+  // Primeira barreira, sem banco: barra rajada de um mesmo processo.
+  if (!dentroDoLimiteDeIp(ip)) {
     return Response.json({ erro: "Muitas tentativas. Tente de novo mais tarde." }, { status: 429 });
+  }
+
+  const admin = createAdminClient();
+
+  // Segunda barreira, no banco: vale entre instâncias. Se o banco falha, recusa:
+  // sem contagem não há como garantir o teto.
+  const ipHash = hashDoIp(ip);
+  const uso = await registrarUsoDoIp(admin, ipHash);
+  if (uso === "excedido") {
+    return Response.json({ erro: "Muitas tentativas. Tente de novo mais tarde." }, { status: 429 });
+  }
+  if (uso === "erro") {
+    return Response.json({ erro: FALHA_TEMPORARIA }, { status: 503 });
   }
 
   const corpo = await request.json().catch(() => null);
@@ -42,7 +56,26 @@ export async function POST(request: Request) {
   if (!validacao.ok) {
     return Response.json({ erro: validacao.erro.mensagem }, { status: validacao.erro.status });
   }
-  const { sessionId, mensagens, origem } = validacao.dados;
+  const { sessionId, mensagem, origem } = validacao.dados;
+
+  // Teto global de gasto do dia: passou, o agente para e a LP volta ao CTA do login.
+  const gastoHoje = await custoDeHoje(admin);
+  if (gastoHoje === null) {
+    return Response.json({ erro: FALHA_TEMPORARIA }, { status: 503 });
+  }
+  if (tetoEstourado(gastoHoje)) {
+    return Response.json({ erro: "Indisponível no momento." }, { status: 503 });
+  }
+
+  const conversa = await lerConversa(admin, sessionId);
+  if (conversa?.encerrada) {
+    return Response.json({ erro: "Esta conversa já foi encerrada.", encerrada: true }, { status: 409 });
+  }
+  if (atingiuLimiteDeTurnos(conversa?.turnos ?? 0)) {
+    return Response.json({ erro: "Esta conversa atingiu o limite de mensagens." }, { status: 429 });
+  }
+  const anteriores: MensagemDaConversa[] = conversa?.mensagens ?? [];
+  const mensagens: MensagemDaConversa[] = [...anteriores, { role: "user", content: mensagem }];
 
   let resposta;
   try {
@@ -75,14 +108,17 @@ export async function POST(request: Request) {
     return Response.json({ erro: FALHA_TEMPORARIA }, { status: 502 });
   }
 
+  const priced = priceUsage(MODELO, resposta.usage);
   logModelUsage({
     rota: "lp-agent",
     agente: "qualificacao-lp",
     modelo: MODELO,
-    priced: priceUsage(MODELO, resposta.usage),
+    priced,
     thinkingTokens: null,
     stopReason: resposta.stop_reason,
   });
+  // O gasto entra no teto do dia mesmo que o turno depois falhe: já foi pago.
+  await somarCusto(admin, priced.custoUsd, conversa === null);
 
   const chamada = resposta.content.find((bloco) => bloco.type === "tool_use");
   const entrada = (chamada?.type === "tool_use" ? chamada.input : null) as { texto?: unknown; etapa?: unknown } | null;
@@ -117,6 +153,82 @@ export async function POST(request: Request) {
   }
 
   const q = turno.qualificacao;
+  const qualificado = q?.desfecho === "qualificado";
+  // Tema sensível (saúde, conflito de trabalho etc.): o que a pessoa escreveu
+  // não é guardado, nem na conversa nem no lead. Fica só o desfecho.
+  const sensivel = q?.tema_sensivel === true;
+  const completo: MensagemDaConversa[] = [...mensagens, { role: "assistant", content: turno.texto }];
+
+  // Com desfecho, o lead é gravado antes do turno: se a gravação do lead falha,
+  // a conversa não fica marcada como encerrada sem lead, e o visitante pode reenviar.
+  const agora = new Date();
+  let existente: { notificado_em: string | null } | null = null;
+  if (q) {
+    const { data: anterior } = await admin
+      .from("lp_leads")
+      .select("notificado_em")
+      .eq("session_id", sessionId)
+      .maybeSingle();
+    existente = anterior;
+
+    const linha = {
+        session_id: sessionId,
+        atualizado_em: agora.toISOString(),
+        desfecho: q.desfecho,
+        revisar_manual: precisaRevisaoManual(q),
+        cargo: q.cargo ?? null,
+        anos_especialidade: q.anos_especialidade ?? null,
+        proxima_cadeira: q.proxima_cadeira ?? null,
+        lidera_pessoas: q.lidera_pessoas ?? null,
+        numero_pessoas: q.numero_pessoas ?? null,
+        trava: sensivel ? null : q.trava ?? null,
+        motivo_resumo: sensivel ? null : q.motivo_resumo ?? null,
+        // A transcrição vem do servidor, não do navegador.
+        transcricao: sensivel ? [] : completo,
+        faixa_remuneracao: q.faixa_remuneracao ?? null,
+        nome: q.nome ?? null,
+        email: q.email ?? null,
+        origem: origem ?? null,
+        turnos: mensagens.filter((m) => m.role === "user").length,
+        // O aceite chega marcado em toda requisição da conversa; o horário
+        // gravado é o do desfecho, não o do primeiro clique.
+        consentimento_em: agora.toISOString(),
+        consentimento_versao: LP_CONSENT_VERSION,
+        expira_em: qualificado
+          ? null
+          : new Date(agora.getTime() + DIAS_RETENCAO_NAO_QUALIFICADO * 864e5).toISOString(),
+      };
+
+    const { error } = await admin.from("lp_leads").upsert(linha, { onConflict: "session_id" });
+
+    if (error) {
+      console.error(JSON.stringify({ evento: "lp_agent_erro_gravacao", erro: error.message }));
+      return Response.json({ erro: "Não consegui registrar a conversa. Tente de novo." }, { status: 500 });
+    }
+  }
+
+  const gravacao = await gravarTurno(admin, {
+    sessionId,
+    turnosAnteriores: conversa ? conversa.turnos : null,
+    mensagens: sensivel ? [] : completo,
+    etapa: q ? TOTAL_ETAPAS : turno.etapa ?? null,
+    encerrada: Boolean(q),
+    desfecho: q?.desfecho ?? null,
+    temEmail: Boolean(q?.email),
+    custoUsd: (conversa?.custoUsd ?? 0) + priced.custoUsd,
+    inicio: conversa
+      ? undefined
+      : { ipHash, origem: origem ?? null, consentimentoVersao: LP_CONSENT_VERSION },
+  });
+  if (gravacao === "ocupada") {
+    // Outra mensagem da mesma sessão chegou antes. Nada se perde: o visitante reenvia.
+    return Response.json({ erro: "A conversa está respondendo. Aguarde um instante e tente de novo." }, { status: 409 });
+  }
+  if (gravacao === "erro") {
+    console.error(JSON.stringify({ evento: "lp_agent_erro_gravacao_conversa", sessionId }));
+    return Response.json({ erro: "Não consegui registrar a conversa. Tente de novo." }, { status: 500 });
+  }
+
   if (!q) {
     return Response.json({
       texto: turno.texto,
@@ -126,53 +238,6 @@ export async function POST(request: Request) {
       etapa: turno.etapa,
       totalEtapas: TOTAL_ETAPAS,
     });
-  }
-
-  const admin = createAdminClient();
-  const agora = new Date();
-  const qualificado = q.desfecho === "qualificado";
-  const sensivel = q.tema_sensivel;
-
-  const { data: existente } = await admin
-    .from("lp_leads")
-    .select("notificado_em")
-    .eq("session_id", sessionId)
-    .maybeSingle();
-
-  const linha = {
-      session_id: sessionId,
-      atualizado_em: agora.toISOString(),
-      desfecho: q.desfecho,
-      revisar_manual: precisaRevisaoManual(q),
-      cargo: q.cargo ?? null,
-      anos_especialidade: q.anos_especialidade ?? null,
-      proxima_cadeira: q.proxima_cadeira ?? null,
-      lidera_pessoas: q.lidera_pessoas ?? null,
-      numero_pessoas: q.numero_pessoas ?? null,
-      // Tema sensível (saúde, conflito de trabalho etc.): o que a pessoa
-      // escreveu não é guardado. Fica só o desfecho.
-      trava: sensivel ? null : q.trava ?? null,
-      motivo_resumo: sensivel ? null : q.motivo_resumo ?? null,
-      transcricao: sensivel ? [] : [...mensagens, { role: "assistant", content: turno.texto }],
-      faixa_remuneracao: q.faixa_remuneracao ?? null,
-      nome: q.nome ?? null,
-      email: q.email ?? null,
-      origem: origem ?? null,
-      turnos: mensagens.filter((m) => m.role === "user").length,
-      // O aceite chega marcado em toda requisição da conversa; o horário
-      // gravado é o do desfecho, não o do primeiro clique.
-      consentimento_em: agora.toISOString(),
-      consentimento_versao: LP_CONSENT_VERSION,
-      expira_em: qualificado
-        ? null
-        : new Date(agora.getTime() + DIAS_RETENCAO_NAO_QUALIFICADO * 864e5).toISOString(),
-    };
-
-  const { error } = await admin.from("lp_leads").upsert(linha, { onConflict: "session_id" });
-
-  if (error) {
-    console.error(JSON.stringify({ evento: "lp_agent_erro_gravacao", erro: error.message }));
-    return Response.json({ erro: "Não consegui registrar a conversa. Tente de novo." }, { status: 500 });
   }
 
   // O registro em lp_leads é o aviso: o mentor vê os leads no Console

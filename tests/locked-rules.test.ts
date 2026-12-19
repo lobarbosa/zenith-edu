@@ -138,17 +138,34 @@ test("a lista de rotas públicas não cresce sem revisão", () => {
   }
 });
 
-test("rota pública do agente da LP só toca lp_leads e respeita o interruptor", () => {
+// Tabelas e funções que o agente público pode tocar. Qualquer outra é violação.
+// Ampliada em 19/12/2026 (migration 0014): a conversa passou a viver no servidor
+// (lp_conversas) e o limite de uso e o teto de gasto, no banco (lp_uso,
+// lp_custo_dia, via funções). Continuam sem política e sem privilégio para anon
+// e authenticated.
+const TABELAS_DO_AGENTE_PUBLICO = ["lp_leads", "lp_conversas"];
+const FUNCOES_DO_AGENTE_PUBLICO = ["lp_registrar_uso", "lp_somar_custo", "lp_custo_de_hoje"];
+
+test("rota pública do agente da LP só toca as tabelas nomeadas e respeita o interruptor", () => {
   const rota = read(rotas.find((f) => f.endsWith(ROTAS_PUBLICAS[0]))!);
-  const tabelas = [...rota.matchAll(/\.from\("([^"]+)"\)/g)].map((m) => m[1]);
+  const libs = ["conversa.ts", "uso.ts"].map((f) => read(path.join(SRC, "lib", "lp-agent", f)));
+  const codigo = [rota, ...libs].join("\n");
+  const tabelas = [...codigo.matchAll(/\.from\("([^"]+)"\)/g)].map((m) => m[1]);
   assert.ok(tabelas.length > 0);
-  assert.deepEqual([...new Set(tabelas)], ["lp_leads"]);
+  for (const t of new Set(tabelas)) assert.ok(TABELAS_DO_AGENTE_PUBLICO.includes(t), `tabela fora da lista do agente público: ${t}`);
+  const funcoes = [...codigo.matchAll(/\.rpc\("([^"]+)"/g)].map((m) => m[1]);
+  for (const f of new Set(funcoes)) assert.ok(FUNCOES_DO_AGENTE_PUBLICO.includes(f), `função fora da lista do agente público: ${f}`);
   assert.ok(rota.includes("lpAgenteAtivo()"), "sem o interruptor a rota fica aberta sempre");
   assert.ok(rota.includes("validarRequisicao("), "a entrada precisa passar pela validação");
   assert.ok(rota.includes("dentroDoLimiteDeIp("), "o limite por IP precisa estar na rota");
+  assert.ok(rota.includes("registrarUsoDoIp("), "o limite por IP no banco precisa estar na rota");
+  assert.ok(rota.includes("tetoEstourado("), "o teto de gasto do dia precisa estar na rota");
 
+  // A rota de status só lê: o interruptor antes de qualquer acesso ao banco e
+  // nenhuma escrita.
   const status = read(rotas.find((f) => f.endsWith(ROTAS_PUBLICAS[1]))!);
-  assert.equal(status.includes("createAdminClient"), false, "a rota de status não acessa o banco");
+  assert.ok(status.indexOf("lpAgenteAtivo()") < status.indexOf("createAdminClient()"), "desligado, o status não toca o banco");
+  assert.equal(/\.(insert|update|upsert|delete)\(/.test(status), false, "a rota de status não escreve");
 });
 
 test("rota que cria jornada tem gate de programa", () => {
@@ -166,8 +183,9 @@ test("nenhum uso do client admin acontece sem autenticação ou guarda antes", (
   const semGuarda = sources
     .filter((f) => read(f).includes("createAdminClient()"))
     .filter((f) => !f.endsWith(path.join("supabase", "admin.ts")))
-    // Exceção aprovada em 19/12/2026 (ver ROTAS_PUBLICAS): só lp_leads.
-    .filter((f) => !f.endsWith(ROTAS_PUBLICAS[0]))
+    // Exceção aprovada em 19/12/2026 (ver ROTAS_PUBLICAS): só as tabelas do agente
+    // da LP. A rota de status só lê, atrás do interruptor.
+    .filter((f) => !ROTAS_PUBLICAS.some((r) => f.endsWith(r)))
     .filter((f) => !/isMentor|isInProgram|requireProgram|auth\.getUser\(\)|getAuthUser\(\)/.test(read(f)))
     .map(rel);
   assert.deepEqual(semGuarda, []);

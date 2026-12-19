@@ -81,7 +81,7 @@ O prompt do sistema é a fonte de verdade. Não altere o tom nem os limites sem 
 - Nunca inventa prova social
 - Nunca prescreve carreira
 
-O prompt em `src/lib/lp-agent/prompt.ts` é a fonte de verdade. As duas rotas dele (`/api/lp-agent` e `/api/lp-agent/status`) são as únicas rotas sem login do projeto; a exceção está nomeada em `tests/locked-rules.test.ts`.
+O prompt em `src/lib/lp-agent/prompt.ts` é a fonte de verdade. As duas rotas dele (`/api/lp-agent` e `/api/lp-agent/status`) são as únicas rotas sem login do projeto; a exceção está nomeada em `tests/locked-rules.test.ts`. Elas só tocam as tabelas `lp_leads` e `lp_conversas` e as funções `lp_registrar_uso`, `lp_somar_custo` e `lp_custo_de_hoje`; a conversa vive no servidor, o navegador manda só a mensagem nova, e o gasto do dia tem teto (`LP_TETO_USD_DIA`, padrão US$ 10).
 
 ## Direção visual
 
