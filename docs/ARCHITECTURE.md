@@ -4362,3 +4362,16 @@ Pedido do Leo: chamar o conselho de novo para um mergulho no projeto inteiro, tr
 **Sem migration.** A correção do diagnóstico reaberto pelo próprio usuário (policy de update em `diagnostic_sessions` e teto de turnos) pede migration e espera o aval do dono.
 
 **Conferência:** `tsc`, `lint`, `npm test` (219) e `build` passam. Login, privacidade, cartão do lead, aviso do Painel e copiloto foram abertos com dados de exemplo em 1280px e 390px: sem erro de página, sem rolagem horizontal, três ícones no `<head>` de cada uma; a recusa do copiloto foi simulada e a mensagem voltou ao campo. Nenhuma tela foi aberta logada contra o banco real, e as rotas de decisão e de funil do lead não têm teste automatizado: conferir ao vivo no Console. Os prints dos manuais não foram regenerados.
+
+## 66. A sessão de diagnóstico só é gravada pelo servidor; teto de turnos (21/12)
+
+Achado do segundo conselho (§65), aprovado pelo Leo no mesmo dia.
+
+- **O furo:** a policy de update de `diagnostic_sessions` (0001) deixava o dono regravar qualquer coluna da própria sessão pela API do banco, com o token da própria conta. Dava para voltar uma sessão concluída para "em andamento" e chamar `/api/diagnostic` sem fim (cada turno paga a conversa e o classificador), mudar o bloco ou zerar o custo que o Console mostra. O cadastro é aberto, então qualquer pessoa podia. Não há sinal de que tenha acontecido: as cinco sessões de produção têm entre 0 e 33 mensagens da pessoa.
+- **Migration `0019_sessao_diagnostico_so_servidor.sql`:** tira a policy de update do dono. O insert continua com ele (é o client da pessoa que cria a sessão), mas só no estado inicial: em andamento, bloco 1, sem conclusão e com tokens e custo zerados.
+- **Código:** a rota do diagnóstico e a síntese do perfil gravam a sessão com o client admin, depois de a posse ter sido conferida na leitura pelo RLS. `tests/diagnostic-limits.test.ts` falha se alguém voltar a gravar a sessão com o client da pessoa, que depois da 0019 falharia sem erro (zero linhas atualizadas).
+- **Teto de turnos (`src/lib/diagnostic-limits.ts`):** 80 mensagens da pessoa por sessão, mais que o dobro da maior conversa real (33). Acima dele a rota responde 429 com uma frase para a pessoa, e o log registra `diagnostico_limite_de_turnos`.
+- **Tela do diagnóstico:** como no copiloto (§65), uma recusa da rota mostra o motivo e devolve a mensagem ao campo, e o campo tem o mesmo limite de 4.000 caracteres da rota (`chat-limits.ts`).
+- **Ordem, ao contrário do costume da skill `ship-migration`:** esta migration tira uma permissão em vez de criar coluna. Aplicada antes do código, a rota antiga, que gravava com o client da pessoa, deixaria de avançar o bloco, e quem estivesse no meio do diagnóstico ficaria parado sem erro na tela. Por isso o código foi primeiro para a produção e a migration veio depois do deploy.
+- **Fica em aberto:** `messages` aceita insert do dono na própria sessão de diagnóstico, inclusive com `role = 'assistant'`. Isso não chama o modelo nem altera custo ou status, e só suja a conversa da própria pessoa. Fechar exige que a rota passe a gravar as mensagens com o client admin.
+

@@ -159,7 +159,8 @@ Dezoito tabelas, em cinco grupos. Todas com RLS ativo.
 ```
 mentees                 uma linha por pessoa; papel, turma, identificação,
                         consentimento (data e versão do texto)
-diagnostic_sessions     uma sessão de diagnóstico por pessoa (índice único); bloco atual, status, custo
+diagnostic_sessions     uma sessão de diagnóstico por pessoa (índice único); bloco atual, status, custo.
+                        A pessoa cria a sessão e lê; só o servidor grava (0019)
 messages                mensagens do diagnóstico e dos copilotos
 executive_profiles      Perfil Executivo em JSON, versionado, com status
 ```

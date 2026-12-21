@@ -104,7 +104,7 @@ export async function synthesizeExecutiveProfile(
   if (parsed) {
     try {
       const profile = await persistProfile(supabase, session, parsed);
-      await accumulateSessionCost(supabase, session.id, totalInputTokens, totalOutputTokens, totalCostUsd);
+      await accumulateSessionCost(admin, session.id, totalInputTokens, totalOutputTokens, totalCostUsd);
       await logRun(admin, session.mentee_id, totalInputTokens, totalOutputTokens, totalCostUsd, true, latenciaMs());
       return profile;
     } catch (error) {
@@ -112,7 +112,7 @@ export async function synthesizeExecutiveProfile(
     }
   }
 
-  await accumulateSessionCost(supabase, session.id, totalInputTokens, totalOutputTokens, totalCostUsd);
+  await accumulateSessionCost(admin, session.id, totalInputTokens, totalOutputTokens, totalCostUsd);
   await logRun(admin, session.mentee_id, totalInputTokens, totalOutputTokens, totalCostUsd, false, latenciaMs());
   console.error("synthesizeExecutiveProfile: esgotou as tentativas para a sessão", session.id);
   return null;
@@ -169,20 +169,21 @@ async function persistProfile(
   return created;
 }
 
+// Com o client admin: a sessão só é gravada pelo servidor (migration 0019).
 async function accumulateSessionCost(
-  supabase: SupabaseClient,
+  admin: SupabaseClient,
   sessionId: string,
   inputTokens: number,
   outputTokens: number,
   costUsdDelta: number
 ) {
-  const { data: current } = await supabase
+  const { data: current } = await admin
     .from("diagnostic_sessions")
     .select("input_tokens, output_tokens, custo_usd")
     .eq("id", sessionId)
     .single();
 
-  await supabase
+  await admin
     .from("diagnostic_sessions")
     .update({
       input_tokens: (current?.input_tokens ?? 0) + inputTokens,

@@ -26,10 +26,8 @@ prompt travado. Em ordem de efeito sobre a primeira venda:
 - [ ] **Link mágico aberto em outro navegador** (o do app de e-mail, por exemplo) volta
       para o login sem dizer por quê. A correção pede trocar o modelo do e-mail no painel
       do Supabase para o formato com `token_hash`; eu faço o código quando você confirmar.
-- [ ] **Diagnóstico reaberto pelo próprio usuário.** A regra do banco deixa o dono da
-      sessão regravar status, bloco e custo, e a rota não limita turnos. A correção é uma
-      migration (tirar a policy de update, a rota passa a gravar com a chave de serviço) e
-      um teto de turnos por sessão. Preciso do seu "pode" antes de aplicar no banco.
+- [x] **Diagnóstico reaberto pelo próprio usuário.** Aprovado pelo Leo em 21/12; resolvido
+      com a migration `0019` e o teto de 80 mensagens por sessão (`ARCHITECTURE` §66).
 - [ ] **E-mail de convite pronto no botão Convidar** (hoje o link do e-mail abre vazio).
       O código é simples; falta você aprovar o texto.
 - [ ] Menores, quando houver tempo: notas do mentor visíveis para o copiloto; funil do
