@@ -9,10 +9,11 @@ import { priceUsage } from "@/lib/agents/pricing";
 import { logModelUsage } from "@/lib/agents/usage-log";
 import { normalizeHistory } from "@/lib/agents/history";
 import { CONSENT_COLUMNS, CONSENT_REQUIRED_MESSAGE, hasConsent } from "@/lib/consent";
+import { MAX_MESSAGE_LENGTH } from "@/lib/chat-limits";
+import { atingiuLimiteDeTurnos, LIMITE_DE_TURNOS_MENSAGEM } from "@/lib/diagnostic-limits";
 
 const anthropic = new Anthropic();
 const CONVERSATION_MODEL = "claude-sonnet-5";
-const MAX_MESSAGE_LENGTH = 4000;
 // Teto de segurança, não alvo — ver o mesmo comentário em /api/chat. O
 // diagnóstico faz uma pergunta por vez; o teto existe para o raciocínio do
 // modelo não cortar a pergunta no meio.
@@ -89,6 +90,11 @@ export async function POST(request: Request) {
 
   if (!hasMessage && agenteJaRespondeu) {
     return new Response("Mensagem inválida.", { status: 400 });
+  }
+
+  if (hasMessage && atingiuLimiteDeTurnos(history)) {
+    console.warn(JSON.stringify({ evento: "diagnostico_limite_de_turnos", sessionId }));
+    return new Response(LIMITE_DE_TURNOS_MENSAGEM, { status: 429 });
   }
 
   // Abertura que não fechou: a mensagem sintética de início foi gravada mas
@@ -178,13 +184,18 @@ export async function POST(request: Request) {
         ? await classifyDiagnosticProgress(anthropic, currentBlock, fullText)
         : { bloco: currentBlock, concluido: false, inputTokens: 0, outputTokens: 0, custoUsd: 0 };
 
-      const { data: current } = await supabase
+      // A sessão só é gravada pelo servidor (migration 0019 tirou a policy de
+      // update do dono): status, bloco e custo não podem vir de uma chamada
+      // direta à API do banco. A posse já foi conferida na leitura do início,
+      // que passou pelo RLS.
+      const admin = createAdminClient();
+      const { data: current } = await admin
         .from("diagnostic_sessions")
         .select("input_tokens, output_tokens, custo_usd")
         .eq("id", sessionId)
         .single();
 
-      await supabase
+      await admin
         .from("diagnostic_sessions")
         .update({
           current_block: classification.bloco,
@@ -196,7 +207,6 @@ export async function POST(request: Request) {
         })
         .eq("id", sessionId);
 
-      const admin = createAdminClient();
       // agent_runs: mesma observabilidade de custo/latência que copiloto e
       // artefato já têm (SPEC-SOFTWARE.md §7 regra 10) — o diagnóstico só
       // acumulava custo em diagnostic_sessions até aqui, sem entrar no

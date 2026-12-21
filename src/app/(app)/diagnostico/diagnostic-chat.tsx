@@ -4,12 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DiagnosticProgress } from "@/components/diagnostic-progress";
+import { MAX_MESSAGE_LENGTH } from "@/lib/chat-limits";
 import {
   DIAGNOSTIC_KICKOFF_MESSAGE,
   DIAGNOSTIC_META_MARKER,
 } from "@/lib/agents/diagnostic-kickoff";
 
 type Message = { role: "user" | "assistant"; content: string };
+
+const FALHA_GENERICA = "Não foi possível obter resposta. Tente enviar novamente.";
+
+class RecusaDoServidor extends Error {}
 type DiagnosticMeta = { bloco: number; concluido: boolean };
 
 async function streamReply(
@@ -24,7 +29,10 @@ async function streamReply(
   });
 
   if (!response.ok || !response.body) {
-    throw new Error("Falha ao conversar com o agente.");
+    // Recusa antes de qualquer resposta: nada foi gravado. O motivo dado em
+    // 4xx é escrito para a pessoa ler; o de 5xx, não.
+    const motivo = response.status >= 400 && response.status < 500 ? (await response.text()).trim() : "";
+    throw new RecusaDoServidor(motivo || FALHA_GENERICA);
   }
 
   const reader = response.body.getReader();
@@ -64,7 +72,7 @@ export function DiagnosticChat({
   const [concluido, setConcluido] = useState(false);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -85,7 +93,7 @@ export function DiagnosticChat({
 
   async function runTurn(userText: string | null) {
     setIsStreaming(true);
-    setError(false);
+    setError(null);
 
     setMessages((current) => [
       ...current,
@@ -109,8 +117,16 @@ export function DiagnosticChat({
       if (meta?.concluido) {
         router.refresh();
       }
-    } catch {
-      setError(true);
+    } catch (falha) {
+      const recusada = falha instanceof RecusaDoServidor;
+      setError(recusada ? falha.message : FALHA_GENERICA);
+      setMessages((current) => {
+        const ultima = current[current.length - 1];
+        const semVazia = ultima?.role === "assistant" && !ultima.content ? current.slice(0, -1) : current;
+        // Recusada, a mensagem não foi gravada: sai da conversa e volta ao campo.
+        return recusada && userText ? semVazia.slice(0, -1) : semVazia;
+      });
+      if (recusada && userText) setInput((atual) => atual || userText);
     } finally {
       setIsStreaming(false);
     }
@@ -181,8 +197,8 @@ export function DiagnosticChat({
         })}
 
         {error && (
-          <p className="text-sm text-destructive">
-            Não foi possível obter resposta. Tente enviar novamente.
+          <p role="alert" className="text-sm text-destructive">
+            {error}
           </p>
         )}
 
@@ -197,6 +213,7 @@ export function DiagnosticChat({
         className="sticky bottom-0 flex items-end gap-3 border-t border-border bg-background py-6"
       >
         <textarea
+          maxLength={MAX_MESSAGE_LENGTH}
           value={input}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={(event) => {
