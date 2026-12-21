@@ -5,7 +5,8 @@ import { isUniqueViolation } from "@/lib/mentees";
 // navegador manda só a mensagem nova; o histórico vem daqui, e é por isso que
 // não dá para forjar um desfecho e que recarregar a página não apaga nada.
 
-export type MensagemDaConversa = { role: "user" | "assistant"; content: string };
+// `em` é o horário ISO da mensagem no servidor. Mensagens antigas não o têm.
+export type MensagemDaConversa = { role: "user" | "assistant"; content: string; em?: string };
 
 export type Conversa = {
   sessionId: string;

@@ -75,7 +75,8 @@ export async function POST(request: Request) {
     return Response.json({ erro: "Esta conversa atingiu o limite de mensagens." }, { status: 429 });
   }
   const anteriores: MensagemDaConversa[] = conversa?.mensagens ?? [];
-  const mensagens: MensagemDaConversa[] = [...anteriores, { role: "user", content: mensagem }];
+  const recebidaEm = new Date().toISOString();
+  const mensagens: MensagemDaConversa[] = [...anteriores, { role: "user", content: mensagem, em: recebidaEm }];
 
   let resposta;
   try {
@@ -180,7 +181,10 @@ export async function POST(request: Request) {
   // Tema sensível (saúde, conflito de trabalho etc.): o que a pessoa escreveu
   // não é guardado, nem na conversa nem no lead. Fica só o desfecho.
   const sensivel = q?.tema_sensivel === true;
-  const completo: MensagemDaConversa[] = [...mensagens, { role: "assistant", content: turno.texto }];
+  const completo: MensagemDaConversa[] = [
+    ...mensagens,
+    { role: "assistant", content: turno.texto, em: new Date().toISOString() },
+  ];
 
   // Com desfecho, o lead é gravado antes do turno: se a gravação do lead falha,
   // a conversa não fica marcada como encerrada sem lead, e o visitante pode reenviar.
