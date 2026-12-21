@@ -126,9 +126,14 @@ export async function getPulsoDaTurma(
 
 export type CustoMentee = { menteeId: string; menteeNome: string; custoUsd: number };
 
-// Soma agent_runs (copiloto, artefato, perfil, roteador, sinais) +
-// diagnostic_sessions (diagnóstico) — "custo por mentorado" no
-// SPEC-SOFTWARE.md §11 não separa por origem, é o consumo total.
+// Soma agent_runs (copiloto, artefato, roteador, sinais) +
+// diagnostic_sessions (diagnóstico e síntese do perfil) — "custo por
+// mentorado" no SPEC-SOFTWARE.md §11 não separa por origem, é o consumo total.
+// O diagnóstico e o perfil gravam o custo nas duas tabelas (a sessão tem
+// também o classificador de bloco): em agent_runs eles ficam fora da soma,
+// senão contavam duas vezes e o alerta de teto disparava cedo.
+const JA_NA_SESSAO = "(diagnostic,perfil)";
+
 export async function getCustoPorMentee(
   admin: SupabaseClient,
   mentees: MenteeLite[]
@@ -145,6 +150,7 @@ export async function getCustoPorMentee(
         .from("agent_runs")
         .select("mentee_id, custo_usd")
         .in("mentee_id", menteeIds)
+        .not("agent_key", "in", JA_NA_SESSAO)
         .order("id", { ascending: true })
         .range(from, to)
     ),

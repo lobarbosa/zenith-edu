@@ -111,7 +111,8 @@ export function PainelView({ painel }: { painel: Painel }) {
   const tetoPerto = usoDoTeto >= ALERTA_DO_TETO;
   const nadaPendente =
     leads.qualificados + leads.limitrofes + leads.convidadosSemAgenda + validacao + pendencias.sinais === 0 &&
-    !tetoPerto;
+    !tetoPerto &&
+    painel.falhas.length === 0;
 
   const funil = funilVisivel(painel.funil);
   const filaDeLeads = leads.qualificados + leads.limitrofes;
@@ -131,6 +132,13 @@ export function PainelView({ painel }: { painel: Painel }) {
           Leitura das {horaEmSaoPaulo(painel.geradoEm)}, horário de Brasília. Recarregue a página para atualizar.
         </p>
       </div>
+
+      {painel.falhas.length > 0 && (
+        <p role="alert" className="rounded-lg border border-bad/30 bg-bad-soft p-4 font-sans text-sm text-bad">
+          Não consegui ler {painel.falhas.join(", ")}. Os números desses blocos podem estar zerados ou
+          incompletos: recarregue a página antes de confiar neles.
+        </p>
+      )}
 
       <Secao id="pendencias" titulo="O que espera você">
         {nadaPendente ? (

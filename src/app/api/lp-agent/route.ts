@@ -153,7 +153,8 @@ export async function POST(request: Request) {
   }
   const paradaEsperada = resposta.stop_reason === "tool_use" || resposta.stop_reason === "end_turn";
 
-  if (turno.blocoInvalido || turno.prematuro || !paradaEsperada) {
+  const descartouCampo = (turno.camposInvalidos?.length ?? 0) > 0;
+  if (turno.blocoInvalido || turno.prematuro || descartouCampo || !paradaEsperada) {
     console.warn(
       JSON.stringify({
         evento: "lp_agent_turno_incompleto",

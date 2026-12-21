@@ -28,6 +28,8 @@ export async function POST(request: Request) {
       decisao_em: lida.decisao ? agora : null,
       decisao_motivo: lida.motivo,
       tratado_em: lida.decisao ? agora : null,
+      // Só o convidado tem etapa de funil: desfazer ou não seguir limpa a etapa.
+      ...(lida.decisao === "convidado" ? {} : { funil_status: null, funil_em: null }),
     })
     .eq("id", lida.leadId)
     .select("id");

@@ -3,6 +3,7 @@ import { requireProgram } from "@/lib/mentee-access";
 import { CONSENT_COLUMNS, hasConsent } from "@/lib/consent";
 import { ConsentForm } from "@/components/consent-form";
 import { Card, CardContent } from "@/components/ui/card";
+import { conversationStarters } from "@/lib/chat-starters";
 import { CopilotoChat } from "./copiloto-chat";
 
 const HISTORY_LIMIT = 40;
@@ -55,5 +56,19 @@ export default async function CopilotoPage() {
       agentKey: m.agent_key ?? undefined,
     }));
 
-  return <CopilotoChat initialMessages={initialMessages} />;
+  // Só para a conversa que ainda não começou: os gaps viram ponto de partida.
+  let starters: string[] = [];
+  if (initialMessages.length === 0) {
+    const { data: profile } = await supabase
+      .from("executive_profiles")
+      .select("perfil")
+      .eq("mentee_id", mentee.id)
+      .eq("status", "validado")
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    starters = conversationStarters(profile?.perfil);
+  }
+
+  return <CopilotoChat initialMessages={initialMessages} starters={starters} />;
 }

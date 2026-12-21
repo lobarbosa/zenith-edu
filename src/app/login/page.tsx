@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { LoginForm } from "./login-form";
+import { Brand } from "@/components/brand";
 
 export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm space-y-10">
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">
-            T-Shaped Executive
+          <p>
+            <Brand sealClassName="size-9" />
           </p>
           <h1 className="font-serif text-3xl font-normal leading-tight text-foreground">
             Acesse sua conta

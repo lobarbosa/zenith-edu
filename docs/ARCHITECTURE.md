@@ -4322,3 +4322,43 @@ Pedido do Leo: ouvir a skill de UI e o conselho sobre o Painel e implementar; no
 - **Nenhum prompt foi tocado.** `/api/chat`, streaming, anexos e histórico são os mesmos.
 
 **Conferência:** `tsc`, `lint`, `npm test` (207) e `build` passam. As duas telas foram abertas com dados de exemplo e respostas simuladas, em 1280px e 390px; nenhuma foi aberta logada contra o banco real (o ambiente não tinha as chaves). Os prints dos manuais não foram regenerados.
+
+## 65. Segundo conselho, sobre o projeto inteiro; selo da marca no portal (21/12)
+
+Pedido do Leo: chamar o conselho de novo para um mergulho no projeto inteiro, trazer os ajustes e implementar. No meio, pediu os logos no portal e os favicons onde faltassem.
+
+**Como foi:** cinco conselheiros leram partes diferentes do código e dos documentos, sem alterar nada; cinco revisores leram os pareceres sem saber de quem eram. A síntese foi feita na própria sessão. Quatro dos cinco revisores puseram em primeiro lugar o mesmo defeito: um campo inválido apagava o lead qualificado. Todos apontaram o mesmo ponto cego: o parecer sobre a experiência de quem já está no programa não fecha nenhuma venda agora. O que dependia de decisão do dono foi para o `HUMAN-CHECKLIST`, primeira seção.
+
+**Captação: o lead não se perde mais**
+
+- **Um campo inválido sai sozinho (`qualificacao.ts`, `lerObjeto`).** Antes, um e-mail com erro de digitação reprovava o bloco inteiro e a recuperação guardava só o desfecho: cargo, trava e próxima cadeira de um lead qualificado sumiam. Agora só o campo inválido é descartado, tanto no bloco do texto quanto no campo da ferramenta. O teste que dizia isso no título passou a conferir.
+- **Desfecho que vem só pela ferramenta e não dá para ler fica no log** (`lp_agent_turno_incompleto`, com os nomes dos campos, nunca os valores). Antes não deixava rastro.
+- **Origem longa é cortada, não recusada (`validacao.ts`).** Um `utm_content` acima de 120 caracteres devolvia 400 em toda mensagem da conversa: o visitante que veio do anúncio não conseguia falar com o agente. Origem malformada vira "sem origem".
+- **Falha do aviso por e-mail fica no log** (`lp_aviso_falhou`, com o status HTTP), e o cartão do lead diz se o aviso saiu.
+
+**Console e Painel: o que a tela diz bate com o banco**
+
+- **Ordem da lista de leads (`ordenarLeads`).** Sem decisão primeiro, do mais antigo para o mais recente; depois convidados com a venda em aberto; por último os encerrados, só os 30 mais recentes. Antes a consulta cortava em 30 com o mais recente no topo, e o lead que o Painel contava como vencendo podia não aparecer.
+- **A conversa inteira no cartão do lead** (`lead-conversa.tsx`), fechada por padrão. Estava gravada desde o início e nenhuma tela a mostrava.
+- **Estados do lead não se contradizem.** Marcar etapa do funil registra o convite (antes o lead continuava na fila de prazo com a conversa já agendada); desfazer a decisão ou marcar "não seguir" limpa a etapa. No funil do Painel, o limítrofe convidado conta como qualificado: a tela mostrava "Convidados 1 de 0".
+- **Leitura que falha não vira zero (`mentor-painel.ts`).** As dez consultas do Painel tinham o erro descartado; uma falha aparecia como "Nada espera uma ação sua agora". Agora a tela diz qual bloco não conseguiu ler.
+- **Custo do Console sem contagem dupla (`mentor-console.ts`).** Diagnóstico e perfil gravam o custo em `agent_runs` e em `diagnostic_sessions`, e a soma lia as duas. Em produção isso eram US$ 0,26 a mais sobre US$ 0,75 de diagnóstico; o alerta de teto dispararia cedo.
+
+**Quem entra**
+
+- **A primeira tela depois do login** (`/`) deixou de dizer "Sessão ativa", "Perfil rejeitado pelo mentor" e "Aguardando validação". O título e a frase dizem onde a pessoa está e o que vem em seguida. Os rótulos de `menteeStatus` continuam nas telas do mentor, que é para quem foram escritos.
+- **Onboarding do diagnóstico:** quem chega pela primeira vez passa a ler que a conversa é com um agente de IA e toca em assuntos sensíveis (antes só quem voltava lia), e os campos opcionais dizem para que servem.
+- **Copiloto:** a mensagem não se perde mais numa recusa (volta para o campo, com o motivo que o servidor deu); o campo tem o mesmo limite de 4.000 caracteres da rota (`chat-limits.ts`); a bolha vazia de "Copiloto" some quando a resposta não chega. Na primeira conversa, os três gaps do perfil validado aparecem como botões que só preenchem o campo (`chat-starters.ts`). Nenhum prompt foi tocado e nada vai ao modelo sem o envio da pessoa.
+- **Jornada:** o manual dizia que o mentor libera a etapa no encontro; a tela e a regra (§62) dizem que ela se conclui na validação dos mapas. O manual foi corrigido.
+
+**Selo da marca no portal**
+
+- `src/components/brand.tsx`: o mesmo desenho do favicon, com as cores vindas dos tokens. Aplicado no menu lateral, no cabeçalho do celular, no login, em "Redefinir senha" e na política de privacidade.
+- **Favicons:** conferidos em todas as páginas. O portal já servia `favicon.ico`, `icon.svg` e `apple-icon.png` pelo layout raiz, e as duas páginas da landing (`index.html`, `conversa.html`) já tinham os três. Não faltava em nenhuma.
+- **O que não existe no repositório:** qualquer outra versão de logo. Só o selo foi aplicado.
+
+**Limpeza:** três prints soltos na raiz, `ui/table.tsx` e `IconMessage` (sem uso) apagados; `.env.local.example` passou de 6 para 13 variáveis, as que o código lê; `PLATFORM-ARCHITECTURE` e o playbook deixaram de citar o WhatsApp como contato do lead.
+
+**Sem migration.** A correção do diagnóstico reaberto pelo próprio usuário (policy de update em `diagnostic_sessions` e teto de turnos) pede migration e espera o aval do dono.
+
+**Conferência:** `tsc`, `lint`, `npm test` (219) e `build` passam. Login, privacidade, cartão do lead, aviso do Painel e copiloto foram abertos com dados de exemplo em 1280px e 390px: sem erro de página, sem rolagem horizontal, três ícones no `<head>` de cada uma; a recusa do copiloto foi simulada e a mensagem voltou ao campo. Nenhuma tela foi aberta logada contra o banco real, e as rotas de decisão e de funil do lead não têm teste automatizado: conferir ao vivo no Console. Os prints dos manuais não foram regenerados.

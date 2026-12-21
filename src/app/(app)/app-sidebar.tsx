@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoutButton } from "@/components/logout-button";
+import { Brand } from "@/components/brand";
 
 export type NavItem = { href: string; label: string };
 
@@ -33,9 +34,9 @@ export function AppSidebar({
         <Link
           href="/"
           onClick={onNavigate}
-          className="rounded-sm text-xs font-bold uppercase tracking-widest text-sidebar-primary outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          T-Shaped Executive
+          <Brand tone="sidebar" />
         </Link>
       </div>
 

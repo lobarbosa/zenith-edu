@@ -8,6 +8,8 @@ import { blocosDaMensagem, type Trecho } from "@/lib/chat-format";
 import { CHAT_META_MARKER } from "@/lib/agents/chat-meta";
 import { AGENT_LABELS } from "@/lib/agents/agent-labels";
 import { ALLOWED_MIME_TYPES, ALLOWED_MIME_LABEL, MAX_FILES_PER_MESSAGE } from "@/lib/attachments/limits";
+import { MAX_MESSAGE_LENGTH } from "@/lib/chat-limits";
+import { starterMessage } from "@/lib/chat-starters";
 
 type Message = { role: "user" | "assistant"; content: string; agentKey?: string };
 type ChatMeta = { agentKey: string };
@@ -25,7 +27,10 @@ async function streamReply(
   });
 
   if (!response.ok || !response.body) {
-    throw new Error("Falha ao conversar com o copiloto.");
+    // Recusa antes de qualquer resposta: nada foi gravado. O motivo que o
+    // servidor dá em 4xx é escrito para a pessoa ler; o de 5xx, não.
+    const motivo = response.status >= 400 && response.status < 500 ? (await response.text()).trim() : "";
+    throw new RecusaDoServidor(motivo || FALHA_GENERICA);
   }
 
   const reader = response.body.getReader();
@@ -49,6 +54,10 @@ async function streamReply(
     return null;
   }
 }
+
+const FALHA_GENERICA = "Não foi possível obter resposta. Tente enviar novamente.";
+
+class RecusaDoServidor extends Error {}
 
 function Trechos({ trechos }: { trechos: Trecho[] }) {
   return trechos.map((trecho, i) =>
@@ -115,15 +124,18 @@ const RECENT_VISIBLE = 6;
 export function CopilotoChat({
   initialMessages,
   variant = "page",
+  starters = [],
 }: {
   initialMessages: Message[];
   variant?: "page" | "panel";
+  // Títulos dos gaps do perfil validado, para a conversa que ainda não começou.
+  starters?: string[];
 }) {
   const isPanel = variant === "panel";
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [attachError, setAttachError] = useState<string | null>(null);
@@ -175,9 +187,10 @@ export function CopilotoChat({
     );
   }
 
-  async function runTurn(userText: string, attachmentIds: string[]) {
+  async function runTurn(userText: string, attachments: PendingAttachment[]) {
+    const attachmentIds = attachments.map((a) => a.id);
     setIsStreaming(true);
-    setError(false);
+    setError(null);
 
     setMessages((current) => [
       ...current,
@@ -201,8 +214,20 @@ export function CopilotoChat({
           return next;
         });
       }
-    } catch {
-      setError(true);
+    } catch (falha) {
+      const recusada = falha instanceof RecusaDoServidor;
+      setError(recusada ? falha.message : FALHA_GENERICA);
+      setMessages((current) => {
+        const ultima = current[current.length - 1];
+        // A resposta que não chegou não deixa um "Copiloto" vazio na tela.
+        const semVazia = ultima?.role === "assistant" && !ultima.content ? current.slice(0, -1) : current;
+        // Recusada, a mensagem não foi gravada: sai da conversa e volta ao campo.
+        return recusada ? semVazia.slice(0, -1) : semVazia;
+      });
+      if (recusada) {
+        setInput((atual) => atual || userText);
+        setPendingAttachments((atuais) => (atuais.length > 0 ? atuais : attachments));
+      }
     } finally {
       setIsStreaming(false);
     }
@@ -212,9 +237,9 @@ export function CopilotoChat({
     const trimmed = input.trim();
     if (!trimmed || isStreaming) return;
     setInput("");
-    const attachmentIds = pendingAttachments.map((a) => a.id);
+    const attachments = pendingAttachments;
     setPendingAttachments([]);
-    void runTurn(trimmed, attachmentIds);
+    void runTurn(trimmed, attachments);
   }
 
   async function handleFilesSelected(fileList: FileList | null) {
@@ -290,6 +315,30 @@ export function CopilotoChat({
           </p>
         )}
 
+        {messages.length === 0 && starters.length > 0 && (
+          <div className="space-y-2">
+            <p className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Ou comece por um ponto do seu perfil
+            </p>
+            <ul className="space-y-2">
+              {starters.map((titulo) => (
+                <li key={titulo}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInput(starterMessage(titulo));
+                      inputRef.current?.focus();
+                    }}
+                    className="min-h-11 w-full rounded-lg border border-border px-4 py-2.5 text-left font-sans text-sm leading-relaxed text-foreground outline-none transition-colors hover:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    {titulo}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* O histórico carregado chegava a onze telas no celular. As trocas
             anteriores ficam recolhidas; as últimas, e tudo o que for escrito
             agora, ficam à vista. */}
@@ -306,8 +355,8 @@ export function CopilotoChat({
         {messages.slice(olderCount).map((message, index) => renderMessage(message, olderCount + index))}
 
         {error && (
-          <p className="text-sm text-destructive">
-            Não foi possível obter resposta. Tente enviar novamente.
+          <p role="alert" className="text-sm text-destructive">
+            {error}
           </p>
         )}
 
@@ -360,6 +409,7 @@ export function CopilotoChat({
               }
             }}
             rows={isPanel ? 2 : 3}
+            maxLength={MAX_MESSAGE_LENGTH}
             placeholder="Escreva a sua mensagem"
             aria-label="Sua mensagem para o copiloto"
             className="block w-full resize-none bg-transparent px-3.5 pt-3 pb-1 font-sans text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground sm:text-sm"
@@ -393,6 +443,12 @@ export function CopilotoChat({
             </Button>
           </div>
         </div>
+        {input.length >= MAX_MESSAGE_LENGTH && (
+          <p className="font-sans text-xs text-warning">
+            Limite de {MAX_MESSAGE_LENGTH.toLocaleString("pt-BR")} caracteres por mensagem. Envie esta e continue na
+            próxima.
+          </p>
+        )}
         <p className="hidden font-sans text-xs text-muted-foreground sm:block">
           Enter envia. Shift + Enter quebra a linha.
         </p>

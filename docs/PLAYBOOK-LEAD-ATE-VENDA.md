@@ -12,7 +12,7 @@ decisão do Leo de 11/12/2026 (§3b).
 | Visita à LP | anúncio, rede | Meta (só quem aceita cookies) | — |
 | Conversa de qualificação | agente | `lp_leads` e Console | minutos |
 | Aviso do lead | sistema | e-mail (precisa da chave, ver HUMAN-CHECKLIST) e Console | na hora |
-| Primeira resposta | você | WhatsApp ou e-mail do lead | **até 2 horas úteis** |
+| Primeira resposta | você | e-mail do lead (é o único contato que ele deixa) | **até 2 horas úteis** |
 | Convite ao Executive Diagnostic | você | botão "Convidar" no Console | no mesmo contato |
 | Diagnóstico e Perfil Executivo | lead e agente | `/mentor` | até 7 dias |
 | Devolutiva e conversa comercial | você | reunião | até 3 dias após o perfil |
@@ -25,7 +25,7 @@ clique em "Aceitar" vem depois dela.
 
 ## 2. Primeira resposta ao lead (modelo)
 
-Qualificado, por WhatsApp (editar a abertura conforme o que ele escreveu na conversa):
+Qualificado, por e-mail (editar a abertura conforme o que ele escreveu na conversa; a conversa inteira está no cartão do lead, no Console):
 
 > Oi, [nome]. Aqui é o Leonardo, do T-Shaped Executive. Li a sua conversa: [uma frase
 > com o que ele disse sobre a próxima cadeira e a trava]. Faz sentido a gente seguir

@@ -55,8 +55,15 @@ export async function avisarLeoSobreQualificado(lead: LeadParaAviso): Promise<bo
         text: linhas.join("\n"),
       }),
     });
+    // Só o status e o desfecho: nenhum dado do lead vai para o log.
+    if (!resposta.ok) {
+      console.error(
+        JSON.stringify({ evento: "lp_aviso_falhou", status: resposta.status, desfecho: lead.desfecho })
+      );
+    }
     return resposta.ok;
-  } catch {
+  } catch (erro) {
+    console.error(JSON.stringify({ evento: "lp_aviso_falhou", status: null, erro: String(erro) }));
     return false;
   }
 }

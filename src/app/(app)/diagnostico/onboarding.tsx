@@ -21,7 +21,11 @@ export function DiagnosticOnboarding({
       <p className="mt-3 text-sm text-muted-foreground">
         {jaIdentificado
           ? "A conversa trata de assuntos sensíveis — remuneração, liderança, a sua relação com a empresa. Confira os seus dados e autorize o tratamento para seguir de onde parou."
-          : "São oito blocos de conversa sobre a sua trajetória. Comece se apresentando — é o que o seu mentor lê junto com o diagnóstico."}
+          : "São oito blocos de conversa por escrito com um agente de IA, sobre a sua trajetória. Alguns tocam em assuntos sensíveis: remuneração, liderança, a sua relação com a empresa. Comece se apresentando: é o que o seu mentor lê junto com o diagnóstico."}
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Os campos opcionais vão para a sua ficha, que o mentor lê junto com o diagnóstico. Deixe
+        em branco o que preferir.
       </p>
 
       <Card className="mt-8">

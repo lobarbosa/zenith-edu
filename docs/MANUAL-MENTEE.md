@@ -177,8 +177,9 @@ Seis etapas, uma por mês, cada uma com um copiloto próprio:
 <!-- FIGURA: jornada -->
 
 A linha do tempo no topo mostra as seis etapas, qual está liberada e onde
-você está. **Quem libera a próxima etapa é o mentor**, no encontro. Não há
-avanço automático por tempo nem por ter terminado os artefatos.
+você está. **Uma etapa se conclui quando o mentor valida todos os mapas dela**,
+e a seguinte se abre em seguida. Não há avanço por tempo, nem por você ter
+gerado os mapas: o que conta é a validação do mentor.
 
 Na Jornada você encontra:
 
@@ -205,6 +206,12 @@ dedicada.
 As suas mensagens ficam à direita, numa caixa; as respostas ficam à
 esquerda, com o nome do copiloto acima. Enter envia; Shift + Enter quebra a
 linha. Você pode ir escrevendo a próxima mensagem enquanto a resposta chega.
+Cada mensagem tem até 4.000 caracteres. Se o envio for recusado, a mensagem
+volta para o campo com o motivo escrito acima dele: nada se perde.
+
+Na primeira conversa, os três pontos de atenção do seu Perfil Executivo
+aparecem como botões. Clicar em um só preenche o campo com uma frase de
+partida; você edita e envia quando quiser.
 
 É a mesma conversa nos dois lugares — o mesmo histórico, o mesmo copiloto.
 

@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { CopilotoChat } from "@/app/(app)/copiloto/copiloto-chat";
 import { ConsentForm } from "@/components/consent-form";
 import { CONSENT_COLUMNS, hasConsent } from "@/lib/consent";
+import { conversationStarters } from "@/lib/chat-starters";
 
 type Message = { role: "user" | "assistant"; content: string; agentKey?: string };
 
@@ -30,6 +31,7 @@ export function CopilotoWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [consented, setConsented] = useState<boolean | null>(null);
+  const [starters, setStarters] = useState<string[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
 
@@ -43,7 +45,7 @@ export function CopilotoWidget() {
       const supabase = createClient();
       // O consentimento vem na mesma ida: RLS devolve só a linha da própria
       // pessoa. /api/chat recusa sem ele — o painel pede antes.
-      const [{ data }, { data: consentimento }] = await Promise.all([
+      const [{ data }, { data: consentimento }, { data: profile }] = await Promise.all([
         supabase
           .from("messages")
           .select("role, content, agent_key")
@@ -51,10 +53,19 @@ export function CopilotoWidget() {
           .order("created_at", { ascending: false })
           .limit(HISTORY_LIMIT),
         supabase.from("mentees").select(CONSENT_COLUMNS).maybeSingle(),
+        // Os gaps do perfil validado viram ponto de partida da primeira conversa.
+        supabase
+          .from("executive_profiles")
+          .select("perfil")
+          .eq("status", "validado")
+          .order("version", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
 
       if (cancelled) return;
       setConsented(hasConsent(consentimento));
+      setStarters(conversationStarters(profile?.perfil));
       setMessages(
         (data ?? [])
           .slice()
@@ -161,7 +172,7 @@ export function CopilotoWidget() {
               <ConsentForm idPrefix="widget" onDone={() => setConsented(true)} />
             </div>
           ) : (
-            <CopilotoChat initialMessages={messages} variant="panel" />
+            <CopilotoChat initialMessages={messages} variant="panel" starters={starters} />
           )}
         </div>
       )}

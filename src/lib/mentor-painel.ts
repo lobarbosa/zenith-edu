@@ -48,7 +48,12 @@ export type Painel = {
   canais: Canal[];
   etapas: Barra[];
   custo: { dias: CustoDia[]; hoje: CustoDia; tetoLpUsd: number };
+  // Blocos cuja leitura falhou. Um zero que vem de erro não é "nada pendente":
+  // a tela precisa dizer que não conseguiu ler.
+  falhas: BlocoDoPainel[];
 };
+
+export type BlocoDoPainel = "leads" | "fila de validação" | "sinais" | "captação" | "turma" | "custo";
 
 type LeadNaFila = { criado_em: string; desfecho: string };
 type Chamada = { criado_em: string; custo_usd: number | string | null };
@@ -61,6 +66,16 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
   const inicioDoCusto = `${diasDoCusto[0]}T00:00:00-03:00`;
   const inicioDoFunil = `${diasDoFunil[0]}T00:00:00-03:00`;
   const inicioDosCanais = `${diasAte(hoje, JANELA_CANAL_DIAS)[0]}T00:00:00-03:00`;
+
+  const falhas = new Set<BlocoDoPainel>();
+  async function ler<T extends { error: unknown }>(bloco: BlocoDoPainel, consulta: PromiseLike<T>): Promise<T> {
+    const resposta = await consulta;
+    if (resposta.error) {
+      falhas.add(bloco);
+      console.error(JSON.stringify({ evento: "painel_leitura_falhou", bloco, erro: String((resposta.error as { message?: unknown }).message ?? resposta.error) }));
+    }
+    return resposta;
+  }
 
   const [
     { data: mentees },
@@ -75,33 +90,48 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
     sinaisNaoLidos,
     chamadas,
   ] = await Promise.all([
-    admin.from("mentees").select("id, papel"),
-    admin.from("journey_state").select("mentee_id, etapa_atual"),
-    admin.from("lp_leads").select("desfecho, decisao, funil_status, origem").gte("criado_em", inicioDoFunil),
-    admin.from("lp_custo_dia").select("dia, custo_usd, conversas").gte("dia", diasDoFunil[0]),
+    ler("turma", admin.from("mentees").select("id, papel")),
+    ler("turma", admin.from("journey_state").select("mentee_id, etapa_atual")),
+    ler(
+      "captação",
+      admin.from("lp_leads").select("desfecho, decisao, funil_status, origem").gte("criado_em", inicioDoFunil)
+    ),
+    ler("captação", admin.from("lp_custo_dia").select("dia, custo_usd, conversas").gte("dia", diasDoFunil[0])),
     // Só a origem: a conversa em si não sai do banco para esta tela.
-    admin.from("lp_conversas").select("origem").gte("criado_em", inicioDosCanais),
+    ler("captação", admin.from("lp_conversas").select("origem").gte("criado_em", inicioDosCanais)),
     // As pendências usam a mesma definição das telas para onde levam: a fila
     // de leads do Console (sem `tratado_em`) e a fila de validação de /mentor.
-    admin
-      .from("lp_leads")
-      .select("criado_em, desfecho")
-      .in("desfecho", ["qualificado", "limitrofe"])
-      .is("tratado_em", null)
-      .order("criado_em", { ascending: true }),
+    ler(
+      "leads",
+      admin
+        .from("lp_leads")
+        .select("criado_em, desfecho")
+        .in("desfecho", ["qualificado", "limitrofe"])
+        .is("tratado_em", null)
+        .order("criado_em", { ascending: true })
+    ),
     // Convidado que ainda não tem conversa marcada: a venda parada depois da
     // decisão, que a fila de leads já não mostra.
-    admin
-      .from("lp_leads")
-      .select("id", { count: "exact", head: true })
-      .eq("decisao", "convidado")
-      .is("funil_status", null),
-    admin
-      .from("executive_profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "rascunho_agente"),
-    admin.from("artifacts").select("id", { count: "exact", head: true }).eq("status", "rascunho_agente"),
-    admin.from("mentor_flags").select("id", { count: "exact", head: true }).eq("lido", false),
+    ler(
+      "leads",
+      admin
+        .from("lp_leads")
+        .select("id", { count: "exact", head: true })
+        .eq("decisao", "convidado")
+        .is("funil_status", null)
+    ),
+    ler(
+      "fila de validação",
+      admin
+        .from("executive_profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "rascunho_agente")
+    ),
+    ler(
+      "fila de validação",
+      admin.from("artifacts").select("id", { count: "exact", head: true }).eq("status", "rascunho_agente")
+    ),
+    ler("sinais", admin.from("mentor_flags").select("id", { count: "exact", head: true }).eq("lido", false)),
     fetchAllRows<Chamada>((from, to) =>
       admin
         .from("agent_runs")
@@ -151,5 +181,6 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
         .map((j) => j.etapa_atual as string | null)
     ),
     custo: { dias, hoje: dias[dias.length - 1], tetoLpUsd: tetoDiarioUsd() },
+    falhas: [...falhas],
   };
 }

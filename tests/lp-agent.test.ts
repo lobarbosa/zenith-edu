@@ -11,6 +11,7 @@ import { validarRequisicao, atingiuLimiteDeTurnos, ehSessionId, LIMITES } from "
 import { dentroDoLimiteDeIp } from "@/lib/lp-agent/limites";
 import { LP_CONSENT_VERSION, LP_FULL_SYSTEM_PROMPT, LP_PRIVACY_NOTICE, LP_SYSTEM_PROMPT } from "@/lib/lp-agent/prompt";
 import { contatoPublico } from "@/lib/lp-agent/contato";
+import { ordenarLeads } from "@/lib/lp-agent/leads";
 import { landingRoute } from "@/lib/landing";
 
 const UUID = "3f1c2a9e-7b4d-4e8a-9c2f-1a2b3c4d5e6f";
@@ -58,7 +59,62 @@ test("qualificação: e-mail inválido não perde o desfecho nem o resto do bloc
   const r = lerTurnoDoModelo('<<QUAL>>{"desfecho":"qualificado","cargo":"CTO","email":"nao-e-email"}<</QUAL>>');
   assert.equal(r.qualificacao?.desfecho, "qualificado");
   assert.equal(r.qualificacao?.email, undefined);
+  assert.equal(r.qualificacao?.cargo, "CTO", "o resto do bloco fica");
   assert.deepEqual(r.camposInvalidos, ["email"]);
+});
+
+test("qualificação: campo inválido na ferramenta sai sozinho e fica registrado", () => {
+  const r = lerTurnoDoModelo("Obrigado pela conversa.", {
+    desfecho: "qualificado",
+    cargo: "Diretora de Engenharia",
+    trava: "Não sei qual é a próxima cadeira",
+    email: "ana@empresa",
+  });
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal(r.qualificacao?.cargo, "Diretora de Engenharia");
+  assert.equal(r.qualificacao?.trava, "Não sei qual é a próxima cadeira");
+  assert.equal(r.qualificacao?.email, undefined);
+  assert.deepEqual(r.camposInvalidos, ["email"]);
+});
+
+test("qualificação: texto acima do limite não derruba os outros campos", () => {
+  const r = lerTurnoDoModelo("Obrigado.", { desfecho: "qualificado", cargo: "CTO", trava: "x".repeat(501) });
+  assert.equal(r.qualificacao?.cargo, "CTO");
+  assert.equal(r.qualificacao?.trava, undefined);
+});
+
+test("qualificação: JSON quebrado com e-mail inválido mantém os campos legíveis", () => {
+  const r = lerTurnoDoModelo('Obrigado.\n<<QUAL>>{"desfecho":"qualificado","cargo":"CTO","email":"x@",<</QUAL>>');
+  assert.equal(r.recuperada, true);
+  assert.equal(r.qualificacao?.desfecho, "qualificado");
+  assert.equal(r.qualificacao?.cargo, "CTO");
+  assert.equal(r.qualificacao?.email, undefined);
+});
+
+test("qualificação: ferramenta sem desfecho não encerra nem acusa erro", () => {
+  const r = lerTurnoDoModelo("Qual é o seu cargo hoje?", { desfecho: "" });
+  assert.equal(r.qualificacao, null);
+  assert.equal(r.blocoInvalido, false);
+});
+
+test("validação: UTM longa é cortada, não recusa a mensagem", () => {
+  const r = validarRequisicao({
+    sessionId: UUID,
+    aceite: true,
+    mensagem: "oi",
+    origem: { first: { source: "linkedin", content: "c".repeat(400) }, last: null },
+  });
+  assert.equal(r.ok, true);
+  if (r.ok) {
+    assert.equal(r.dados.origem?.first?.source, "linkedin");
+    assert.equal(r.dados.origem?.first?.content?.length, 120);
+  }
+});
+
+test("validação: origem malformada vira sem origem e a conversa segue", () => {
+  const r = validarRequisicao({ sessionId: UUID, aceite: true, mensagem: "oi", origem: "meta" });
+  assert.equal(r.ok, true);
+  if (r.ok) assert.equal(r.dados.origem, null);
 });
 
 test("revisão manual: qualificado sem os campos mínimos vai para revisão", () => {
@@ -607,4 +663,26 @@ test("funil do lead: null limpa o status; status fora da lista e id inválido s�
   assert.equal(lerFunil({ leadId: LEAD, status: "perdido" }, () => true).ok, false);
   assert.equal(lerFunil({ leadId: LEAD, status: 1 }, () => true).ok, false);
   assert.equal(lerFunil({ leadId: "x", status: "fechado" }, () => false).ok, false);
+});
+
+test("leads: sem decisão vem primeiro, do mais antigo; depois a venda em aberto; encerrados por último", () => {
+  const lead = (criadoEm: string, tratadoEm: string | null, decisao: "convidado" | "nao_seguir" | null, funilStatus: "agendado" | "fechado" | null) =>
+    ({ criadoEm, tratadoEm, decisao, funilStatus });
+  const ordem = ordenarLeads([
+    lead("2026-12-20T10:00:00Z", null, null, null),
+    lead("2026-12-18T10:00:00Z", "2026-12-19T10:00:00Z", "nao_seguir", null),
+    lead("2026-12-10T10:00:00Z", "2026-12-11T10:00:00Z", "convidado", "agendado"),
+    lead("2026-12-19T10:00:00Z", null, null, null),
+    lead("2026-12-05T10:00:00Z", "2026-12-06T10:00:00Z", "convidado", "fechado"),
+  ]).map((l) => l.criadoEm.slice(8, 10));
+  assert.deepEqual(ordem, ["19", "20", "10", "18", "05"]);
+});
+
+test("leads: os 30 encerrados mais recentes cabem na tela, e ninguém sem decisão fica de fora", () => {
+  const dia = (n: number) => `2026-11-${String(n).padStart(2, "0")}T10:00:00Z`;
+  const semDecisao = Array.from({ length: 40 }, (_, i) => ({ criadoEm: dia((i % 28) + 1), tratadoEm: null, decisao: null, funilStatus: null }));
+  const encerrados = Array.from({ length: 40 }, (_, i) => ({ criadoEm: dia((i % 28) + 1), tratadoEm: dia(28), decisao: "nao_seguir" as const, funilStatus: null }));
+  const ordem = ordenarLeads([...encerrados, ...semDecisao]);
+  assert.equal(ordem.filter((l) => !l.tratadoEm).length, 40);
+  assert.equal(ordem.filter((l) => l.tratadoEm).length, 30);
 });

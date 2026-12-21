@@ -50,7 +50,7 @@ export function EtapaAtividadesList({ etapas }: { etapas: EtapaAtividades[] }) {
           <div className="pb-4 pl-9">
             {!item.liberada ? (
               <p className="text-sm text-muted-foreground">
-                Abre quando o mentor avançar sua jornada até aqui.
+                Abre quando a etapa anterior for concluída.
               </p>
             ) : (
               <ul className="space-y-3">
