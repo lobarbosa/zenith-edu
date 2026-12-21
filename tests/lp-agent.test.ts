@@ -686,3 +686,10 @@ test("leads: os 30 encerrados mais recentes cabem na tela, e ninguém sem decis�
   assert.equal(ordem.filter((l) => !l.tratadoEm).length, 40);
   assert.equal(ordem.filter((l) => l.tratadoEm).length, 30);
 });
+
+test("horário por mensagem: a conversa grava quando cada fala foi recebida e respondida, sem sair para o modelo", () => {
+  const rota = readFileSync(path.join(ROOT, "src/app/api/lp-agent/route.ts"), "utf8");
+  assert.ok(rota.includes('{ role: "user", content: mensagem, em: recebidaEm }'), "a fala do visitante leva o horário de recebimento");
+  assert.ok(rota.includes('{ role: "assistant", content: turno.texto, em: new Date().toISOString() }'), "a resposta leva o horário da resposta");
+  assert.ok(rota.includes("messages: mensagens.map((m) => ({ role: m.role, content: m.content }))"), "o modelo continua recebendo só role e content");
+});
