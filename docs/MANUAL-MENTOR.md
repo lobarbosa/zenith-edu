@@ -38,25 +38,35 @@ granulares — escopo mínimo deliberado para um programa com um consultor.
 
 ### `/mentor/painel` — Painel
 
-A visão de relance, em gráficos. Nenhum nome aparece aqui: só contagens. Cada bloco
-leva à tela onde o assunto é tratado.
+A primeira tela do dia. Responde a duas perguntas: há alguém esperando uma resposta
+sua, e a captação está viva? Nenhum nome aparece aqui: só contagens. Cada bloco leva à
+tela onde o assunto é tratado. No alto fica a hora da leitura; a página não se atualiza
+sozinha.
 
-- **Pendências** — quatro cartões: leads sem decisão, perfis em revisão, mapas
-  aguardando validação e sinais não lidos. Os números são os mesmos do contador de
-  leads do Console e da fila de validação; clicar no cartão abre o lugar certo.
-- **Captação** — o funil dos últimos 30 dias, das conversas com o agente da landing
-  page até o fechamento. Cada etapa conta quem chegou nela ou passou dela. De
-  **Agendados** em diante, vale o status que você marca em cada lead no Console.
-  Gasto e tráfego de mídia não ficam na plataforma: o atalho abre o Gerenciador de
-  Anúncios do Meta.
-- **Turma** — mentorados e prospects, quantos mentorados estão em cada etapa da
-  jornada, os diagnósticos por situação e a versão mais recente do perfil de cada
-  pessoa.
-- **Custo de IA** — o gasto de hoje do agente da landing page, com a barra do teto
-  diário, as conversas de hoje, o gasto de hoje da plataforma e o custo por dia dos
-  últimos 14 dias. O custo por pessoa continua no Console.
+- **O que espera você** — primeiro os leads sem decisão. Para o lead qualificado, o
+  cartão diz quando vence o prazo de 24 horas úteis que o agente prometeu ("vence hoje
+  às 14h00", "venceu ontem às 9h30"). Hora útil, aqui, é qualquer hora de segunda a
+  sexta no horário de Brasília: sábado e domingo não contam, feriado conta como dia
+  comum. Limítrofe não tem prazo prometido. O mesmo cartão avisa de convidado que ainda
+  não tem conversa agendada. Abaixo, a fila de validação (perfis e mapas juntos) e os
+  sinais não lidos; cartão zerado fica apagado e sem ação. Se o agente da landing page
+  passar de 80% do teto de gasto do dia, o aviso aparece aqui, porque no teto ele para
+  de atender.
+- **Captação** — as conversas de hoje, de ontem e dos últimos 7 dias, e um gráfico de
+  conversas por dia (14 dias). Dois dias sem conversa geram uma linha pedindo para
+  conferir a campanha. O funil vai das conversas ao fechamento e é desenhado só até a
+  última etapa em que há alguém; o resto vira uma frase ("Ninguém passou de Leads
+  registrados ainda"). Cada linha mostra de quantos da etapa anterior ela saiu, sem
+  percentual: com poucos leads, percentual engana. De **Agendados** em diante, vale o
+  status que você marca em cada lead no Console. Gasto e tráfego de mídia não ficam na
+  plataforma: o atalho abre o Gerenciador de Anúncios do Meta.
+- **Turma** — uma frase com mentorados e prospects, e as seis etapas da jornada lado a
+  lado com quantos mentorados há em cada uma.
+- **Custo de IA** — o gasto de hoje do agente da landing page contra o teto diário e o
+  gasto de hoje da plataforma. O custo por dia dos últimos 14 dias fica recolhido em
+  "Custo por dia". O custo por pessoa continua no Console.
 
-Os números são lidos a cada abertura da página. O dia é o de Brasília.
+O dia é sempre o de Brasília.
 
 ### `/mentor` — Meus mentorados
 

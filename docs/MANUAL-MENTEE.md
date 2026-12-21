@@ -196,8 +196,15 @@ Na Jornada você encontra:
 
 ## O copiloto
 
-O botão redondo no canto inferior direito, em qualquer tela. Clicou, abre
-um painel de conversa. Se preferir tela cheia, há uma página dedicada.
+O botão no canto inferior direito, em qualquer tela. Clicou, abre um painel
+de conversa; no celular, o painel ocupa a tela inteira. O botão some enquanto
+o painel está aberto, e o X no alto do painel (ou a tecla Esc) fecha. Se
+preferir tela cheia no computador, o ícone ao lado do X abre a página
+dedicada.
+
+As suas mensagens ficam à direita, numa caixa; as respostas ficam à
+esquerda, com o nome do copiloto acima. Enter envia; Shift + Enter quebra a
+linha. Você pode ir escrevendo a próxima mensagem enquanto a resposta chega.
 
 É a mesma conversa nos dois lugares — o mesmo histórico, o mesmo copiloto.
 
@@ -210,7 +217,7 @@ anterior", no topo, e abre com um clique.
 
 E isso é de propósito. Você escreve o que quer tratar e a plataforma
 decide qual copiloto responde, pelo assunto da mensagem e pela etapa em
-que você está. O nome de quem respondeu aparece discretamente ao pé da
+que você está. O nome de quem respondeu aparece em letra pequena, acima da
 resposta.
 
 **Se você perguntar sobre uma etapa que ainda não foi liberada**, quem

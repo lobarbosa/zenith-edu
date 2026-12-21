@@ -7,21 +7,30 @@ type Props = {
   nota?: React.ReactNode;
   href?: string;
   acao?: string;
+  // Sem nada a tratar: o cartão continua no lugar, mas não chama o olho nem
+  // oferece ação.
+  apagado?: boolean;
 };
 
 const BASE = "flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-5";
 
 // Um número com o seu rótulo. Com `href`, o cartão inteiro leva à tela onde
 // aquele número é tratado.
-export function PainelTile({ rotulo, valor, nota, href, acao }: Props) {
+export function PainelTile({ rotulo, valor, nota, href, acao, apagado = false }: Props) {
   const conteudo = (
     <>
-      <span className="font-sans text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+      <span className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         {rotulo}
       </span>
-      <span className="font-sans text-3xl font-normal tabular-nums text-foreground">{valor}</span>
+      <span
+        className={`font-sans text-3xl font-normal tabular-nums ${
+          apagado ? "text-muted-foreground/60" : "text-foreground"
+        }`}
+      >
+        {valor}
+      </span>
       {nota && <span className="font-sans text-xs text-muted-foreground">{nota}</span>}
-      {href && acao && (
+      {href && acao && !apagado && (
         <span className="mt-auto inline-flex items-center gap-1 pt-1 font-sans text-xs font-medium text-primary">
           {acao}
           <IconArrowRight className="size-3.5" />
@@ -30,7 +39,7 @@ export function PainelTile({ rotulo, valor, nota, href, acao }: Props) {
     </>
   );
 
-  if (!href) return <div className={BASE}>{conteudo}</div>;
+  if (!href || apagado) return <div className={BASE}>{conteudo}</div>;
 
   return (
     <Link

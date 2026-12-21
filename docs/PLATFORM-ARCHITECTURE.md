@@ -413,7 +413,7 @@ exceção está nomeada em `tests/locked-rules.test.ts`. O que as protege no lug
 | `/copiloto` | Conversa com o copiloto em tela cheia | só mentorado |
 
 O **copiloto flutuante** (`CopilotoWidget`) acompanha o mentorado em
-qualquer tela: botão de 52px no canto inferior direito, painel de 380px.
+qualquer tela: botão de 52px no canto inferior direito, painel de 420px (tela inteira no celular).
 É o caminho curto; `/copiloto` é a mesma conversa em tela cheia, com o
 mesmo componente e o mesmo código de streaming. Ele não monta para
 prospect.
@@ -422,7 +422,7 @@ prospect.
 
 | Rota | O que é |
 | --- | --- |
-| `/mentor/painel` | Painel em gráficos: pendências, funil de captação, turma e custo de IA por dia. Só contagens |
+| `/mentor/painel` | Primeira tela do mentor: leads sem decisão com o prazo de resposta, fila de validação e sinais; ritmo e funil da captação; turma por etapa; custo de IA. Só contagens |
 | `/mentor` | Roster de pessoas e fila de validação |
 | `/mentor/[menteeId]` | Ficha completa: abas de perfil, diagnóstico, artefatos e notas, com coluna de operação |
 | `/mentor/console` | Visão de turma: sinais, pulso, custo, alertas |

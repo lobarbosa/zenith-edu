@@ -37,21 +37,6 @@ export function rotuloDoDia(dia: string): string {
   return `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
 }
 
-// A linha de maior versão de cada chave: o que vale de um perfil ou de um mapa
-// é a versão mais recente, não a soma das versões.
-export function versaoMaisRecente<T>(
-  linhas: T[],
-  chave: (linha: T) => string,
-  versao: (linha: T) => number
-): T[] {
-  const atual = new Map<string, T>();
-  for (const linha of linhas) {
-    const anterior = atual.get(chave(linha));
-    if (!anterior || versao(linha) > versao(anterior)) atual.set(chave(linha), linha);
-  }
-  return [...atual.values()];
-}
-
 export type LeadDoFunil = {
   desfecho: string | null;
   decisao: string | null;
@@ -83,13 +68,6 @@ export function mentoradosPorEtapa(etapas: (string | null)[]): Barra[] {
   }));
 }
 
-export function contar(valores: (string | null)[], rotulos: Record<string, string>): Barra[] {
-  return Object.entries(rotulos).map(([chave, rotulo]) => ({
-    rotulo,
-    valor: valores.filter((v) => v === chave).length,
-  }));
-}
-
 type CustoLp = { dia: string; custo_usd: number | string | null; conversas: number | null };
 type Chamada = { criado_em: string; custo_usd: number | string | null };
 
@@ -109,6 +87,104 @@ export function custoPorDia(dias: string[], lp: CustoLp[], chamadas: Chamada[]):
     plataformaUsd: plataforma.get(dia) ?? 0,
     conversasLp: Number(lpPorDia.get(dia)?.conversas) || 0,
   }));
+}
+
+// O funil só é desenhado até a última etapa com alguém. O resto vira uma frase:
+// seis linhas de zero não informam nada e escondem onde a fila parou.
+export function funilVisivel(funil: Barra[]): { etapas: Barra[]; parouEm: string | null } {
+  let ultima = -1;
+  funil.forEach((etapa, i) => {
+    if (etapa.valor > 0) ultima = i;
+  });
+  if (ultima === -1) return { etapas: [], parouEm: null };
+  return {
+    etapas: funil.slice(0, ultima + 1),
+    parouEm: ultima < funil.length - 1 ? funil[ultima].rotulo : null,
+  };
+}
+
+export type Ritmo = {
+  hoje: number;
+  ontem: number;
+  seteDias: number;
+  // Dia mais recente e dia mais antigo com conversa, dentro da janela lida.
+  ultimoDia: string | null;
+  primeiroDia: string | null;
+};
+
+// O pulso da captação: quantas conversas o agente da LP teve hoje, ontem e na
+// semana, e quando foi a última. `dias` termina em hoje.
+export function ritmoDeConversas(dias: string[], lp: CustoLp[]): Ritmo {
+  const porDia = new Map(lp.map((l) => [l.dia, Number(l.conversas) || 0]));
+  const de = (dia: string | undefined) => (dia ? (porDia.get(dia) ?? 0) : 0);
+  const comConversa = dias.filter((dia) => de(dia) > 0);
+  return {
+    hoje: de(dias[dias.length - 1]),
+    ontem: de(dias[dias.length - 2]),
+    seteDias: dias.slice(-7).reduce((soma, dia) => soma + de(dia), 0),
+    ultimoDia: comConversa[comConversa.length - 1] ?? null,
+    primeiroDia: comConversa[0] ?? null,
+  };
+}
+
+const HORA_MS = 3_600_000;
+const DIA_MS = 24 * HORA_MS;
+// Brasília não tem horário de verão desde 2019: UTC-3 o ano inteiro.
+const BRASILIA_MS = 3 * HORA_MS;
+
+// O agente da LP diz ao lead qualificado que a mentoria responde em até 24
+// horas úteis. Aqui, hora útil é qualquer hora de segunda a sexta, no horário
+// de Brasília: sábado e domingo não contam, e feriado conta como dia comum.
+export const PRAZO_RESPOSTA_HORAS = 24;
+
+export function prazoDeResposta(criadoEm: Date | string, horas = PRAZO_RESPOSTA_HORAS): Date {
+  // O relógio de Brasília escrito nos campos UTC, para ler dia da semana e
+  // meia-noite sem depender do fuso do servidor.
+  let cursor = new Date(criadoEm).getTime() - BRASILIA_MS;
+  let restante = horas * HORA_MS;
+  for (;;) {
+    const d = new Date(cursor);
+    const meiaNoite = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    const diaDaSemana = d.getUTCDay();
+    if (diaDaSemana === 6 || diaDaSemana === 0) {
+      cursor = meiaNoite + (diaDaSemana === 6 ? 2 : 1) * DIA_MS;
+      continue;
+    }
+    const sabado = meiaNoite + (6 - diaDaSemana) * DIA_MS;
+    if (restante <= sabado - cursor) return new Date(cursor + restante + BRASILIA_MS);
+    restante -= sabado - cursor;
+    cursor = sabado + 2 * DIA_MS;
+  }
+}
+
+export function horaEmSaoPaulo(instante: Date | string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: FUSO,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .format(new Date(instante))
+    .replace(":", "h");
+}
+
+// "hoje", "ontem", "amanhã" ou "em 18/12": o dia de `instante` visto de `agora`.
+export function diaRelativo(dia: string, hoje: string): string {
+  const distancia = Math.round(
+    (new Date(`${dia}T12:00:00Z`).getTime() - new Date(`${hoje}T12:00:00Z`).getTime()) / DIA_MS
+  );
+  if (distancia === 0) return "hoje";
+  if (distancia === -1) return "ontem";
+  if (distancia === 1) return "amanhã";
+  return `em ${rotuloDoDia(dia)}`;
+}
+
+// O prazo em hora de relógio, não em horas corridas: "vence hoje às 14h32" não
+// pede conta de quem lê.
+export function rotuloDoPrazo(prazo: Date | string, agora: Date | string) {
+  const vencido = new Date(agora).getTime() > new Date(prazo).getTime();
+  const quando = `${diaRelativo(diaEmSaoPaulo(prazo), diaEmSaoPaulo(agora))} às ${horaEmSaoPaulo(prazo)}`;
+  return { vencido, texto: `${vencido ? "venceu" : "vence"} ${quando}` };
 }
 
 // Largura ou altura de uma barra, de 0 a 100. Valor acima de zero nunca some:

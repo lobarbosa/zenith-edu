@@ -3,6 +3,8 @@
 import { CollapsibleSection } from "@/components/collapsible-section";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { IconArrowUp, IconPaperclip } from "@/components/icons";
+import { blocosDaMensagem, type Trecho } from "@/lib/chat-format";
 import { CHAT_META_MARKER } from "@/lib/agents/chat-meta";
 import { AGENT_LABELS } from "@/lib/agents/agent-labels";
 import { ALLOWED_MIME_TYPES, ALLOWED_MIME_LABEL, MAX_FILES_PER_MESSAGE } from "@/lib/attachments/limits";
@@ -48,6 +50,61 @@ async function streamReply(
   }
 }
 
+function Trechos({ trechos }: { trechos: Trecho[] }) {
+  return trechos.map((trecho, i) =>
+    trecho.forte ? (
+      <strong key={i} className="font-semibold text-foreground">
+        {trecho.texto}
+      </strong>
+    ) : (
+      trecho.texto
+    )
+  );
+}
+
+// A resposta em parágrafos e listas, como o agente a escreveu, em vez de um
+// bloco único com a marcação à mostra.
+function AgentText({ content, compact }: { content: string; compact: boolean }) {
+  return (
+    <div className={`space-y-3 text-foreground ${compact ? "text-[15px] leading-7" : "text-base leading-7"}`}>
+      {blocosDaMensagem(content).map((bloco, i) =>
+        bloco.tipo === "paragrafo" ? (
+          <p key={i} className="whitespace-pre-wrap">
+            <Trechos trechos={bloco.trechos} />
+          </p>
+        ) : (
+          <ul key={i} className="space-y-2">
+            {bloco.itens.map((item, j) => (
+              <li key={j} className="flex gap-2.5">
+                <span className="flex-none font-sans text-sm leading-7 tabular-nums text-primary">{item.marca}</span>
+                <span className="min-w-0">
+                  <Trechos trechos={item.trechos} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+    </div>
+  );
+}
+
+function Typing() {
+  return (
+    <p role="status" className="flex items-center gap-2 font-sans text-sm text-muted-foreground">
+      <span className="flex gap-1" aria-hidden="true">
+        <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
+        <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse [animation-delay:200ms]" />
+        <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse [animation-delay:400ms]" />
+      </span>
+      Escrevendo
+    </p>
+  );
+}
+
+// Altura máxima do campo antes de ele passar a rolar por dentro.
+const INPUT_MAX_HEIGHT = 160;
+
 // "page" é a tela /copiloto; "panel" é o mesmo chat dentro do widget
 // flutuante (SPEC visual: o copiloto acompanha o mentorado em qualquer
 // tela). Só o enquadramento muda — streaming, anexos e erro são um código
@@ -72,29 +129,48 @@ export function CopilotoChat({
   const [attachError, setAttachError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
 
+  // O campo cresce com o texto, até um limite: uma linha só escondia o que a
+  // pessoa estava escrevendo.
+  useEffect(() => {
+    const campo = inputRef.current;
+    if (!campo) return;
+    campo.style.height = "auto";
+    campo.style.height = `${Math.min(campo.scrollHeight, INPUT_MAX_HEIGHT)}px`;
+  }, [input]);
+
   // Fixado no carregamento: o que entra na conversa depois nunca é recolhido.
   const olderCount = Math.max(0, initialMessages.length - RECENT_VISIBLE);
 
   function renderMessage(message: Message, index: number) {
+    if (message.role === "user") {
+      return (
+        <div key={index} className="flex flex-col items-end gap-1.5">
+          <p className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">Você</p>
+          <p
+            className={`max-w-[88%] whitespace-pre-wrap rounded-lg bg-secondary px-4 py-2.5 font-sans leading-relaxed text-secondary-foreground ${
+              isPanel ? "text-sm" : "text-base"
+            }`}
+          >
+            {message.content}
+          </p>
+        </div>
+      );
+    }
+
+    const waiting = !message.content && isStreaming && index === messages.length - 1;
     return (
-      <div key={index} className="space-y-1">
-        <p className="font-sans text-xs font-bold uppercase tracking-wide text-muted-foreground">
-          {message.role === "user"
-            ? "Você"
-            : (message.agentKey && AGENT_LABELS[message.agentKey]) || "Copiloto"}
+      <div key={index} className="space-y-2">
+        <p className="flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-widest text-primary">
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+          {(message.agentKey && AGENT_LABELS[message.agentKey]) || "Copiloto"}
         </p>
-        <p
-          className={`whitespace-pre-wrap leading-relaxed text-foreground ${
-            isPanel ? "text-sm" : "text-base"
-          }`}
-        >
-          {message.content || (isStreaming && index === messages.length - 1 ? "..." : "")}
-        </p>
+        {waiting ? <Typing /> : <AgentText content={message.content} compact={isPanel} />}
       </div>
     );
   }
@@ -198,9 +274,16 @@ export function CopilotoChat({
         </header>
       )}
 
-      <div className={isPanel ? "min-h-0 flex-1 space-y-5 overflow-y-auto py-4" : "flex-1 space-y-8 pb-8"}>
+      <div
+        role="log"
+        aria-label="Conversa com o copiloto"
+        aria-busy={isStreaming}
+        className={
+          isPanel ? "min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain py-5" : "flex-1 space-y-10 pb-8"
+        }
+      >
         {messages.length === 0 && (
-          <p className="text-sm text-muted-foreground">
+          <p className={`leading-relaxed text-muted-foreground ${isPanel ? "text-[15px]" : "text-base"}`}>
             Traga uma situação concreta — a próxima cadeira que você mira, uma competência que
             precisa demonstrar, um trade-off que está avaliando. O copiloto parte do seu Perfil
             Executivo.
@@ -213,7 +296,7 @@ export function CopilotoChat({
         {olderCount > 0 && (
           <div className="border-y border-border">
             <CollapsibleSection title="Conversa anterior" meta={`${olderCount} mensagens`}>
-              <div className={isPanel ? "space-y-5" : "space-y-8"}>
+              <div className={isPanel ? "space-y-7" : "space-y-10"}>
                 {messages.slice(0, olderCount).map((message, index) => renderMessage(message, index))}
               </div>
             </CollapsibleSection>
@@ -238,7 +321,7 @@ export function CopilotoChat({
         }}
         className={
           isPanel
-            ? "flex-none space-y-2 border-t border-border bg-card py-3"
+            ? "flex-none space-y-2 border-t border-border bg-card pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             : "sticky bottom-0 space-y-3 border-t border-border bg-background py-6"
         }
       >
@@ -247,7 +330,7 @@ export function CopilotoChat({
             {pendingAttachments.map((attachment) => (
               <li
                 key={attachment.id}
-                className="flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-foreground"
+                className="flex items-center gap-2 rounded-full border border-border px-3 py-1 font-sans text-xs text-foreground"
               >
                 {attachment.nomeArquivo}
                 <button
@@ -265,21 +348,21 @@ export function CopilotoChat({
 
         {attachError && <p className="text-xs text-destructive">{attachError}</p>}
 
-        <div className="flex items-end gap-3">
+        <div className="rounded-lg border border-input bg-background transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
           <textarea
+            ref={inputRef}
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 submitMessage();
               }
             }}
-            disabled={isStreaming}
-            rows={isPanel ? 1 : 2}
-            placeholder="Escreva aqui..."
+            rows={isPanel ? 2 : 3}
+            placeholder="Escreva a sua mensagem"
             aria-label="Sua mensagem para o copiloto"
-            className="flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50"
+            className="block w-full resize-none bg-transparent px-3.5 pt-3 pb-1 font-sans text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground sm:text-sm"
           />
           <input
             ref={fileInputRef}
@@ -292,19 +375,27 @@ export function CopilotoChat({
             }}
             className="hidden"
           />
-          <Button
-            type="button"
-            variant="outline"
-            size={isPanel ? "sm" : "default"}
-            disabled={isStreaming || isUploading || pendingAttachments.length >= MAX_FILES_PER_MESSAGE}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            {isUploading ? "Enviando..." : "Anexar"}
-          </Button>
-          <Button type="submit" size={isPanel ? "sm" : "default"} disabled={isStreaming || !input.trim()}>
-            Enviar
-          </Button>
+          <div className="flex items-center justify-between gap-2 px-2 pb-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              disabled={isStreaming || isUploading || pendingAttachments.length >= MAX_FILES_PER_MESSAGE}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <IconPaperclip className="size-4" />
+              {isUploading ? "Enviando..." : "Anexar"}
+            </Button>
+            <Button type="submit" size="sm" disabled={isStreaming || !input.trim()}>
+              {isStreaming ? "Aguarde" : "Enviar"}
+              <IconArrowUp className="size-4" />
+            </Button>
+          </div>
         </div>
+        <p className="hidden font-sans text-xs text-muted-foreground sm:block">
+          Enter envia. Shift + Enter quebra a linha.
+        </p>
       </form>
     </div>
   );

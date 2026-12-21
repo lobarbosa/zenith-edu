@@ -1,15 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  contar,
   custoPorDia,
   diaEmSaoPaulo,
   diasAte,
+  diaRelativo,
   funilDeLeads,
+  funilVisivel,
   mentoradosPorEtapa,
+  prazoDeResposta,
   proporcao,
+  ritmoDeConversas,
+  rotuloDoPrazo,
   rotuloDoDia,
-  versaoMaisRecente,
 } from "@/lib/painel-view";
 
 test("painel: o dia é o de Brasília, não o UTC", () => {
@@ -21,16 +24,6 @@ test("painel: janela de dias termina em hoje e atravessa o mês", () => {
   assert.deepEqual(diasAte("2026-12-02", 4), ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02"]);
   assert.equal(diasAte("2026-12-21", 14).length, 14);
   assert.equal(rotuloDoDia("2026-12-02"), "02/12");
-});
-
-test("painel: vale a versão mais recente de cada chave", () => {
-  const perfis = [
-    { mentee: "a", status: "rejeitado", version: 1 },
-    { mentee: "a", status: "validado", version: 2 },
-    { mentee: "b", status: "rascunho_agente", version: 1 },
-  ];
-  const atuais = versaoMaisRecente(perfis, (p) => p.mentee, (p) => p.version);
-  assert.deepEqual(atuais.map((p) => p.status).sort(), ["rascunho_agente", "validado"]);
 });
 
 test("painel: cada etapa do funil conta quem chegou nela ou passou dela", () => {
@@ -60,17 +53,6 @@ test("painel: etapas saem na ordem do programa, com as vazias", () => {
   );
 });
 
-test("painel: contagem por situação ignora o que não tem rótulo", () => {
-  const barras = contar(["concluida", "concluida", "em_andamento", "abandonada", null], {
-    concluida: "Concluídos",
-    em_andamento: "Em andamento",
-  });
-  assert.deepEqual(barras, [
-    { rotulo: "Concluídos", valor: 2 },
-    { rotulo: "Em andamento", valor: 1 },
-  ]);
-});
-
 test("painel: custo por dia junta LP e plataforma no dia de Brasília", () => {
   const dias = diasAte("2026-12-21", 3);
   const custo = custoPorDia(
@@ -98,4 +80,51 @@ test("painel: barra proporcional, e valor pequeno não some", () => {
   assert.equal(proporcao(210, 420), 50);
   assert.equal(proporcao(1, 420), 1);
   assert.equal(proporcao(1, 420, 0), 0.2);
+});
+
+test("painel: o funil é desenhado até a última etapa com alguém", () => {
+  const funil = funilDeLeads(11, [{ desfecho: "limitrofe", decisao: null, funil_status: null }]);
+  const visivel = funilVisivel(funil);
+  assert.deepEqual(visivel.etapas.map((e) => e.rotulo), ["Conversas na landing page", "Leads registrados"]);
+  assert.equal(visivel.parouEm, "Leads registrados");
+
+  assert.deepEqual(funilVisivel(funilDeLeads(0, [])), { etapas: [], parouEm: null });
+
+  const completo = funilVisivel(
+    funilDeLeads(5, [{ desfecho: "qualificado", decisao: "convidado", funil_status: "fechado" }])
+  );
+  assert.equal(completo.etapas.length, 8);
+  assert.equal(completo.parouEm, null);
+});
+
+test("painel: ritmo de conversas lê hoje, ontem, a semana e o último dia", () => {
+  const dias = ["2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"];
+  const ritmo = ritmoDeConversas(dias, [
+    { dia: "2026-12-13", custo_usd: "0.4", conversas: 2 },
+    { dia: "2026-12-19", custo_usd: "1.2", conversas: 8 },
+    { dia: "2026-12-20", custo_usd: "0.9", conversas: 3 },
+  ]);
+  assert.deepEqual(ritmo, { hoje: 0, ontem: 3, seteDias: 11, ultimoDia: "2026-12-20", primeiroDia: "2026-12-13" });
+  assert.deepEqual(ritmoDeConversas(dias, []), { hoje: 0, ontem: 0, seteDias: 0, ultimoDia: null, primeiroDia: null });
+});
+
+test("painel: prazo de 24 horas úteis pula sábado e domingo, no horário de Brasília", () => {
+  // Terça, 09h30 de Brasília: vence na quarta, à mesma hora.
+  assert.equal(prazoDeResposta("2026-12-15T12:30:00Z").toISOString(), "2026-12-16T12:30:00.000Z");
+  // Sexta, 14h00: dez horas na sexta, catorze na segunda.
+  assert.equal(prazoDeResposta("2026-12-18T17:00:00Z").toISOString(), "2026-12-21T17:00:00.000Z");
+  // Sábado e domingo: o relógio começa na segunda, 00h00, e fecha na terça, 00h00.
+  assert.equal(prazoDeResposta("2026-12-19T13:00:00Z").toISOString(), "2026-12-22T03:00:00.000Z");
+  assert.equal(prazoDeResposta("2026-12-20T23:00:00Z").toISOString(), "2026-12-22T03:00:00.000Z");
+  // Sexta, 23h30 de Brasília (já sábado em UTC): meia hora na sexta, o resto na segunda.
+  assert.equal(prazoDeResposta("2026-12-19T02:30:00Z").toISOString(), "2026-12-22T02:30:00.000Z");
+});
+
+test("painel: o prazo é dito em dia e hora de relógio", () => {
+  const prazo = "2026-12-21T17:00:00Z";
+  assert.deepEqual(rotuloDoPrazo(prazo, "2026-12-21T10:00:00Z"), { vencido: false, texto: "vence hoje às 14h00" });
+  assert.deepEqual(rotuloDoPrazo(prazo, "2026-12-20T15:00:00Z"), { vencido: false, texto: "vence amanhã às 14h00" });
+  assert.deepEqual(rotuloDoPrazo(prazo, "2026-12-22T12:00:00Z"), { vencido: true, texto: "venceu ontem às 14h00" });
+  assert.deepEqual(rotuloDoPrazo(prazo, "2026-12-26T12:00:00Z"), { vencido: true, texto: "venceu em 21/12 às 14h00" });
+  assert.equal(diaRelativo("2026-12-01", "2026-11-30"), "amanhã");
 });

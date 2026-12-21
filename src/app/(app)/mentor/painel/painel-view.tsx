@@ -1,200 +1,311 @@
 import Link from "next/link";
 import { JANELA_CUSTO_DIAS, JANELA_FUNIL_DIAS, type Painel } from "@/lib/mentor-painel";
-import { custoBarra, formatUsd } from "@/lib/cost-view";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarList } from "@/components/painel/bar-list";
-import { DayBars } from "@/components/painel/day-bars";
+import { custoBarra } from "@/lib/cost-view";
+import { funilVisivel, horaEmSaoPaulo, rotuloDoDia, rotuloDoPrazo } from "@/lib/painel-view";
+import { CollapsibleSection } from "@/components/collapsible-section";
+import { IconArrowRight } from "@/components/icons";
+import { DayColumns } from "@/components/painel/day-columns";
+import { FunnelSteps } from "@/components/painel/funnel-steps";
 import { PainelTile } from "@/components/painel/painel-tile";
+import { StageStrip } from "@/components/painel/stage-strip";
 
 const ADS_MANAGER = "https://adsmanager.facebook.com/adsmanager/manage/campaigns";
+const ATALHO = "inline-flex min-h-11 items-center font-sans text-sm font-medium text-primary hover:underline";
+// A partir daqui o gasto do agente da LP vira pendência: no teto ele para de
+// atender, e o anúncio continua rodando.
+const ALERTA_DO_TETO = 0.8;
 
-// formatUsd mostra quatro casas abaixo de US$ 1; no zero isso só faz ruído.
-const usd = (valor: number) => (valor === 0 ? "US$ 0.00" : formatUsd(valor));
+const usd = (valor: number) => `US$ ${valor.toFixed(2)}`;
+const plural = (n: number, um: string, varios: string) => `${n.toLocaleString("pt-BR")} ${n === 1 ? um : varios}`;
 
-function Secao({
-  id,
-  titulo,
-  descricao,
-  children,
-}: {
-  id: string;
-  titulo: string;
-  descricao: string;
-  children: React.ReactNode;
-}) {
+function Secao({ id, titulo, children }: { id: string; titulo: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6 space-y-4">
-      <div>
-        <h2 className="font-serif text-xl font-normal text-foreground">{titulo}</h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{descricao}</p>
-      </div>
+    <section id={id} aria-labelledby={`${id}-titulo`} className="scroll-mt-6 space-y-4">
+      <h2 id={`${id}-titulo`} className="font-serif text-xl font-normal text-foreground">
+        {titulo}
+      </h2>
       {children}
     </section>
   );
 }
 
-function Atalho({ href, children }: { href: string; children: React.ReactNode }) {
+function Quadro({
+  titulo,
+  descricao,
+  children,
+}: {
+  titulo: string;
+  descricao?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <Link href={href} className="font-sans text-sm font-medium text-primary hover:underline">
-      {children}
+    <div className="rounded-lg border border-border bg-card p-5 sm:p-6">
+      <h3 className="font-sans text-sm font-semibold text-foreground">{titulo}</h3>
+      {descricao && <p className="mt-1 font-sans text-xs leading-relaxed text-muted-foreground">{descricao}</p>}
+      <div className="mt-5">{children}</div>
+    </div>
+  );
+}
+
+function LeadsCard({ leads, geradoEm }: Pick<Painel, "leads" | "geradoEm">) {
+  const semDecisao = leads.qualificados + leads.limitrofes;
+  const prazo = leads.prazoMaisAntigo ? rotuloDoPrazo(leads.prazoMaisAntigo, geradoEm) : null;
+
+  if (semDecisao === 0 && leads.convidadosSemAgenda === 0) {
+    return (
+      <p className="rounded-lg border border-border bg-card p-5 font-sans text-sm text-muted-foreground">
+        Nenhum lead espera a sua decisão.
+      </p>
+    );
+  }
+
+  return (
+    <Link
+      href="/mentor/console#leads"
+      className={`flex flex-col gap-3 rounded-lg border bg-card p-5 outline-none transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring/50 sm:p-6 ${
+        leads.qualificados > 0 ? "border-primary" : "border-border"
+      }`}
+    >
+      <span className="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        Leads sem decisão
+      </span>
+      <span
+        className={`font-sans text-5xl font-normal leading-none tabular-nums ${
+          semDecisao > 0 ? "text-foreground" : "text-muted-foreground/60"
+        }`}
+      >
+        {semDecisao}
+      </span>
+      <span className="space-y-1 text-base leading-relaxed text-foreground">
+        {leads.qualificados > 0 && prazo && (
+          <span className="block">
+            {plural(leads.qualificados, "qualificado", "qualificados")}. O prazo de 24 horas úteis
+            {leads.qualificados > 1 ? " do mais antigo" : ""}{" "}
+            <span className={prazo.vencido ? "text-bad" : "text-primary"}>{prazo.texto}</span>.
+          </span>
+        )}
+        {leads.limitrofes > 0 && (
+          <span className="block">
+            {plural(leads.limitrofes, "limítrofe", "limítrofes")} para revisar, sem prazo prometido.
+          </span>
+        )}
+        {leads.convidadosSemAgenda > 0 && (
+          <span className="block">
+            {plural(leads.convidadosSemAgenda, "convidado", "convidados")} ainda sem conversa agendada.
+          </span>
+        )}
+      </span>
+      <span className="inline-flex items-center gap-1 pt-1 font-sans text-sm font-medium text-primary">
+        {semDecisao > 0 ? "Decidir no Console" : "Abrir os leads no Console"}
+        <IconArrowRight className="size-4" />
+      </span>
     </Link>
   );
 }
 
 export function PainelView({ painel }: { painel: Painel }) {
-  const { pendencias, pessoas, custo } = painel;
-  const totalPendencias = pendencias.leads + pendencias.perfis + pendencias.mapas + pendencias.sinais;
-  const [conversas, leads, qualificados] = painel.funil.map((etapa) => etapa.valor);
+  const { leads, pendencias, pessoas, conversas, custo } = painel;
+  const validacao = pendencias.perfis + pendencias.mapas;
+  const usoDoTeto = custo.tetoLpUsd > 0 ? custo.hoje.agenteLpUsd / custo.tetoLpUsd : 0;
+  const tetoPerto = usoDoTeto >= ALERTA_DO_TETO;
+  const nadaPendente =
+    leads.qualificados + leads.limitrofes + leads.convidadosSemAgenda + validacao + pendencias.sinais === 0 &&
+    !tetoPerto;
+
+  const funil = funilVisivel(painel.funil);
+  const filaDeLeads = leads.qualificados + leads.limitrofes;
+  const dependeDoMentor =
+    filaDeLeads > 0 && (funil.parouEm === "Leads registrados" || funil.parouEm === "Qualificados");
+  const semConversaRecente = conversas.hoje === 0 && conversas.ontem === 0;
+
+  const emEtapas = painel.etapas.filter((etapa) => etapa.valor > 0);
+  const custoDoPeriodo = custo.dias.reduce((soma, d) => soma + d.agenteLpUsd + d.plataformaUsd, 0);
 
   return (
     <main className="shell space-y-12 px-6 py-10">
       <div>
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Mentor</p>
         <h1 className="font-serif text-3xl font-normal leading-tight text-foreground">Painel</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {totalPendencias === 0
-            ? "Nada espera uma ação sua agora."
-            : `${totalPendencias} ${totalPendencias === 1 ? "item espera" : "itens esperam"} uma ação sua.`}{" "}
-          Nos últimos {JANELA_FUNIL_DIAS} dias, {conversas.toLocaleString("pt-BR")}{" "}
-          {conversas === 1 ? "conversa" : "conversas"} na landing page{" "}
-          {conversas === 1 ? "virou" : "viraram"} {leads.toLocaleString("pt-BR")}{" "}
-          {leads === 1 ? "lead" : "leads"}, {qualificados.toLocaleString("pt-BR")}{" "}
-          {qualificados === 1 ? "qualificado" : "qualificados"}.
+        <p className="mt-2 font-sans text-xs text-muted-foreground">
+          Leitura das {horaEmSaoPaulo(painel.geradoEm)}, horário de Brasília. Recarregue a página para atualizar.
         </p>
       </div>
 
-      <Secao
-        id="pendencias"
-        titulo="Pendências"
-        descricao="O que espera uma ação sua neste momento. Cada cartão abre a tela onde a ação acontece."
-      >
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <PainelTile rotulo="Leads sem decisão" valor={pendencias.leads} href="/mentor/console#leads" acao="Decidir no Console" />
-          <PainelTile rotulo="Perfis em revisão" valor={pendencias.perfis} href="/mentor#validacao" acao="Revisar perfis" />
-          <PainelTile rotulo="Mapas aguardando validação" valor={pendencias.mapas} href="/mentor#validacao" acao="Validar mapas" />
-          <PainelTile rotulo="Sinais não lidos" valor={pendencias.sinais} href="/mentor/console#sinais" acao="Ler sinais" />
-        </div>
+      <Secao id="pendencias" titulo="O que espera você">
+        {nadaPendente ? (
+          <p className="text-base text-muted-foreground">Nada espera uma ação sua agora.</p>
+        ) : (
+          <>
+            <LeadsCard leads={leads} geradoEm={painel.geradoEm} />
+            {tetoPerto && (
+              <p className="rounded-lg border border-warning/40 bg-warning-soft p-4 font-sans text-sm text-warning">
+                O agente da landing page já usou {Math.round(usoDoTeto * 100)}% do teto de hoje (
+                {usd(custo.hoje.agenteLpUsd)} de {usd(custo.tetoLpUsd)}). No teto ele para de atender até
+                amanhã, e o anúncio continua no ar.
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-4">
+              <PainelTile
+                rotulo="Fila de validação"
+                valor={validacao}
+                nota={
+                  validacao > 0
+                    ? `${plural(pendencias.perfis, "perfil", "perfis")} e ${plural(pendencias.mapas, "mapa", "mapas")}.`
+                    : "Nenhum perfil ou mapa em revisão."
+                }
+                href="/mentor#validacao"
+                acao="Validar"
+                apagado={validacao === 0}
+              />
+              <PainelTile
+                rotulo="Sinais não lidos"
+                valor={pendencias.sinais}
+                nota={pendencias.sinais > 0 ? undefined : "Nenhum sinal novo."}
+                href="/mentor/console#sinais"
+                acao="Ler sinais"
+                apagado={pendencias.sinais === 0}
+              />
+            </div>
+          </>
+        )}
       </Secao>
 
-      <Secao
-        id="captacao"
-        titulo="Captação"
-        descricao={`Da conversa com o agente da landing page até o fechamento, nos últimos ${JANELA_FUNIL_DIAS} dias. De Agendados em diante, vale o status que você marca no Console.`}
-      >
-        <Card>
-          <CardHeader>
-            <CardTitle>Funil dos últimos {JANELA_FUNIL_DIAS} dias</CardTitle>
-            <CardDescription>Cada etapa conta os leads que chegaram até ela ou passaram dela.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BarList itens={painel.funil} />
-          </CardContent>
-        </Card>
-        <p className="flex flex-wrap gap-x-6 gap-y-2">
-          <Atalho href="/mentor/console#leads">Ver os leads no Console</Atalho>
-          <a
-            href={ADS_MANAGER}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-sans text-sm font-medium text-primary hover:underline"
+      <Secao id="captacao" titulo="Captação">
+        <div className="space-y-1">
+          <p className="text-base text-foreground">
+            Conversas na landing page: {conversas.hoje.toLocaleString("pt-BR")} hoje,{" "}
+            {conversas.ontem.toLocaleString("pt-BR")} ontem, {conversas.seteDias.toLocaleString("pt-BR")} em 7
+            dias.
+          </p>
+          {semConversaRecente && (
+            <p className="text-sm text-muted-foreground">
+              {conversas.ultimoDia
+                ? `Nenhuma conversa desde ${rotuloDoDia(conversas.ultimoDia)}.`
+                : `Nenhuma conversa nos últimos ${JANELA_FUNIL_DIAS} dias.`}{" "}
+              Se a campanha está no ar, confira o anúncio e a landing page.
+            </p>
+          )}
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Quadro
+            titulo="Conversas por dia"
+            descricao={`Conversas iniciadas com o agente da landing page nos últimos ${JANELA_CUSTO_DIAS} dias, por dia de Brasília.`}
           >
+            <DayColumns
+              colunas={custo.dias.map((d) => ({ dia: d.dia, rotulo: d.rotulo, cheio: d.conversasLp }))}
+              formato={(valor) => valor.toLocaleString("pt-BR")}
+              descricao="Conversas na landing page por dia."
+              vazio={`Sem conversas nos últimos ${JANELA_CUSTO_DIAS} dias.`}
+            />
+          </Quadro>
+          <Quadro
+            titulo={
+              painel.funilDesde
+                ? `Funil desde ${rotuloDoDia(painel.funilDesde)}`
+                : `Funil dos últimos ${JANELA_FUNIL_DIAS} dias`
+            }
+            descricao="Cada etapa conta quem chegou até ela ou passou dela. De Agendados em diante, vale o status que você marca no Console."
+          >
+            {funil.etapas.length === 0 ? (
+              <p className="font-sans text-sm text-muted-foreground">Sem conversas no período.</p>
+            ) : (
+              <>
+                <FunnelSteps etapas={funil.etapas} />
+                {funil.parouEm && (
+                  <p className="mt-5 font-sans text-sm text-muted-foreground">
+                    Ninguém passou de {funil.parouEm} ainda.
+                    {dependeDoMentor && " O próximo passo é a sua decisão no Console."}
+                  </p>
+                )}
+              </>
+            )}
+          </Quadro>
+        </div>
+        <p className="flex flex-wrap gap-x-6">
+          <Link href="/mentor/console#leads" className={ATALHO}>
+            Ver os leads no Console
+          </Link>
+          <a href={ADS_MANAGER} target="_blank" rel="noopener noreferrer" className={ATALHO}>
             Gasto e tráfego de mídia no Gerenciador de Anúncios
           </a>
         </p>
       </Secao>
 
-      <Secao id="turma" titulo="Turma" descricao="Quem está no programa e em que ponto da jornada, agora.">
-        <div className="grid grid-cols-2 gap-4">
-          <PainelTile rotulo="Mentorados" valor={pessoas.mentorados} />
-          <PainelTile rotulo="Prospects" valor={pessoas.prospects} />
-        </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Etapa atual dos mentorados</CardTitle>
-              <CardDescription>Quantos mentorados estão em cada etapa da jornada.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <BarList itens={painel.etapas} />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Diagnósticos e perfis</CardTitle>
-              <CardDescription>
-                Diagnósticos por situação e a versão mais recente do perfil de cada pessoa.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div>
-                <p className="mb-3 font-sans text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Diagnósticos
-                </p>
-                <BarList itens={painel.diagnosticos} />
-              </div>
-              <div>
-                <p className="mb-3 font-sans text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Perfis
-                </p>
-                <BarList itens={painel.perfis} />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        <p className="flex flex-wrap gap-x-6 gap-y-2">
-          <Atalho href="/mentor">Abrir a lista de mentorados</Atalho>
-          <Atalho href="/mentor/console?pulso=1#pulso">Ver o pulso da turma</Atalho>
+      <Secao id="turma" titulo="Turma">
+        <p className="text-base text-foreground">
+          {plural(pessoas.mentorados, "mentorado", "mentorados")} e{" "}
+          {plural(pessoas.prospects, "prospect", "prospects")}.
+          {emEtapas.length > 0 && ` ${emEtapas.map((etapa) => `${etapa.valor} em ${etapa.rotulo}`).join(", ")}.`}
+        </p>
+        <StageStrip etapas={painel.etapas} />
+        <p className="flex flex-wrap gap-x-6">
+          <Link href="/mentor" className={ATALHO}>
+            Abrir a lista de mentorados
+          </Link>
+          <Link href="/mentor/console?pulso=1#pulso" className={ATALHO}>
+            Ver o pulso da turma
+          </Link>
         </p>
       </Secao>
 
-      <Secao
-        id="custo"
-        titulo="Custo de IA"
-        descricao={`Gasto com modelo, em dólares, por dia de Brasília, nos últimos ${JANELA_CUSTO_DIAS} dias.`}
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <PainelTile
-            rotulo="Agente da LP hoje"
-            valor={usd(custo.hoje.agenteLpUsd)}
-            nota={
-              <>
-                <span className="mb-2 block h-1.5 rounded-full bg-border" aria-hidden="true">
-                  <span
-                    className="block h-full rounded-full bg-primary"
-                    style={{ width: `${custoBarra(custo.hoje.agenteLpUsd, custo.tetoLpUsd)}%` }}
-                  />
+      <Secao id="custo" titulo="Custo de IA">
+        <div className="rounded-lg border border-border bg-card p-5 sm:p-6">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-sans text-sm text-foreground">
+            <span>Agente da landing page hoje</span>
+            <span className="tabular-nums">
+              {usd(custo.hoje.agenteLpUsd)} <span className="text-muted-foreground">de {usd(custo.tetoLpUsd)}</span>
+            </span>
+          </p>
+          <div className="mt-2 h-1.5 rounded-full bg-border" aria-hidden="true">
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${custoBarra(custo.hoje.agenteLpUsd, custo.tetoLpUsd)}%` }}
+            />
+          </div>
+          <p className="mt-2 font-sans text-xs text-muted-foreground">
+            No teto diário, o agente para de atender até o dia seguinte.
+          </p>
+          <p className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border pt-4 font-sans text-sm text-foreground">
+            <span>Plataforma hoje</span>
+            <span className="tabular-nums">{usd(custo.hoje.plataformaUsd)}</span>
+          </p>
+          <p className="mt-1 font-sans text-xs text-muted-foreground">
+            Diagnóstico, copilotos, perfis, mapas e sinais.
+          </p>
+          <div className="mt-4 border-t border-border">
+            <CollapsibleSection
+              title="Custo por dia"
+              meta={`${usd(custoDoPeriodo)} em ${JANELA_CUSTO_DIAS} dias`}
+            >
+              <p className="mb-5 flex flex-wrap gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 bg-primary" aria-hidden="true" />
+                  Agente da landing page (cheio)
                 </span>
-                Teto diário de {formatUsd(custo.tetoLpUsd)}. Ao bater o teto, o agente para até o dia seguinte.
-              </>
-            }
-          />
-          <PainelTile rotulo="Conversas na LP hoje" valor={custo.hoje.conversasLp} />
-          <PainelTile
-            rotulo="Plataforma hoje"
-            valor={usd(custo.hoje.plataformaUsd)}
-            nota="Diagnóstico, copilotos, perfis, mapas e sinais."
-          />
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2.5 border border-foreground/60" aria-hidden="true" />
+                  Plataforma (contorno)
+                </span>
+              </p>
+              <DayColumns
+                colunas={custo.dias.map((d) => ({
+                  dia: d.dia,
+                  rotulo: d.rotulo,
+                  cheio: d.agenteLpUsd,
+                  contorno: d.plataformaUsd,
+                }))}
+                formato={(valor) => valor.toFixed(2)}
+                descricao="Custo de IA por dia, em dólares."
+                vazio="Sem gasto de IA no período."
+                valorNoCelular={false}
+              />
+            </CollapsibleSection>
+          </div>
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Custo por dia</CardTitle>
-            <CardDescription className="flex flex-wrap gap-x-4 gap-y-1">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="size-2.5 bg-primary" aria-hidden="true" />
-                Agente da LP
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="size-2.5 bg-foreground/30" aria-hidden="true" />
-                Plataforma
-              </span>
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <DayBars dias={custo.dias} />
-          </CardContent>
-        </Card>
         <p>
-          <Atalho href="/mentor/console?custo=1#custo">Ver o custo por pessoa no Console</Atalho>
+          <Link href="/mentor/console?custo=1#custo" className={ATALHO}>
+            Ver o custo por pessoa no Console
+          </Link>
         </p>
       </Secao>
     </main>

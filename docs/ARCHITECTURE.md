@@ -4294,3 +4294,30 @@ Decisões do Leo de 19/12, executadas nesta rodada:
 - **O que ficou de fora:** gasto e tráfego de mídia. Ler o Meta Ads do portal pede um token novo no servidor e uma integração externa; ficou só o atalho para o Gerenciador de Anúncios. O topo do funil é a contagem de conversas do agente da LP (`lp_custo_dia.conversas`), não a visita à página.
 - **Sem migration.** Usa tabelas que já existem.
 - **Testes:** `tests/painel-view.test.ts` cobre a lógica pura. As consultas de `mentor-painel.ts` não têm teste automatizado, e a tela não foi aberta logada contra o banco real nesta entrega (o ambiente não tinha as chaves): a conferência visual foi feita com dados de exemplo. Os prints do manual não foram regenerados.
+- **Revisto no mesmo dia:** a forma descrita acima mudou em §64.
+
+## 64. Painel redesenhado depois do conselho; conversa do copiloto legível (21/12)
+
+Pedido do Leo: ouvir a skill de UI e o conselho sobre o Painel e implementar; no meio, pediu a mesma atenção para o widget do copiloto.
+
+**Painel**
+
+- **O que o conselho apontou (cinco pareceres, cinco revisões cruzadas):** a tela somava 11 sinais com 1 lead em "16 itens" e escondia o único fato com prazo; barras em escala própria faziam "1" parecer cheio; o funil era seis linhas de zero; custo ocupava um quarto da tela para cerca de US$ 1 por dia; o estado vazio dizia "nada espera você" acima de cartões com ação.
+- **Primeiro bloco, "O que espera você":** o cartão de leads vem sozinho e na frente. Para o qualificado mais antigo sem decisão, mostra o fim do prazo em hora de relógio (`prazoDeResposta` + `rotuloDoPrazo`). Perfis e mapas viraram um cartão só (os dois levavam à mesma âncora). Cartão zerado fica apagado e sem ação; sem nenhuma pendência, o bloco é uma frase.
+- **Hora útil foi definida aqui, e é decisão a confirmar com o Leo:** qualquer hora de segunda a sexta, horário de Brasília; fim de semana não conta, feriado conta como dia comum. Lead de sexta às 14h vence segunda às 14h. A promessa ao visitante é "24 horas úteis" e nenhum lugar do projeto dizia o que isso é.
+- **O relógio para na decisão, não na resposta:** a fila é `tratado_em` nulo, como no Console. A plataforma não registra o envio do e-mail ao lead; marcar "convidado" é o que tira o lead da conta.
+- **Convidado sem agenda:** `decisao = 'convidado'` com `funil_status` nulo aparece no mesmo cartão. É a venda parada depois da triagem, que a fila de leads já não mostra.
+- **Captação:** conversas de hoje, ontem e 7 dias (`ritmoDeConversas`), gráfico de conversas por dia no lugar do de custo, e funil até a última etapa com gente (`funilVisivel`), em escala do topo do funil e com "N de M" em vez de percentual. O título diz "desde dd/mm" quando a primeira conversa é mais nova que a janela de 30 dias. Dois dias sem conversa geram uma linha neutra: o portal não sabe se a campanha está pausada.
+- **Turma e custo encolheram:** turma é uma frase e a faixa das seis etapas; saiu o quadro de diagnósticos e perfis, que repetia `/mentor` e o Console. Custo é uma linha com a barra do teto; o gráfico de 14 dias fica em `<details>`. A partir de 80% do teto, o gasto do agente da LP sobe para o primeiro bloco.
+- **Acessibilidade:** títulos de quadro são `h3`; nenhum texto abaixo de 12px; as duas séries do custo se distinguem por cheio e contorno, não só por cor; atalhos têm 44px de altura; a hora da leitura fica escrita.
+- **Fora desta entrega, por serem decisão de produto:** aviso de lead novo por e-mail ou outro canal (uma tela que precisa ser aberta não protege um prazo de 24 horas; as chaves do Resend seguem pendentes), leitura das conversas que não viraram lead, meta de cadeiras da turma, origem do anúncio por conversa e dados do Meta dentro do portal.
+
+**Copiloto (widget e `/copiloto`)**
+
+- **O defeito medido:** 7 das 11 respostas gravadas em produção têm `**destaque**` e 4 têm lista numerada; a tela mostrava o texto cru, num bloco só. `src/lib/chat-format.ts` lê parágrafos, listas e destaque e devolve estrutura, nunca HTML; o componente desenha. Par de asteriscos aberto (resposta ainda chegando) fica como texto.
+- **Quem fala:** mensagem da pessoa à direita, em caixa e em sans; resposta à esquerda, em serifa, com o nome do copiloto acima. Enquanto a resposta não começa, "Escrevendo" no lugar dos três pontos.
+- **Campo de envio:** uma caixa só, com o texto em cima (cresce até 160px) e Anexar e Enviar embaixo. O campo não trava mais durante a resposta; o envio continua bloqueado até ela terminar. No celular o texto do campo tem 16px, para o iOS não dar zoom.
+- **Um fechar só:** o botão flutuante some com o painel aberto e o foco volta para ele ao fechar. No celular o painel é a tela inteira; no computador tem 420px e um atalho para `/copiloto`.
+- **Nenhum prompt foi tocado.** `/api/chat`, streaming, anexos e histórico são os mesmos.
+
+**Conferência:** `tsc`, `lint`, `npm test` (205) e `build` passam. As duas telas foram abertas com dados de exemplo e respostas simuladas, em 1280px e 390px; nenhuma foi aberta logada contra o banco real (o ambiente não tinha as chaves). Os prints dos manuais não foram regenerados.

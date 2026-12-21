@@ -2,16 +2,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { tetoDiarioUsd } from "@/lib/lp-agent/uso";
 import {
-  contar,
   custoPorDia,
   diaEmSaoPaulo,
   diasAte,
   funilDeLeads,
   mentoradosPorEtapa,
-  versaoMaisRecente,
+  prazoDeResposta,
+  ritmoDeConversas,
   type Barra,
   type CustoDia,
   type LeadDoFunil,
+  type Ritmo,
 } from "@/lib/painel-view";
 
 // Painel do mentor: as contagens que resumem captação, turma e custo. Só
@@ -22,16 +23,28 @@ export const JANELA_FUNIL_DIAS = 30;
 export const JANELA_CUSTO_DIAS = 14;
 
 export type Painel = {
-  pendencias: { leads: number; perfis: number; mapas: number; sinais: number };
+  // Quando a leitura foi feita: a tela é renderizada no servidor e não se
+  // atualiza sozinha, então a hora fica escrita.
+  geradoEm: string;
+  leads: {
+    qualificados: number;
+    limitrofes: number;
+    // Fim do prazo de resposta do lead qualificado que espera há mais tempo.
+    prazoMaisAntigo: string | null;
+    convidadosSemAgenda: number;
+  };
+  pendencias: { perfis: number; mapas: number; sinais: number };
   pessoas: { mentorados: number; prospects: number };
+  conversas: Ritmo;
+  // Dia da primeira conversa, quando ela é mais recente que a janela do funil:
+  // "últimos 30 dias" seria falso para uma captação que começou há três.
+  funilDesde: string | null;
   funil: Barra[];
   etapas: Barra[];
-  diagnosticos: Barra[];
-  perfis: Barra[];
   custo: { dias: CustoDia[]; hoje: CustoDia; tetoLpUsd: number };
 };
 
-type Perfil = { mentee_id: string; status: string; version: number };
+type LeadNaFila = { criado_em: string; desfecho: string };
 type Chamada = { criado_em: string; custo_usd: number | string | null };
 
 export async function getPainel(admin: SupabaseClient, agora = new Date()): Promise<Painel> {
@@ -44,30 +57,35 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
 
   const [
     { data: mentees },
-    { data: sessoes },
-    { data: perfis },
     { data: jornadas },
     { data: leads },
     { data: custoLp },
-    leadsSemDecisao,
+    { data: leadsNaFila },
+    convidadosSemAgenda,
     perfisEmRevisao,
     mapasEmRevisao,
     sinaisNaoLidos,
     chamadas,
   ] = await Promise.all([
     admin.from("mentees").select("id, papel"),
-    admin.from("diagnostic_sessions").select("status"),
-    admin.from("executive_profiles").select("mentee_id, status, version"),
     admin.from("journey_state").select("mentee_id, etapa_atual"),
     admin.from("lp_leads").select("desfecho, decisao, funil_status").gte("criado_em", inicioDoFunil),
     admin.from("lp_custo_dia").select("dia, custo_usd, conversas").gte("dia", diasDoFunil[0]),
-    // As quatro pendências usam a mesma definição das telas para onde levam:
-    // o contador de leads do Console e a fila de validação de /mentor.
+    // As pendências usam a mesma definição das telas para onde levam: a fila
+    // de leads do Console (sem `tratado_em`) e a fila de validação de /mentor.
+    admin
+      .from("lp_leads")
+      .select("criado_em, desfecho")
+      .in("desfecho", ["qualificado", "limitrofe"])
+      .is("tratado_em", null)
+      .order("criado_em", { ascending: true }),
+    // Convidado que ainda não tem conversa marcada: a venda parada depois da
+    // decisão, que a fila de leads já não mostra.
     admin
       .from("lp_leads")
       .select("id", { count: "exact", head: true })
-      .in("desfecho", ["qualificado", "limitrofe"])
-      .is("tratado_em", null),
+      .eq("decisao", "convidado")
+      .is("funil_status", null),
     admin
       .from("executive_profiles")
       .select("id", { count: "exact", head: true })
@@ -86,18 +104,22 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
 
   const pessoas = mentees ?? [];
   const mentorados = new Set(pessoas.filter((m) => m.papel === "mentorado").map((m) => m.id as string));
-  const perfisAtuais = versaoMaisRecente(
-    (perfis ?? []) as Perfil[],
-    (p) => p.mentee_id,
-    (p) => p.version
-  );
+  const fila = (leadsNaFila ?? []) as LeadNaFila[];
+  const qualificados = fila.filter((l) => l.desfecho === "qualificado");
   const custoLpPorDia = (custoLp ?? []) as { dia: string; custo_usd: number | string | null; conversas: number | null }[];
   const conversas = custoLpPorDia.reduce((soma, d) => soma + (Number(d.conversas) || 0), 0);
   const dias = custoPorDia(diasDoCusto, custoLpPorDia, chamadas);
+  const ritmo = ritmoDeConversas(diasDoFunil, custoLpPorDia);
 
   return {
+    geradoEm: agora.toISOString(),
+    leads: {
+      qualificados: qualificados.length,
+      limitrofes: fila.length - qualificados.length,
+      prazoMaisAntigo: qualificados[0] ? prazoDeResposta(qualificados[0].criado_em).toISOString() : null,
+      convidadosSemAgenda: convidadosSemAgenda.count ?? 0,
+    },
     pendencias: {
-      leads: leadsSemDecisao.count ?? 0,
       perfis: perfisEmRevisao.count ?? 0,
       mapas: mapasEmRevisao.count ?? 0,
       sinais: sinaisNaoLidos.count ?? 0,
@@ -106,19 +128,13 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
       mentorados: mentorados.size,
       prospects: pessoas.filter((m) => m.papel === "prospect").length,
     },
+    conversas: ritmo,
+    funilDesde: ritmo.primeiroDia && ritmo.primeiroDia > diasDoFunil[0] ? ritmo.primeiroDia : null,
     funil: funilDeLeads(conversas, (leads ?? []) as LeadDoFunil[]),
     etapas: mentoradosPorEtapa(
       (jornadas ?? [])
         .filter((j) => mentorados.has(j.mentee_id as string))
         .map((j) => j.etapa_atual as string | null)
-    ),
-    diagnosticos: contar(
-      (sessoes ?? []).map((s) => s.status as string),
-      { concluida: "Concluídos", em_andamento: "Em andamento" }
-    ),
-    perfis: contar(
-      perfisAtuais.map((p) => p.status),
-      { validado: "Validados", rascunho_agente: "Em revisão", rejeitado: "Rejeitados" }
     ),
     custo: { dias, hoje: dias[dias.length - 1], tetoLpUsd: tetoDiarioUsd() },
   };
