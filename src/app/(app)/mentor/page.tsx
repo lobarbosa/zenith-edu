@@ -150,7 +150,7 @@ export default async function MentorPage(props: PageProps<"/mentor">) {
 
       {/* gap-3 em vez do gap-6 padrão do Card: com a lista encostando nas
           bordas, o vão do título ficava grande demais. */}
-      <Card className="gap-3 py-0">
+      <Card id="validacao" className="scroll-mt-6 gap-3 py-0">
         <CardHeader className="px-6 pt-5">
           <CardTitle>Pendências de validação</CardTitle>
         </CardHeader>

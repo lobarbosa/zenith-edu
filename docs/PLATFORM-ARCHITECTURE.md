@@ -422,6 +422,7 @@ prospect.
 
 | Rota | O que é |
 | --- | --- |
+| `/mentor/painel` | Painel em gráficos: pendências, funil de captação, turma e custo de IA por dia. Só contagens |
 | `/mentor` | Roster de pessoas e fila de validação |
 | `/mentor/[menteeId]` | Ficha completa: abas de perfil, diagnóstico, artefatos e notas, com coluna de operação |
 | `/mentor/console` | Visão de turma: sinais, pulso, custo, alertas |

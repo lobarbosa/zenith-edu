@@ -4283,3 +4283,14 @@ Decisões do Leo de 19/12, executadas nesta rodada:
 - **Por que mudou:** antes, a Jornada mostrava "Em andamento" com os mapas todos validados, porque nada ligava a validação ao avanço, e o mentor precisava lembrar de avançar à mão. A decisão de produto é do Leo (19/12): automática, quando o mentor validar os mapas.
 - **Sem migration:** usa `etapa_atual` e `etapas_liberadas` que já existem.
 - **Testes:** `tests/etapa-conclusao.test.ts` cobre a regra pura. A rota e o CAS não têm teste automatizado; conferir ao vivo.
+
+## 63. Painel do mentor em gráficos (21/12)
+
+- **O que é:** `/mentor/painel`, primeira entrada do menu do mentor. Quatro blocos: pendências, funil de captação dos últimos 30 dias, turma (etapa atual, diagnósticos, perfis) e custo de IA por dia dos últimos 14 dias. Só contagens, nenhum nome; cada bloco leva à tela onde o assunto é tratado.
+- **Por que existe:** o Leo montou primeiro um painel fora do portal, com consultas ao vivo, e pediu que o que fizesse sentido viesse para cá (21/12). O `CLAUDE.md` lista "Mentor Console com métricas, gráficos ou dashboards" como fora da Fase 0; esta entrega é pedido explícito do dono, como já tinham sido o pulso visual e a seção Custo (§57, §58).
+- **Camadas:** `src/lib/mentor-painel.ts` consulta com o client admin, depois da guarda de mentor na página. `src/lib/painel-view.ts` é a lógica pura (funil, versão mais recente, custo por dia, dia de Brasília). `painel-view.tsx` desenha; `page.tsx` só guarda e busca.
+- **Sem biblioteca de gráfico:** barras em HTML e CSS, renderizadas no servidor, com o valor sempre escrito. Nada de client component.
+- **Mesmas definições das telas de destino:** leads sem decisão é o contador do Console (`tratado_em` nulo entre qualificados e limítrofes); perfis e mapas em revisão são as linhas da fila de `/mentor`. Lead de teste que aparece no Console aparece aqui.
+- **O que ficou de fora:** gasto e tráfego de mídia. Ler o Meta Ads do portal pede um token novo no servidor e uma integração externa; ficou só o atalho para o Gerenciador de Anúncios. O topo do funil é a contagem de conversas do agente da LP (`lp_custo_dia.conversas`), não a visita à página.
+- **Sem migration.** Usa tabelas que já existem.
+- **Testes:** `tests/painel-view.test.ts` cobre a lógica pura. As consultas de `mentor-painel.ts` não têm teste automatizado, e a tela não foi aberta logada contra o banco real nesta entrega (o ambiente não tinha as chaves): a conferência visual foi feita com dados de exemplo. Os prints do manual não foram regenerados.

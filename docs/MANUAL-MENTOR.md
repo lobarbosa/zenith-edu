@@ -34,7 +34,29 @@ granulares — escopo mínimo deliberado para um programa com um consultor.
 
 ---
 
-## As três telas
+## As quatro telas
+
+### `/mentor/painel` — Painel
+
+A visão de relance, em gráficos. Nenhum nome aparece aqui: só contagens. Cada bloco
+leva à tela onde o assunto é tratado.
+
+- **Pendências** — quatro cartões: leads sem decisão, perfis em revisão, mapas
+  aguardando validação e sinais não lidos. Os números são os mesmos do contador de
+  leads do Console e da fila de validação; clicar no cartão abre o lugar certo.
+- **Captação** — o funil dos últimos 30 dias, das conversas com o agente da landing
+  page até o fechamento. Cada etapa conta quem chegou nela ou passou dela. De
+  **Agendados** em diante, vale o status que você marca em cada lead no Console.
+  Gasto e tráfego de mídia não ficam na plataforma: o atalho abre o Gerenciador de
+  Anúncios do Meta.
+- **Turma** — mentorados e prospects, quantos mentorados estão em cada etapa da
+  jornada, os diagnósticos por situação e a versão mais recente do perfil de cada
+  pessoa.
+- **Custo de IA** — o gasto de hoje do agente da landing page, com a barra do teto
+  diário, as conversas de hoje, o gasto de hoje da plataforma e o custo por dia dos
+  últimos 14 dias. O custo por pessoa continua no Console.
+
+Os números são lidos a cada abertura da página. O dia é o de Brasília.
 
 ### `/mentor` — Meus mentorados
 
@@ -359,7 +381,7 @@ aceitável de tom.
 
 ## Rotinas sugeridas
 
-**Diária, dois minutos.** `/mentor` — a fila de validação tem item novo?
+**Diária, dois minutos.** `/mentor/painel` — alguma pendência nova? Depois `/mentor` — a fila de validação tem item novo?
 O item mais antigo está esperando há quanto tempo?
 
 **Semanal, dez minutos.** `/mentor/console` — sinais não lidos, pulso da
