@@ -58,8 +58,12 @@ sozinha.
   última etapa em que há alguém; o resto vira uma frase ("Ninguém passou de Leads
   registrados ainda"). Cada linha mostra de quantos da etapa anterior ela saiu, sem
   percentual: com poucos leads, percentual engana. De **Agendados** em diante, vale o
-  status que você marca em cada lead no Console. Gasto e tráfego de mídia não ficam na
-  plataforma: o atalho abre o Gerenciador de Anúncios do Meta.
+  status que você marca em cada lead no Console. **Por canal** separa conversas (7
+  dias) e leads (30 dias) pela origem da visita: Meta e LinkedIn aparecem sempre, mesmo
+  zerados, e os outros canais só quando trazem alguém. Vale o `utm_source` do link do
+  anúncio; anúncio sem UTM cai em "Acesso direto" e não dá para saber de onde veio.
+  Gasto e tráfego de mídia não ficam na plataforma: os atalhos abrem o Gerenciador de
+  Anúncios do Meta e o Campaign Manager do LinkedIn.
 - **Turma** — uma frase com mentorados e prospects, e as seis etapas da jornada lado a
   lado com quantos mentorados há em cada uma.
 - **Custo de IA** — o gasto de hoje do agente da landing page contra o teto diário e o

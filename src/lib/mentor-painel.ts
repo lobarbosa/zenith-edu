@@ -7,9 +7,11 @@ import {
   diasAte,
   funilDeLeads,
   mentoradosPorEtapa,
+  porCanal,
   prazoDeResposta,
   ritmoDeConversas,
   type Barra,
+  type Canal,
   type CustoDia,
   type LeadDoFunil,
   type Ritmo,
@@ -21,6 +23,8 @@ import {
 
 export const JANELA_FUNIL_DIAS = 30;
 export const JANELA_CUSTO_DIAS = 14;
+// lp_conversas guarda a conversa, e com ela a origem da visita, por 7 dias.
+export const JANELA_CANAL_DIAS = 7;
 
 export type Painel = {
   // Quando a leitura foi feita: a tela é renderizada no servidor e não se
@@ -40,6 +44,8 @@ export type Painel = {
   // "últimos 30 dias" seria falso para uma captação que começou há três.
   funilDesde: string | null;
   funil: Barra[];
+  // Conversas dos últimos 7 dias e leads da janela do funil, por canal de origem.
+  canais: Canal[];
   etapas: Barra[];
   custo: { dias: CustoDia[]; hoje: CustoDia; tetoLpUsd: number };
 };
@@ -54,12 +60,14 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
   // Brasília não tem horário de verão desde 2019: o dia começa às 03:00 UTC.
   const inicioDoCusto = `${diasDoCusto[0]}T00:00:00-03:00`;
   const inicioDoFunil = `${diasDoFunil[0]}T00:00:00-03:00`;
+  const inicioDosCanais = `${diasAte(hoje, JANELA_CANAL_DIAS)[0]}T00:00:00-03:00`;
 
   const [
     { data: mentees },
     { data: jornadas },
     { data: leads },
     { data: custoLp },
+    { data: conversasRecentes },
     { data: leadsNaFila },
     convidadosSemAgenda,
     perfisEmRevisao,
@@ -69,8 +77,10 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
   ] = await Promise.all([
     admin.from("mentees").select("id, papel"),
     admin.from("journey_state").select("mentee_id, etapa_atual"),
-    admin.from("lp_leads").select("desfecho, decisao, funil_status").gte("criado_em", inicioDoFunil),
+    admin.from("lp_leads").select("desfecho, decisao, funil_status, origem").gte("criado_em", inicioDoFunil),
     admin.from("lp_custo_dia").select("dia, custo_usd, conversas").gte("dia", diasDoFunil[0]),
+    // Só a origem: a conversa em si não sai do banco para esta tela.
+    admin.from("lp_conversas").select("origem").gte("criado_em", inicioDosCanais),
     // As pendências usam a mesma definição das telas para onde levam: a fila
     // de leads do Console (sem `tratado_em`) e a fila de validação de /mentor.
     admin
@@ -131,6 +141,10 @@ export async function getPainel(admin: SupabaseClient, agora = new Date()): Prom
     conversas: ritmo,
     funilDesde: ritmo.primeiroDia && ritmo.primeiroDia > diasDoFunil[0] ? ritmo.primeiroDia : null,
     funil: funilDeLeads(conversas, (leads ?? []) as LeadDoFunil[]),
+    canais: porCanal(
+      (conversasRecentes ?? []) as { origem: unknown }[],
+      (leads ?? []) as { origem: unknown; desfecho: string | null }[]
+    ),
     etapas: mentoradosPorEtapa(
       (jornadas ?? [])
         .filter((j) => mentorados.has(j.mentee_id as string))

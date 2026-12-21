@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { JANELA_CUSTO_DIAS, JANELA_FUNIL_DIAS, type Painel } from "@/lib/mentor-painel";
+import { JANELA_CANAL_DIAS, JANELA_CUSTO_DIAS, JANELA_FUNIL_DIAS, type Painel } from "@/lib/mentor-painel";
 import { custoBarra } from "@/lib/cost-view";
 import { funilVisivel, horaEmSaoPaulo, rotuloDoDia, rotuloDoPrazo } from "@/lib/painel-view";
 import { CollapsibleSection } from "@/components/collapsible-section";
@@ -10,6 +10,7 @@ import { PainelTile } from "@/components/painel/painel-tile";
 import { StageStrip } from "@/components/painel/stage-strip";
 
 const ADS_MANAGER = "https://adsmanager.facebook.com/adsmanager/manage/campaigns";
+const CAMPAIGN_MANAGER = "https://www.linkedin.com/campaignmanager/accounts";
 const ATALHO = "inline-flex min-h-11 items-center font-sans text-sm font-medium text-primary hover:underline";
 // A partir daqui o gasto do agente da LP vira pendência: no teto ele para de
 // atender, e o anúncio continua rodando.
@@ -182,7 +183,7 @@ export function PainelView({ painel }: { painel: Painel }) {
               {conversas.ultimoDia
                 ? `Nenhuma conversa desde ${rotuloDoDia(conversas.ultimoDia)}.`
                 : `Nenhuma conversa nos últimos ${JANELA_FUNIL_DIAS} dias.`}{" "}
-              Se a campanha está no ar, confira o anúncio e a landing page.
+              Se há campanha no ar, confira o anúncio e a landing page.
             </p>
           )}
         </div>
@@ -221,12 +222,57 @@ export function PainelView({ painel }: { painel: Painel }) {
             )}
           </Quadro>
         </div>
+        <Quadro
+          titulo="Por canal"
+          descricao={`De onde veio a visita, pelo utm_source do primeiro toque. Conversas dos últimos ${JANELA_CANAL_DIAS} dias (a origem da conversa fica guardada por esse prazo) e leads dos últimos ${JANELA_FUNIL_DIAS}. Sem UTM, conta como acesso direto.`}
+        >
+          <table className="w-full font-sans text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Canal
+                </th>
+                <th scope="col" className="px-2 py-2 text-right font-medium">
+                  Conversas
+                </th>
+                <th scope="col" className="px-2 py-2 text-right font-medium">
+                  Leads
+                </th>
+                <th scope="col" className="py-2 pl-2 text-right font-medium">
+                  Qualificados
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {painel.canais.map((canal) => {
+                const parado = canal.conversas + canal.leads === 0;
+                const numero = `px-2 py-3 text-right tabular-nums ${parado ? "text-muted-foreground/60" : "text-foreground"}`;
+                return (
+                  <tr key={canal.canal}>
+                    <th
+                      scope="row"
+                      className={`py-3 pr-3 text-left font-normal ${parado ? "text-muted-foreground" : "text-foreground"}`}
+                    >
+                      {canal.rotulo}
+                    </th>
+                    <td className={numero}>{canal.conversas.toLocaleString("pt-BR")}</td>
+                    <td className={numero}>{canal.leads.toLocaleString("pt-BR")}</td>
+                    <td className={`${numero} pr-0`}>{canal.qualificados.toLocaleString("pt-BR")}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Quadro>
         <p className="flex flex-wrap gap-x-6">
           <Link href="/mentor/console#leads" className={ATALHO}>
             Ver os leads no Console
           </Link>
           <a href={ADS_MANAGER} target="_blank" rel="noopener noreferrer" className={ATALHO}>
-            Gasto e tráfego de mídia no Gerenciador de Anúncios
+            Mídia no Gerenciador de Anúncios do Meta
+          </a>
+          <a href={CAMPAIGN_MANAGER} target="_blank" rel="noopener noreferrer" className={ATALHO}>
+            Mídia no Campaign Manager do LinkedIn
           </a>
         </p>
       </Secao>

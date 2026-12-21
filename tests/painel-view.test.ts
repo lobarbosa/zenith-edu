@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  canalDaOrigem,
+  porCanal,
   custoPorDia,
   diaEmSaoPaulo,
   diasAte,
@@ -127,4 +129,34 @@ test("painel: o prazo é dito em dia e hora de relógio", () => {
   assert.deepEqual(rotuloDoPrazo(prazo, "2026-12-22T12:00:00Z"), { vencido: true, texto: "venceu ontem às 14h00" });
   assert.deepEqual(rotuloDoPrazo(prazo, "2026-12-26T12:00:00Z"), { vencido: true, texto: "venceu em 21/12 às 14h00" });
   assert.equal(diaRelativo("2026-12-01", "2026-11-30"), "amanhã");
+});
+
+test("painel: o canal é a fonte do primeiro toque; sem UTM é acesso direto", () => {
+  assert.equal(canalDaOrigem({ first: { source: "LinkedIn" }, last: { source: "whatsapp" } }), "linkedin");
+  assert.equal(canalDaOrigem({ first: null, last: { source: "meta" } }), "meta");
+  assert.equal(canalDaOrigem(null), "direto");
+  assert.equal(canalDaOrigem({ first: { source: "  " }, last: null }), "direto");
+  assert.equal(canalDaOrigem("texto solto"), "direto");
+});
+
+test("painel: Meta e LinkedIn aparecem sempre; os outros canais, só com movimento", () => {
+  const canais = porCanal(
+    [
+      { origem: { first: { source: "linkedin" }, last: null } },
+      { origem: { first: { source: "linkedin" }, last: null } },
+      { origem: null },
+      { origem: { first: { source: "teste_interno" }, last: null } },
+    ],
+    [
+      { origem: { first: { source: "linkedin" }, last: null }, desfecho: "qualificado" },
+      { origem: { first: { source: "teste_interno" }, last: null }, desfecho: "limitrofe" },
+    ]
+  );
+  assert.deepEqual(canais, [
+    { canal: "meta", rotulo: "Meta", conversas: 0, leads: 0, qualificados: 0 },
+    { canal: "linkedin", rotulo: "LinkedIn", conversas: 2, leads: 1, qualificados: 1 },
+    { canal: "teste_interno", rotulo: "teste_interno", conversas: 1, leads: 1, qualificados: 0 },
+    { canal: "direto", rotulo: "Acesso direto", conversas: 1, leads: 0, qualificados: 0 },
+  ]);
+  assert.deepEqual(porCanal([], []).map((c) => c.canal), ["meta", "linkedin"]);
 });

@@ -103,6 +103,59 @@ export function funilVisivel(funil: Barra[]): { etapas: Barra[]; parouEm: string
   };
 }
 
+export type Canal = { canal: string; rotulo: string; conversas: number; leads: number; qualificados: number };
+
+const CANAL_DIRETO = "direto";
+const ROTULO_DO_CANAL: Record<string, string> = {
+  meta: "Meta",
+  linkedin: "LinkedIn",
+  instagram: "Instagram",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+  google: "Google",
+  [CANAL_DIRETO]: "Acesso direto",
+};
+// Os canais de mídia paga aparecem sempre, mesmo zerados: um canal ligado que
+// não traz conversa é a informação.
+const CANAIS_FIXOS = ["meta", "linkedin"];
+
+// O canal é o `utm_source` do primeiro toque, como em todo relatório de
+// aquisição do projeto (migration 0010). Sem UTM, é acesso direto. Valor fora
+// do vocabulário aparece como chegou, em vez de sumir.
+export function canalDaOrigem(origem: unknown): string {
+  const toque = (chave: "first" | "last") => {
+    const valor = (origem as Record<string, { source?: unknown } | null> | null)?.[chave]?.source;
+    return typeof valor === "string" && valor.trim() ? valor.trim().toLowerCase() : null;
+  };
+  return toque("first") ?? toque("last") ?? CANAL_DIRETO;
+}
+
+export function porCanal(
+  conversas: { origem: unknown }[],
+  leads: { origem: unknown; desfecho: string | null }[]
+): Canal[] {
+  const canais = new Map<string, Canal>();
+  const de = (canal: string) => {
+    let linha = canais.get(canal);
+    if (!linha) {
+      linha = { canal, rotulo: ROTULO_DO_CANAL[canal] ?? canal, conversas: 0, leads: 0, qualificados: 0 };
+      canais.set(canal, linha);
+    }
+    return linha;
+  };
+  CANAIS_FIXOS.forEach(de);
+  for (const conversa of conversas) de(canalDaOrigem(conversa.origem)).conversas += 1;
+  for (const lead of leads) {
+    const linha = de(canalDaOrigem(lead.origem));
+    linha.leads += 1;
+    if (lead.desfecho === "qualificado") linha.qualificados += 1;
+  }
+  const fixo = (c: Canal) => (CANAIS_FIXOS.includes(c.canal) ? CANAIS_FIXOS.indexOf(c.canal) : CANAIS_FIXOS.length);
+  return [...canais.values()].sort(
+    (a, b) => fixo(a) - fixo(b) || b.conversas - a.conversas || b.leads - a.leads || a.rotulo.localeCompare(b.rotulo)
+  );
+}
+
 export type Ritmo = {
   hoje: number;
   ontem: number;
