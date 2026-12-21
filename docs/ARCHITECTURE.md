@@ -4283,3 +4283,42 @@ Decisões do Leo de 19/12, executadas nesta rodada:
 - **Por que mudou:** antes, a Jornada mostrava "Em andamento" com os mapas todos validados, porque nada ligava a validação ao avanço, e o mentor precisava lembrar de avançar à mão. A decisão de produto é do Leo (19/12): automática, quando o mentor validar os mapas.
 - **Sem migration:** usa `etapa_atual` e `etapas_liberadas` que já existem.
 - **Testes:** `tests/etapa-conclusao.test.ts` cobre a regra pura. A rota e o CAS não têm teste automatizado; conferir ao vivo.
+
+## 63. Painel do mentor em gráficos (21/12)
+
+- **O que é:** `/mentor/painel`, primeira entrada do menu do mentor. Quatro blocos: pendências, funil de captação dos últimos 30 dias, turma (etapa atual, diagnósticos, perfis) e custo de IA por dia dos últimos 14 dias. Só contagens, nenhum nome; cada bloco leva à tela onde o assunto é tratado.
+- **Por que existe:** o Leo montou primeiro um painel fora do portal, com consultas ao vivo, e pediu que o que fizesse sentido viesse para cá (21/12). O `CLAUDE.md` lista "Mentor Console com métricas, gráficos ou dashboards" como fora da Fase 0; esta entrega é pedido explícito do dono, como já tinham sido o pulso visual e a seção Custo (§57, §58).
+- **Camadas:** `src/lib/mentor-painel.ts` consulta com o client admin, depois da guarda de mentor na página. `src/lib/painel-view.ts` é a lógica pura (funil, versão mais recente, custo por dia, dia de Brasília). `painel-view.tsx` desenha; `page.tsx` só guarda e busca.
+- **Sem biblioteca de gráfico:** barras em HTML e CSS, renderizadas no servidor, com o valor sempre escrito. Nada de client component.
+- **Mesmas definições das telas de destino:** leads sem decisão é o contador do Console (`tratado_em` nulo entre qualificados e limítrofes); perfis e mapas em revisão são as linhas da fila de `/mentor`. Lead de teste que aparece no Console aparece aqui.
+- **O que ficou de fora:** gasto e tráfego de mídia. Ler o Meta Ads do portal pede um token novo no servidor e uma integração externa; ficou só o atalho para o Gerenciador de Anúncios. O topo do funil é a contagem de conversas do agente da LP (`lp_custo_dia.conversas`), não a visita à página.
+- **Sem migration.** Usa tabelas que já existem.
+- **Testes:** `tests/painel-view.test.ts` cobre a lógica pura. As consultas de `mentor-painel.ts` não têm teste automatizado, e a tela não foi aberta logada contra o banco real nesta entrega (o ambiente não tinha as chaves): a conferência visual foi feita com dados de exemplo. Os prints do manual não foram regenerados.
+- **Revisto no mesmo dia:** a forma descrita acima mudou em §64.
+
+## 64. Painel redesenhado depois do conselho; conversa do copiloto legível (21/12)
+
+Pedido do Leo: ouvir a skill de UI e o conselho sobre o Painel e implementar; no meio, pediu a mesma atenção para o widget do copiloto.
+
+**Painel**
+
+- **O que o conselho apontou (cinco pareceres, cinco revisões cruzadas):** a tela somava 11 sinais com 1 lead em "16 itens" e escondia o único fato com prazo; barras em escala própria faziam "1" parecer cheio; o funil era seis linhas de zero; custo ocupava um quarto da tela para cerca de US$ 1 por dia; o estado vazio dizia "nada espera você" acima de cartões com ação.
+- **Primeiro bloco, "O que espera você":** o cartão de leads vem sozinho e na frente. Para o qualificado mais antigo sem decisão, mostra o fim do prazo em hora de relógio (`prazoDeResposta` + `rotuloDoPrazo`). Perfis e mapas viraram um cartão só (os dois levavam à mesma âncora). Cartão zerado fica apagado e sem ação; sem nenhuma pendência, o bloco é uma frase.
+- **Hora útil foi definida aqui, e é decisão a confirmar com o Leo:** qualquer hora de segunda a sexta, horário de Brasília; fim de semana não conta, feriado conta como dia comum. Lead de sexta às 14h vence segunda às 14h. A promessa ao visitante é "24 horas úteis" e nenhum lugar do projeto dizia o que isso é.
+- **O relógio para na decisão, não na resposta:** a fila é `tratado_em` nulo, como no Console. A plataforma não registra o envio do e-mail ao lead; marcar "convidado" é o que tira o lead da conta.
+- **Convidado sem agenda:** `decisao = 'convidado'` com `funil_status` nulo aparece no mesmo cartão. É a venda parada depois da triagem, que a fila de leads já não mostra.
+- **Captação:** conversas de hoje, ontem e 7 dias (`ritmoDeConversas`), gráfico de conversas por dia no lugar do de custo, e funil até a última etapa com gente (`funilVisivel`), em escala do topo do funil e com "N de M" em vez de percentual. O título diz "desde dd/mm" quando a primeira conversa é mais nova que a janela de 30 dias. Dois dias sem conversa geram uma linha neutra: o portal não sabe se a campanha está pausada.
+- **Por canal (pedido do Leo no mesmo dia: o LinkedIn também vai ser ligado e precisa ser acompanhado):** `porCanal` conta conversas dos últimos 7 dias e leads da janela do funil pelo `utm_source` do primeiro toque (`origem.first`, a mesma regra da migration 0010). Meta e LinkedIn aparecem sempre, zerados ou não; valor fora do vocabulário aparece como chegou (é assim que `teste_interno` fica separado do tráfego real). A janela das conversas é de 7 dias porque `lp_conversas` expira nesse prazo; a tela lê só a coluna `origem`, nunca as mensagens. Depende do link do anúncio levar `utm_source=linkedin`: sem UTM, a visita conta como acesso direto. Gasto do LinkedIn não é lido; há o atalho para o Campaign Manager. `linkedin_conversao` em `public/lp/medicao.js` segue vazio, então o LinkedIn ainda não recebe a conversão do CTA (`HUMAN-CHECKLIST`, §46).
+- **Turma e custo encolheram:** turma é uma frase e a faixa das seis etapas; saiu o quadro de diagnósticos e perfis, que repetia `/mentor` e o Console. Custo é uma linha com a barra do teto; o gráfico de 14 dias fica em `<details>`. A partir de 80% do teto, o gasto do agente da LP sobe para o primeiro bloco.
+- **Acessibilidade:** títulos de quadro são `h3`; nenhum texto abaixo de 12px; as duas séries do custo se distinguem por cheio e contorno, não só por cor; atalhos têm 44px de altura; a hora da leitura fica escrita.
+- **Fora desta entrega, por serem decisão de produto:** aviso de lead novo por e-mail ou outro canal (uma tela que precisa ser aberta não protege um prazo de 24 horas; as chaves do Resend seguem pendentes), leitura das conversas que não viraram lead, meta de cadeiras da turma, origem do anúncio por conversa e dados do Meta dentro do portal.
+
+**Copiloto (widget e `/copiloto`)**
+
+- **O defeito medido:** 7 das 11 respostas gravadas em produção têm `**destaque**` e 4 têm lista numerada; a tela mostrava o texto cru, num bloco só. `src/lib/chat-format.ts` lê parágrafos, listas e destaque e devolve estrutura, nunca HTML; o componente desenha. Par de asteriscos aberto (resposta ainda chegando) fica como texto.
+- **Quem fala:** mensagem da pessoa à direita, em caixa e em sans; resposta à esquerda, em serifa, com o nome do copiloto acima. Enquanto a resposta não começa, "Escrevendo" no lugar dos três pontos.
+- **Campo de envio:** uma caixa só, com o texto em cima (cresce até 160px) e Anexar e Enviar embaixo. O campo não trava mais durante a resposta; o envio continua bloqueado até ela terminar. No celular o texto do campo tem 16px, para o iOS não dar zoom.
+- **Um fechar só:** o botão flutuante some com o painel aberto e o foco volta para ele ao fechar. No celular o painel é a tela inteira; no computador tem 420px e um atalho para `/copiloto`.
+- **Nenhum prompt foi tocado.** `/api/chat`, streaming, anexos e histórico são os mesmos.
+
+**Conferência:** `tsc`, `lint`, `npm test` (207) e `build` passam. As duas telas foram abertas com dados de exemplo e respostas simuladas, em 1280px e 390px; nenhuma foi aberta logada contra o banco real (o ambiente não tinha as chaves). Os prints dos manuais não foram regenerados.

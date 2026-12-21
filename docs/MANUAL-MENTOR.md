@@ -34,7 +34,43 @@ granulares — escopo mínimo deliberado para um programa com um consultor.
 
 ---
 
-## As três telas
+## As quatro telas
+
+### `/mentor/painel` — Painel
+
+A primeira tela do dia. Responde a duas perguntas: há alguém esperando uma resposta
+sua, e a captação está viva? Nenhum nome aparece aqui: só contagens. Cada bloco leva à
+tela onde o assunto é tratado. No alto fica a hora da leitura; a página não se atualiza
+sozinha.
+
+- **O que espera você** — primeiro os leads sem decisão. Para o lead qualificado, o
+  cartão diz quando vence o prazo de 24 horas úteis que o agente prometeu ("vence hoje
+  às 14h00", "venceu ontem às 9h30"). Hora útil, aqui, é qualquer hora de segunda a
+  sexta no horário de Brasília: sábado e domingo não contam, feriado conta como dia
+  comum. Limítrofe não tem prazo prometido. O mesmo cartão avisa de convidado que ainda
+  não tem conversa agendada. Abaixo, a fila de validação (perfis e mapas juntos) e os
+  sinais não lidos; cartão zerado fica apagado e sem ação. Se o agente da landing page
+  passar de 80% do teto de gasto do dia, o aviso aparece aqui, porque no teto ele para
+  de atender.
+- **Captação** — as conversas de hoje, de ontem e dos últimos 7 dias, e um gráfico de
+  conversas por dia (14 dias). Dois dias sem conversa geram uma linha pedindo para
+  conferir a campanha. O funil vai das conversas ao fechamento e é desenhado só até a
+  última etapa em que há alguém; o resto vira uma frase ("Ninguém passou de Leads
+  registrados ainda"). Cada linha mostra de quantos da etapa anterior ela saiu, sem
+  percentual: com poucos leads, percentual engana. De **Agendados** em diante, vale o
+  status que você marca em cada lead no Console. **Por canal** separa conversas (7
+  dias) e leads (30 dias) pela origem da visita: Meta e LinkedIn aparecem sempre, mesmo
+  zerados, e os outros canais só quando trazem alguém. Vale o `utm_source` do link do
+  anúncio; anúncio sem UTM cai em "Acesso direto" e não dá para saber de onde veio.
+  Gasto e tráfego de mídia não ficam na plataforma: os atalhos abrem o Gerenciador de
+  Anúncios do Meta e o Campaign Manager do LinkedIn.
+- **Turma** — uma frase com mentorados e prospects, e as seis etapas da jornada lado a
+  lado com quantos mentorados há em cada uma.
+- **Custo de IA** — o gasto de hoje do agente da landing page contra o teto diário e o
+  gasto de hoje da plataforma. O custo por dia dos últimos 14 dias fica recolhido em
+  "Custo por dia". O custo por pessoa continua no Console.
+
+O dia é sempre o de Brasília.
 
 ### `/mentor` — Meus mentorados
 
@@ -359,7 +395,7 @@ aceitável de tom.
 
 ## Rotinas sugeridas
 
-**Diária, dois minutos.** `/mentor` — a fila de validação tem item novo?
+**Diária, dois minutos.** `/mentor/painel` — alguma pendência nova? Depois `/mentor` — a fila de validação tem item novo?
 O item mais antigo está esperando há quanto tempo?
 
 **Semanal, dez minutos.** `/mentor/console` — sinais não lidos, pulso da

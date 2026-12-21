@@ -7,6 +7,7 @@ import { CopilotoWidget } from "@/components/copiloto-widget";
 import type { NavItem } from "./app-sidebar";
 
 const MENTOR_NAV: NavItem[] = [
+  { href: "/mentor/painel", label: "Painel" },
   { href: "/mentor", label: "Meus mentorados" },
   { href: "/mentor/console", label: "Console da turma" },
 ];

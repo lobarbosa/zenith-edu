@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IconClose, IconExpand } from "@/components/icons";
 import { createClient } from "@/lib/supabase/client";
 import { CopilotoChat } from "@/app/(app)/copiloto/copiloto-chat";
 import { ConsentForm } from "@/components/consent-form";
@@ -19,14 +21,6 @@ function ChatBubbleIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-      <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );
 }
@@ -78,6 +72,14 @@ export function CopilotoWidget() {
     };
   }, [open, messages]);
 
+  // O botão some enquanto o painel está aberto (o fechar fica no cabeçalho);
+  // ao fechar, o foco volta para ele depois que reaparece.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (!open && wasOpen.current) fabRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     panelRef.current?.focus();
@@ -93,26 +95,25 @@ export function CopilotoWidget() {
     return null;
   }
 
-  function close() {
-    setOpen(false);
-    fabRef.current?.focus();
-  }
+  const close = () => setOpen(false);
 
   return (
     <>
       {/* z-40 fica abaixo do menu off-canvas (z-50): com o menu aberto, o
           widget não disputa o toque nem cobre o foco dentro do drawer. */}
-      <button
-        ref={fabRef}
-        type="button"
-        onClick={() => (open ? close() : setOpen(true))}
-        aria-label={open ? "Fechar copiloto" : "Abrir copiloto"}
-        aria-expanded={open}
-        className="fixed bottom-6 right-6 z-40 flex items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        style={{ height: 52, width: 52 }}
-      >
-        {open ? <CloseIcon /> : <ChatBubbleIcon />}
-      </button>
+      {!open && (
+        <button
+          ref={fabRef}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Abrir copiloto"
+          aria-expanded={false}
+          className="fixed bottom-6 right-6 z-40 flex h-[52px] min-w-[52px] items-center justify-center gap-2 rounded-full bg-primary px-4 font-sans text-sm font-medium text-primary-foreground shadow-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <ChatBubbleIcon />
+          <span className="hidden sm:inline">Copiloto</span>
+        </button>
+      )}
 
       {open && (
         <div
@@ -120,28 +121,41 @@ export function CopilotoWidget() {
           tabIndex={-1}
           role="dialog"
           aria-label="Conversa com o copiloto"
-          className="fixed bottom-[88px] right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl outline-none"
-          style={{ width: 380, height: "min(600px, calc(100vh - 140px))" }}
+          // No celular o painel é a tela inteira: 380px flutuando sobre 390px
+          // deixava uma moldura inútil e o campo colado no botão de fechar.
+          className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-card outline-none sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(680px,calc(100dvh-3rem))] sm:w-[420px] sm:rounded-xl sm:border sm:border-border sm:shadow-xl"
         >
-          <div className="flex flex-none items-start justify-between gap-2 border-b border-border px-4 py-3">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Copiloto</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+          <div className="flex flex-none items-center justify-between gap-2 border-b border-border py-3 pl-4 pr-2">
+            <div className="min-w-0">
+              <p className="font-serif text-lg font-normal leading-tight text-foreground">Copiloto</p>
+              <p className="mt-0.5 font-sans text-xs text-muted-foreground">
                 As etapas abrem conforme você avança com o mentor.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Fechar copiloto"
-              className="flex-none rounded-md p-1.5 text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              <CloseIcon />
-            </button>
+            <div className="flex flex-none items-center">
+              <Link
+                href="/copiloto"
+                onClick={close}
+                aria-label="Abrir a conversa em tela cheia"
+                title="Abrir em tela cheia"
+                className="hidden size-11 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 sm:flex"
+              >
+                <IconExpand className="size-[18px]" />
+              </Link>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Fechar copiloto"
+                title="Fechar"
+                className="flex size-11 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                <IconClose className="size-[18px]" />
+              </button>
+            </div>
           </div>
 
           {messages === null ? (
-            <p className="px-4 py-4 text-sm text-muted-foreground">Carregando a conversa...</p>
+            <p className="px-4 py-5 font-sans text-sm text-muted-foreground">Carregando a conversa...</p>
           ) : !consented ? (
             <div className="overflow-y-auto px-4 py-4">
               <ConsentForm idPrefix="widget" onDone={() => setConsented(true)} />
