@@ -26,9 +26,15 @@ import { MENTEE_IDENTITY_COLUMNS } from "@/lib/mentees";
 import { getLeadsDaLp } from "@/lib/lp-agent/leads";
 import { LeadDecisao } from "./lead-decisao";
 import { LeadFunil } from "./lead-funil";
+import { LeadConversa } from "./lead-conversa";
 import { FUNIL_ROTULO } from "@/lib/lp-agent/funil";
 
 const PATH = "/mentor/console";
+
+const LIDERA_ROTULO: Record<string, string> = { sim: "sim", nao: "não", nao_informado: "não informado" };
+
+const dataHora = (iso: string) =>
+  new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
 
 export default async function MentorConsolePage(props: PageProps<"/mentor/console">) {
   const searchParams = await props.searchParams;
@@ -102,10 +108,11 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
         <CardContent>
           <p className="mb-4 text-sm text-muted-foreground">
             Conversas do agente de qualificação que pedem contato. Quem ainda não tem decisão vem
-            primeiro, do mais recente para o mais antigo; decida entre convidar para o Executive
-            Diagnostic ou não seguir.
-            Não há aviso por e-mail: esta lista é o registro. Qualificados: retorno em até 24 horas
-            úteis, combinado com o visitante. Limítrofes (Revisar): você decide se entra em contato.
+            primeiro, do mais antigo para o mais recente: é o mais antigo que vence o prazo. Decida
+            entre convidar para o Executive Diagnostic ou não seguir. Esta lista é o registro; o
+            aviso por e-mail é um extra, e cada lead mostra se ele saiu. Qualificados: retorno em
+            até 24 horas úteis, combinado com o visitante. Limítrofes (Revisar): você decide se
+            entra em contato.
           </p>
           {leadsDaLp.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhum lead para contato.</p>
@@ -127,11 +134,7 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                       </StatusPill>
                     )}
                     <span className="text-xs text-muted-foreground">
-                      {new Date(lead.criadoEm).toLocaleString("pt-BR", {
-                        timeZone: "America/Sao_Paulo",
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
+                      {dataHora(lead.criadoEm)}
                     </span>
                     <span className="text-sm font-medium text-foreground">
                       {lead.nome ?? "Nome não informado"}
@@ -163,11 +166,17 @@ export default async function MentorConsolePage(props: PageProps<"/mentor/consol
                     {lead.proximaCadeira ? `. Próxima cadeira: ${lead.proximaCadeira}` : ""}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Lidera pessoas: {lead.lideraPessoas ?? "não informado"}
+                    Lidera pessoas: {LIDERA_ROTULO[lead.lideraPessoas ?? "nao_informado"] ?? "não informado"}
                     {lead.numeroPessoas ? ` (${lead.numeroPessoas})` : ""}
                   </p>
                   {lead.trava && <p className="text-sm text-muted-foreground">Trava: {lead.trava}</p>}
                   {lead.motivoResumo && <p className="text-sm text-muted-foreground">Resumo: {lead.motivoResumo}</p>}
+                  <p className="text-xs text-muted-foreground">
+                    {lead.notificadoEm
+                      ? `Aviso por e-mail enviado em ${dataHora(lead.notificadoEm)}.`
+                      : "Aviso por e-mail não enviado: este lead só aparece aqui e no Painel."}
+                  </p>
+                  <LeadConversa falas={lead.transcricao} />
                   <LeadDecisao leadId={lead.id} decisao={lead.decisao} motivo={lead.decisaoMotivo} />
                   <LeadFunil leadId={lead.id} status={lead.funilStatus} />
                   </div>

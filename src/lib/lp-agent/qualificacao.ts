@@ -84,19 +84,59 @@ function separarEtapa(saida: string): { resto: string; etapa: number | null } {
 export function lerTurnoDoModelo(saidaComEtapa: string, estruturada?: unknown): ResultadoTurno {
   const { resto: saidaBruta, etapa } = separarEtapa(saidaComEtapa);
   const turno = lerDesfecho(saidaBruta);
-  const daFerramenta = lerEstruturada(estruturada);
-  if (!daFerramenta) return { ...turno, etapa };
+  const daFerramenta =
+    estruturada !== null && typeof estruturada === "object" && !Array.isArray(estruturada)
+      ? lerObjeto(estruturada as Record<string, unknown>)
+      : null;
+  if (!daFerramenta?.qualificacao) {
+    // Desfecho que veio só pela ferramenta e não deu para ler: sem este
+    // registro, o lead some sem deixar rastro no log.
+    if (daFerramenta && daFerramenta.descartados.length > 0 && !turno.qualificacao && !turno.blocoInvalido) {
+      return {
+        ...turno,
+        etapa,
+        blocoInvalido: true,
+        motivoBloco: "campos_invalidos",
+        camposInvalidos: daFerramenta.descartados,
+      };
+    }
+    return { ...turno, etapa };
+  }
   if (terminaEmPergunta(turno.texto)) {
     return { texto: turno.texto, qualificacao: null, blocoInvalido: false, prematuro: true, etapa };
   }
-  return { texto: turno.texto, qualificacao: daFerramenta, blocoInvalido: false, etapa };
+  return {
+    texto: turno.texto,
+    qualificacao: daFerramenta.qualificacao,
+    blocoInvalido: false,
+    etapa,
+    ...(daFerramenta.descartados.length > 0 ? { camposInvalidos: daFerramenta.descartados } : {}),
+  };
 }
 
-function lerEstruturada(valor: unknown): Qualificacao | null {
-  if (valor === null || typeof valor !== "object") return null;
-  const validado = qualificacaoSchema.safeParse(valor);
-  if (!validado.success || validado.data.desfecho === null) return null;
-  return { ...validado.data, desfecho: validado.data.desfecho };
+type Lido = { qualificacao: Qualificacao | null; descartados: string[] };
+
+// Um campo inválido (e-mail digitado errado, texto acima do limite) sai
+// sozinho: o resto do bloco fica. Antes, um e-mail com erro de digitação
+// custava cargo, trava e próxima cadeira de um lead qualificado.
+// `desfechoNaDuvida` só vale para o bloco do texto: lá a mensagem de
+// encerramento já saiu, e o padrão do prompt para a dúvida é limítrofe, que vai
+// para revisão do mentor. Na ferramenta, desfecho fora do vocabulário não
+// encerra a conversa.
+function lerObjeto(valor: Record<string, unknown>, desfechoNaDuvida?: "limitrofe"): Lido {
+  const primeira = qualificacaoSchema.safeParse(valor);
+  let dados = primeira.success ? primeira.data : null;
+  let descartados: string[] = [];
+  if (!primeira.success) {
+    descartados = [...new Set(primeira.error.issues.map((i) => String(i.path[0] ?? "raiz")))];
+    const limpo: Record<string, unknown> = { ...valor };
+    for (const campo of descartados) delete limpo[campo];
+    if (descartados.includes("desfecho") && desfechoNaDuvida) limpo.desfecho = desfechoNaDuvida;
+    const segunda = qualificacaoSchema.safeParse(limpo);
+    dados = segunda.success ? segunda.data : null;
+  }
+  if (!dados || dados.desfecho === null) return { qualificacao: null, descartados };
+  return { qualificacao: { ...dados, desfecho: dados.desfecho }, descartados };
 }
 
 const terminaEmPergunta = (texto: string) => /\?["”»)\]]*$/.test(texto);
@@ -122,44 +162,42 @@ function campoDoBruto(bruto: string, nome: string): string | undefined {
   }
 }
 
-// Bloco ilegível (JSON quebrado, fechamento ausente, campo inválido): em vez de
-// prender o visitante num fim de conversa que não fecha, junta o que der para
-// ler. Sem desfecho legível, o padrão é o do prompt para a dúvida: limítrofe,
-// que vai para revisão do mentor. Tema sensível é detectado também aqui, para
-// a transcrição continuar sem ser guardada.
-function recuperarDoBruto(bruto: string): Qualificacao | null {
+// Bloco que não é JSON (quebrado ou sem fechamento): em vez de prender o
+// visitante num fim de conversa que não fecha, junta o que der para ler. Sem
+// desfecho legível, o padrão é o do prompt para a dúvida: limítrofe, que vai
+// para revisão do mentor. Tema sensível é detectado também aqui, para a
+// transcrição continuar sem ser guardada.
+function recuperarDoBruto(bruto: string): Lido {
   const desfechoBruto = campoDoBruto(bruto, "desfecho");
   // Desfecho explicitamente vazio quer dizer "ainda não": não encerra.
-  if (desfechoBruto === "") return null;
-  const temaSensivel = /"tema_sensivel"\s*:\s*true/.test(bruto);
-  const candidato: Record<string, unknown> = { desfecho: desfechoBruto, tema_sensivel: temaSensivel };
+  if (desfechoBruto === "") return { qualificacao: null, descartados: [] };
+  const candidato: Record<string, unknown> = {
+    desfecho: desfechoBruto ?? "limitrofe",
+    tema_sensivel: /"tema_sensivel"\s*:\s*true/.test(bruto),
+  };
   for (const nome of CAMPOS_TEXTO) candidato[nome] = campoDoBruto(bruto, nome);
   const lidera = campoDoBruto(bruto, "lidera_pessoas");
   if (lidera) candidato.lidera_pessoas = lidera;
-
-  const completo = qualificacaoSchema.safeParse(candidato);
-  if (completo.success && completo.data.desfecho) {
-    return { ...completo.data, desfecho: completo.data.desfecho };
-  }
-  const minimo = qualificacaoSchema.safeParse({
-    desfecho: DESFECHOS.includes(desfechoBruto as (typeof DESFECHOS)[number]) ? desfechoBruto : "limitrofe",
-    tema_sensivel: temaSensivel,
-  });
-  if (!minimo.success || !minimo.data.desfecho) return null;
-  return { ...minimo.data, desfecho: minimo.data.desfecho };
+  return lerObjeto(candidato, "limitrofe");
 }
 
 function encerrarComBlocoIlegivel(
   texto: string,
-  bruto: string,
-  motivoBloco: NonNullable<ResultadoTurno["motivoBloco"]>,
-  camposInvalidos?: string[]
+  lido: Lido,
+  motivoBloco: NonNullable<ResultadoTurno["motivoBloco"]>
 ): Omit<ResultadoTurno, "etapa"> {
+  const camposInvalidos = lido.descartados.length > 0 ? lido.descartados : undefined;
   if (terminaEmPergunta(texto)) {
     return { texto, qualificacao: null, blocoInvalido: true, motivoBloco, camposInvalidos };
   }
-  const qualificacao = recuperarDoBruto(bruto);
-  return { texto, qualificacao, blocoInvalido: true, motivoBloco, camposInvalidos, recuperada: qualificacao !== null };
+  return {
+    texto,
+    qualificacao: lido.qualificacao,
+    blocoInvalido: true,
+    motivoBloco,
+    camposInvalidos,
+    recuperada: lido.qualificacao !== null,
+  };
 }
 
 function lerDesfecho(saidaBruta: string): Omit<ResultadoTurno, "etapa"> {
@@ -171,7 +209,7 @@ function lerDesfecho(saidaBruta: string): Omit<ResultadoTurno, "etapa"> {
     if (aberto >= 0) {
       return encerrarComBlocoIlegivel(
         saidaBruta.slice(0, aberto).trim(),
-        saidaBruta.slice(aberto),
+        recuperarDoBruto(saidaBruta.slice(aberto)),
         "sem_fechamento"
       );
     }
@@ -184,13 +222,17 @@ function lerDesfecho(saidaBruta: string): Omit<ResultadoTurno, "etapa"> {
   try {
     json = JSON.parse(match[1]);
   } catch {
-    return encerrarComBlocoIlegivel(texto, match[1], "json_invalido");
+    return encerrarComBlocoIlegivel(texto, recuperarDoBruto(match[1]), "json_invalido");
   }
 
   const validado = qualificacaoSchema.safeParse(json);
   if (!validado.success) {
-    const camposInvalidos = [...new Set(validado.error.issues.map((i) => String(i.path[0] ?? "raiz")))];
-    return encerrarComBlocoIlegivel(texto, match[1], "campos_invalidos", camposInvalidos);
+    const objeto = json !== null && typeof json === "object" && !Array.isArray(json);
+    return encerrarComBlocoIlegivel(
+      texto,
+      objeto ? lerObjeto(json as Record<string, unknown>, "limitrofe") : recuperarDoBruto(match[1]),
+      "campos_invalidos"
+    );
   }
   if (validado.data.desfecho === null) {
     return { texto, qualificacao: null, blocoInvalido: true, camposInvalidos: ["desfecho"] };

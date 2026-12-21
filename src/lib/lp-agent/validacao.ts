@@ -15,12 +15,16 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Origem da visita (UTMs), no mesmo formato que a LP já guarda. Nenhum dado
 // pessoal entra aqui (padrão de UTMs, regra 7).
-const utm = z.string().max(120).optional();
+// Campo de origem longo demais é cortado, nunca recusado: uma URL de anúncio
+// com utm_content comprido devolvia 400 em toda mensagem da conversa.
+const cortado = (max: number) =>
+  z.preprocess((v) => (typeof v === "string" ? v.slice(0, max) : undefined), z.string().optional());
+const utm = cortado(120);
 const toqueSchema = z.object({
   source: utm, medium: utm, campaign: utm, content: utm, term: utm,
-  at: z.string().max(40).optional(),
-  referrer: z.string().max(300).optional(),
-  landing: z.string().max(300).optional(),
+  at: cortado(40),
+  referrer: cortado(300),
+  landing: cortado(300),
 });
 
 export const requisicaoSchema = z.object({
@@ -32,7 +36,9 @@ export const requisicaoSchema = z.object({
       last: toqueSchema.nullable().optional(),
     })
     .nullable()
-    .optional(),
+    .optional()
+    // A origem é medição: malformada, fica sem origem e a conversa segue.
+    .catch(null),
   // O navegador manda só a mensagem nova. O histórico vive no servidor
   // (lp_conversas): quem manda o histórico pode forjar um desfecho.
   mensagem: z.string().trim().min(1).max(LIMITES.CARACTERES_POR_MENSAGEM),

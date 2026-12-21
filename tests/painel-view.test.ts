@@ -43,6 +43,17 @@ test("painel: cada etapa do funil conta quem chegou nela ou passou dela", () => 
   assert.equal(funil[0].rotulo, "Conversas na landing page");
 });
 
+test("painel: limítrofe convidado conta como qualificado, e etapa marcada conta como convite", () => {
+  const funil = funilDeLeads(3, [
+    { desfecho: "limitrofe", decisao: "convidado", funil_status: null },
+    { desfecho: "limitrofe", decisao: null, funil_status: "agendado" },
+  ]);
+  assert.deepEqual(
+    funil.map((etapa) => etapa.valor),
+    [3, 2, 2, 2, 1, 0, 0, 0]
+  );
+});
+
 test("painel: funil vazio não quebra", () => {
   assert.deepEqual(funilDeLeads(0, []).map((etapa) => etapa.valor), [0, 0, 0, 0, 0, 0, 0, 0]);
 });

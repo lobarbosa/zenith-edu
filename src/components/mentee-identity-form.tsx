@@ -32,8 +32,8 @@ const CAMPOS: Campo[] = [
     half: true,
     hint: "O ano do seu primeiro trabalho na área.",
   },
-  { name: "linkedin", label: "LinkedIn", half: true },
-  { name: "telefone", label: "Telefone", type: "tel", half: true },
+  { name: "linkedin", label: "LinkedIn", half: true, hint: "Para o mentor conhecer a sua trajetória." },
+  { name: "telefone", label: "Telefone", type: "tel", half: true, hint: "Para o mentor falar com você." },
 ];
 
 export function MenteeIdentityForm({

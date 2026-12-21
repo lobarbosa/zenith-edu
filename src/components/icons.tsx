@@ -70,11 +70,6 @@ export const IconUser = (p: IconProps) => (
     <path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" />
   </Svg>
 );
-export const IconMessage = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M4 5h16v11H9l-5 4V5Z" />
-  </Svg>
-);
 export const IconBot = (p: IconProps) => (
   <Svg {...p}>
     <rect x="4" y="8" width="16" height="11" rx="2" />

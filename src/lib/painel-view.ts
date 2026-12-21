@@ -48,11 +48,15 @@ export type LeadDoFunil = {
 export function funilDeLeads(conversas: number, leads: LeadDoFunil[]): Barra[] {
   const com = (...status: string[]) =>
     leads.filter((l) => l.funil_status !== null && status.includes(l.funil_status)).length;
+  // Quem tem etapa de funil marcada foi convidado, e o limítrofe que o mentor
+  // convidou passou pela qualificação dele: sem isso a tela mostrava
+  // "Convidados 1 de 0".
+  const convidado = (l: LeadDoFunil) => l.decisao === "convidado" || l.funil_status !== null;
   return [
     { rotulo: "Conversas na landing page", valor: conversas },
     { rotulo: "Leads registrados", valor: leads.length },
-    { rotulo: "Qualificados", valor: leads.filter((l) => l.desfecho === "qualificado").length },
-    { rotulo: "Convidados pelo mentor", valor: leads.filter((l) => l.decisao === "convidado").length },
+    { rotulo: "Qualificados", valor: leads.filter((l) => l.desfecho === "qualificado" || convidado(l)).length },
+    { rotulo: "Convidados pelo mentor", valor: leads.filter(convidado).length },
     { rotulo: "Agendados", valor: com("agendado", "realizado", "proposta", "fechado") },
     { rotulo: "Diagnósticos realizados", valor: com("realizado", "proposta", "fechado") },
     { rotulo: "Propostas", valor: com("proposta", "fechado") },

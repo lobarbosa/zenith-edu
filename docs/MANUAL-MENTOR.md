@@ -141,16 +141,23 @@ pessoa.
 - **Alertas** no topo, quando houver.
 - **Leads da landing page** — as conversas do agente de qualificação que pedem
   contato: **Qualificado**, ou **Limítrofe** com a marca **Revisar**. Uma linha por
-  lead (status, data e nome); clicar abre o contato e as respostas. Quem ainda não tem
-  decisão vem primeiro. Decida: **Convidar para o Diagnostic** (registra que você chamou
+  lead (status, data e nome); clicar abre o contato, as respostas e, em **Ler a
+  conversa**, a conversa inteira como foi gravada (fica vazia quando o assunto era
+  sensível: nesse caso nada é guardado). Quem ainda não tem decisão vem primeiro, do
+  mais antigo para o mais recente, porque é o mais antigo que vence o prazo; depois os
+  convidados com a venda em aberto; por último os encerrados, só os 30 mais recentes.
+  Decida: **Convidar para o Diagnostic** (registra que você chamou
   a pessoa; o contato é seu, pelo e-mail do lead) ou **Não seguir** (com motivo opcional).
   O lead desce para o fim da lista, ganha a marca **Convidado** ou **Não seguir** e sai
-  do contador do topo; **Desfazer decisão** o devolve à fila. O aceite no programa não
+  do contador do topo; **Desfazer decisão** o devolve à fila e limpa a etapa do funil.
+  Marcar uma etapa do funil (Agendado, Realizado, Proposta, Fechado) num lead sem decisão
+  já registra o convite. O aceite no programa não
   é feito aqui: vem depois do diagnóstico e do perfil validado, na ficha da pessoa.
   Qualificado tem retorno prometido em até 24 horas úteis;
   no limítrofe, que costuma ser quem tem menos de 8 anos de especialidade, você
-  decide se entra em contato. Dez por página. Não há aviso por e-mail: esta lista é o
-  registro.
+  decide se entra em contato. Dez por página. Esta lista é o registro; o aviso por
+  e-mail é um extra, e cada lead diz se ele saiu ("Aviso por e-mail enviado em…" ou
+  "não enviado").
 - **Sinais não lidos** — o que a plataforma detectou e você ainda não viu. Cada
   sinal tem ícone pelo tipo (contradição, resistência, risco, avanço, fora de escopo),
   a severidade e a data. **Tratar na ficha** leva à aba *Notas e anexos* da pessoa,

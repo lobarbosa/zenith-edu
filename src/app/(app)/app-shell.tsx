@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AppSidebar, type NavItem } from "./app-sidebar";
+import { Brand } from "@/components/brand";
 
 function MenuIcon() {
   return (
@@ -61,9 +62,7 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between border-b border-border px-4 py-3 md:hidden">
-          <span className="text-xs font-bold uppercase tracking-widest text-primary">
-            T-Shaped Executive
-          </span>
+          <Brand />
           <button
             type="button"
             onClick={() => setOpen(true)}

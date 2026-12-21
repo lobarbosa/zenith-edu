@@ -23,6 +23,7 @@ import { CONSENT_COLUMNS, CONSENT_REQUIRED_MESSAGE, hasConsent } from "@/lib/con
 import { CHAT_META_MARKER } from "@/lib/agents/chat-meta";
 import { extractAttachment, type NativeBlock } from "@/lib/attachments/extract";
 import { ATTACHMENTS_BUCKET, MAX_FILES_PER_MESSAGE } from "@/lib/attachments/limits";
+import { MAX_MESSAGE_LENGTH } from "@/lib/chat-limits";
 import { ownsStoragePath } from "@/lib/attachments/ownership";
 import { normalizeHistory, stableWindowSize, HISTORY_BASE, HISTORY_FETCH_LIMIT } from "@/lib/agents/history";
 
@@ -30,7 +31,6 @@ const anthropic = new Anthropic();
 const CONVERSATION_MODEL = "claude-sonnet-5";
 const ROUTER_MODEL = "claude-haiku-4-5";
 const SIGNALS_MODEL = "claude-haiku-4-5";
-const MAX_MESSAGE_LENGTH = 4000;
 const ROUTER_HISTORY_LIMIT = 6;
 // Teto de segurança, não alvo: o modelo não escreve mais porque o teto é
 // maior. Sonnet 5 raciocina antes de responder e o raciocínio sai do mesmo
@@ -56,8 +56,14 @@ export async function POST(request: Request) {
     ? body.attachmentIds.filter((id: unknown): id is string => typeof id === "string")
     : [];
 
-  if (!rawMessage || rawMessage.length > MAX_MESSAGE_LENGTH) {
-    return new Response("Mensagem inválida.", { status: 400 });
+  if (!rawMessage) {
+    return new Response("Escreva uma mensagem antes de enviar.", { status: 400 });
+  }
+  if (rawMessage.length > MAX_MESSAGE_LENGTH) {
+    return new Response(
+      `A mensagem passou de ${MAX_MESSAGE_LENGTH.toLocaleString("pt-BR")} caracteres. Divida em duas.`,
+      { status: 400 }
+    );
   }
   if (attachmentIds.length > MAX_FILES_PER_MESSAGE) {
     return new Response(`No máximo ${MAX_FILES_PER_MESSAGE} anexos por mensagem.`, { status: 400 });

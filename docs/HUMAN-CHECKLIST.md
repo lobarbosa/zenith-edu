@@ -1,5 +1,46 @@
 # Checklist de construção humana
 
+## 0000000000. Depois do segundo conselho (21/12) — decisões que são suas
+
+O que foi corrigido sem depender de você está em `docs/ARCHITECTURE.md` §65. O que
+segue o conselho apontou e ficou parado porque é decisão de produto, texto público ou
+prompt travado. Em ordem de efeito sobre a primeira venda:
+
+- [ ] **Um próximo passo só para o lead qualificado.** Hoje são três: o botão da agenda no
+      fim da conversa, a promessa de retorno por e-mail em 24 horas úteis e o Executive
+      Diagnostic, que é autoatendimento no portal. Escolha a ordem (agenda antes ou depois
+      do Diagnostic) e eu alinho landing page, playbook e Console.
+- [ ] **O botão "Agendar o Executive Diagnostic" não agenda nada** quando o agente está
+      desligado: abre o login e uma conversa com IA. Aprovar o texto novo do botão e a
+      linha de baixo (conversa por escrito com um agente de IA, quantos minutos, em quantos
+      dias você responde).
+- [ ] **Prazo e canal da devolutiva.** A tela de diagnóstico concluído e a home dizem que o
+      mentor retorna, sem dizer quando nem por onde. Definir o prazo; se quiser, o botão
+      "Agendar a devolutiva" com o link da agenda entra para quem ainda não foi aceito.
+- [ ] **Fatos que a landing page não diz:** duração do diagnóstico em minutos, data de
+      início da turma, duração e formato dos encontros, cidade do encontro presencial,
+      LinkedIn, e-mail de contato, razão social e link da privacidade no rodapé, e se
+      "Founding Cohort" vira "primeira turma".
+- [ ] **Nota fiscal para CNPJ.** A landing page promete; a cobrança definida é Pix como
+      pessoa física. Corrigir a frase ou a forma de cobrança (depende do contador).
+- [ ] **Link mágico aberto em outro navegador** (o do app de e-mail, por exemplo) volta
+      para o login sem dizer por quê. A correção pede trocar o modelo do e-mail no painel
+      do Supabase para o formato com `token_hash`; eu faço o código quando você confirmar.
+- [ ] **Diagnóstico reaberto pelo próprio usuário.** A regra do banco deixa o dono da
+      sessão regravar status, bloco e custo, e a rota não limita turnos. A correção é uma
+      migration (tirar a policy de update, a rota passa a gravar com a chave de serviço) e
+      um teto de turnos por sessão. Preciso do seu "pode" antes de aplicar no banco.
+- [ ] **E-mail de convite pronto no botão Convidar** (hoje o link do e-mail abre vazio).
+      O código é simples; falta você aprovar o texto.
+- [ ] Menores, quando houver tempo: notas do mentor visíveis para o copiloto; funil do
+      lead lido das contas do portal em vez de marcado à mão; perfil e mapas validados em
+      PDF; leitura das conversas que não viraram lead; home do mentorado indo direto para
+      a Jornada; apagar `/api/profile` e `/api/knowledge/ingest`, que não têm quem chame;
+      atualizar o escopo "Fase 0, quatro tabelas" do `CLAUDE.md`.
+- [ ] **Logos.** O único desenho de marca que existe no repositório é o selo (o T dentro
+      do círculo). Ele foi aplicado no portal. Se houver outras versões (logotipo
+      horizontal, versão clara, arquivo de alta resolução), envie os arquivos.
+
 ## 000000000. Revisão geral e prioridades — o que só você faz (19/12)
 
 O conselho e a revisão do projeto estão em `docs/ARCHITECTURE.md` §59. O roteiro de

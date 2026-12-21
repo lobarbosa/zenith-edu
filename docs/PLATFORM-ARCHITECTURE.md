@@ -274,8 +274,8 @@ A conversa vive no servidor: o navegador manda só a mensagem nova, então não 
 para forjar e recarregar a página não apaga nada. O limite por IP e o teto de gasto do dia
 (`LP_TETO_USD_DIA`, padrão US$ 10) vivem no banco, em funções atômicas, e valem entre
 instâncias. Uma rotina diária do `pg_cron` apaga o que expirou. A conversa roda em
-`/conversa`, página própria no domínio da landing page, e o contato do qualificado é o
-WhatsApp da mentoria (`LP_CONTATO_WHATSAPP`).
+`/conversa`, página própria no domínio da landing page. O qualificado deixa nome e e-mail e
+recebe, no fim da conversa, o botão da agenda (`LP_LINK_AGENDAMENTO`); não há WhatsApp.
 
 ---
 
@@ -403,7 +403,7 @@ exceção está nomeada em `tests/locked-rules.test.ts`. O que as protege no lug
 
 | Rota | O que é | Quem acessa |
 | --- | --- | --- |
-| `/` | Sessão ativa, com o próximo passo certo para o estado da pessoa | todos |
+| `/` | Onde a pessoa está e o próximo passo certo para o estado dela | todos |
 | `/diagnostico` | Identificação e os 8 blocos, em streaming | prospect e mentorado |
 | `/perfil` | O Perfil Executivo validado, sem os sinais do mentor | prospect e mentorado |
 | `/conta` | Dados pessoais, senha, privacidade, exclusão de conta | todos |
