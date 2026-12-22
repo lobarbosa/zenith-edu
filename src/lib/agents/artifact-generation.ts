@@ -7,7 +7,7 @@ import { summarizePerfil, summarizeArtifacts } from "./context";
 import { costUsd } from "./pricing";
 import { capTranscript } from "./history";
 
-const ARTIFACT_MODEL = "claude-opus-5";
+const ARTIFACT_MODEL = "claude-opus-5-6";
 // Teto de segurança, não alvo — ver o mesmo comentário em executive-profile.ts.
 const MAX_OUTPUT_TOKENS = 16000;
 const MAX_ATTEMPTS = 3; // 1 tentativa + até 2 novas, SPEC-AGENTS.md §11

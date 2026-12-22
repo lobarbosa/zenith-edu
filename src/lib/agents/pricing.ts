@@ -13,6 +13,10 @@ const PRICING: Record<string, Rates> = {
   "claude-sonnet-5": { input: 2, cacheWrite: 2.5, cacheRead: 0.2, output: 10 },
   "claude-haiku-4-5": { input: 1, cacheWrite: 1.25, cacheRead: 0.1, output: 5 },
   "claude-opus-5": { input: 5, cacheWrite: 6.25, cacheRead: 0.5, output: 25 },
+  // Geração 5.6 com as taxas da 5.x: a tabela de preços da 5.6 não foi conferida
+  // nesta migração. Confirmar na página de preços antes de dar o custo como exato.
+  "claude-sonnet-5-6": { input: 2, cacheWrite: 2.5, cacheRead: 0.2, output: 10 },
+  "claude-opus-5-6": { input: 5, cacheWrite: 6.25, cacheRead: 0.5, output: 25 },
 };
 
 // O formato de `usage` que a API devolve. `input_tokens` é só a parte NÃO

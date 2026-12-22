@@ -28,7 +28,7 @@ import { ownsStoragePath } from "@/lib/attachments/ownership";
 import { normalizeHistory, stableWindowSize, HISTORY_BASE, HISTORY_FETCH_LIMIT } from "@/lib/agents/history";
 
 const anthropic = new Anthropic();
-const CONVERSATION_MODEL = "claude-sonnet-5";
+const CONVERSATION_MODEL = "claude-sonnet-5-6";
 const ROUTER_MODEL = "claude-haiku-4-5";
 const SIGNALS_MODEL = "claude-haiku-4-5";
 const ROUTER_HISTORY_LIMIT = 6;
@@ -283,6 +283,7 @@ export async function POST(request: Request) {
   const stream = anthropic.messages.stream({
     model: CONVERSATION_MODEL,
     max_tokens: MAX_OUTPUT_TOKENS,
+    output_config: { effort: "high" },
     system,
     messages,
   });

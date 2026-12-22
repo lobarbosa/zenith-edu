@@ -19,7 +19,7 @@ import { contatoPublico } from "@/lib/lp-agent/contato";
 // mensagem nova, então não há histórico para forjar.
 
 const anthropic = new Anthropic();
-const MODELO = "claude-sonnet-5";
+const MODELO = "claude-sonnet-5-6";
 // Teto de segurança, não alvo. O modelo raciocina antes de responder e o
 // raciocínio sai do mesmo orçamento (ver /api/chat): um teto baixo corta a
 // resposta no meio do bloco de desfecho.
@@ -83,6 +83,7 @@ export async function POST(request: Request) {
     resposta = await anthropic.messages.create({
       model: MODELO,
       max_tokens: MAX_TOKENS_SAIDA,
+      output_config: { effort: "high" },
       system: LP_FULL_SYSTEM_PROMPT,
       // Saída estruturada: a etapa do roteiro vem num campo próprio. Como
       // marcador solto no texto, o modelo a omitia em parte dos turnos e a
