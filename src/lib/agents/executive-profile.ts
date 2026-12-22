@@ -6,7 +6,7 @@ import { ExecutiveProfileSchema } from "./executive-profile-schema";
 import { costUsd } from "./pricing";
 import { capTranscript } from "./history";
 
-const PROFILE_MODEL = "claude-opus-5";
+const PROFILE_MODEL = "claude-opus-5-6";
 // Teto de segurança, não alvo. Opus 5 raciocina antes de escrever e o
 // raciocínio sai do mesmo orçamento do JSON: com 4096, uma resposta cortada
 // antes de o JSON fechar falhava no parse e disparava nova tentativa — até

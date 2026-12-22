@@ -13,7 +13,7 @@ import { MAX_MESSAGE_LENGTH } from "@/lib/chat-limits";
 import { atingiuLimiteDeTurnos, LIMITE_DE_TURNOS_MENSAGEM } from "@/lib/diagnostic-limits";
 
 const anthropic = new Anthropic();
-const CONVERSATION_MODEL = "claude-sonnet-5";
+const CONVERSATION_MODEL = "claude-sonnet-5-6";
 // Teto de segurança, não alvo — ver o mesmo comentário em /api/chat. O
 // diagnóstico faz uma pergunta por vez; o teto existe para o raciocínio do
 // modelo não cortar a pergunta no meio.
@@ -126,6 +126,7 @@ export async function POST(request: Request) {
   const stream = anthropic.messages.stream({
     model: CONVERSATION_MODEL,
     max_tokens: MAX_OUTPUT_TOKENS,
+    output_config: { effort: "high" },
     system,
     messages,
   });

@@ -60,7 +60,7 @@ test("custo: usage sem campos de cache (null) vale como zero", () => {
 
 test("custo: todo modelo usado no código tem preço", () => {
   // Modelo fora da tabela custa 0 e desarma o teto de custo do console.
-  for (const modelo of ["claude-sonnet-5", "claude-opus-5", "claude-haiku-4-5"]) {
+  for (const modelo of ["claude-sonnet-5", "claude-opus-5", "claude-haiku-4-5", "claude-sonnet-5-6", "claude-opus-5-6"]) {
     assert.ok(costUsd(modelo, 1000, 1000) > 0, modelo);
   }
 });
