@@ -95,10 +95,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero p.sub{color:var(--mute);max-width:44ch;font-size:19px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
 .hero-note{font-family:var(--sans);font-size:12px;color:var(--mute);margin-top:16px;letter-spacing:.02em}
-.hero-ph{position:absolute;top:0;bottom:0;right:0;width:50%;z-index:1}
-.hero-ph img{width:100%;height:100%;object-fit:cover;object-position:60% 18%;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 26%);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent 0,#000 38%),linear-gradient(to top,transparent 0,#000 26%);mask-composite:intersect}
+.hero-ph{position:absolute;top:0;bottom:0;right:0;width:50%;z-index:1;display:flex;align-items:center;justify-content:center;padding:56px 0}
+.hero-video{position:relative;display:block;height:100%;aspect-ratio:9/16;max-width:100%;background:#000;border:1px solid var(--line);overflow:hidden}
+.hero-video img{width:100%;height:100%;object-fit:cover;object-position:60% 18%;display:block}
+.hero-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border:1px solid var(--lime);border-radius:50%;background:rgba(14,14,14,.6)}
+.hero-play::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-35%,-50%);border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent var(--lime)}
+.hero-vlbl{position:absolute;left:20px;bottom:20px;font-family:var(--sans);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+.hero-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .hero-in>*{animation:rise 1s var(--ease) both}
 .hero-in>*:nth-child(2){animation-delay:.1s}.hero-in>*:nth-child(3){animation-delay:.22s}.hero-in>*:nth-child(4){animation-delay:.34s}.hero-in>*:nth-child(5){animation-delay:.46s}.hero-in>*:nth-child(6){animation-delay:.56s}
 .hero-ph{animation:fade 1.6s var(--ease) both}
@@ -111,16 +114,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .fact b{font-weight:400;font-size:44px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
 @media (max-width:860px){
   .hero-top>.wrap{grid-template-columns:1fr;min-height:0}
-  .hero-ph{position:relative;width:auto;height:340px}
-  .hero-ph img{object-position:50% 16%;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 45%);mask-image:linear-gradient(to top,transparent 0,#000 45%)}
-  .hero-txt{padding:8px 0 64px;margin-top:-56px}
+  .hero-ph{position:relative;width:auto;height:auto;padding:0 24px 72px}
+  .hero-video{height:auto;width:min(100%,calc(72vh * 9 / 16));margin:0 auto}
+  .hero-txt{padding:120px 0 40px;margin-top:0}
   .facts .wrap{grid-template-columns:1fr}
   .fact{padding:20px 0}.fact+.fact{border-left:0;border-top:1px solid var(--line);padding-left:0}
 }
 </style>
 <section class="hero" id="topo">
   <div class="hero-top">
-  <div class="hero-ph"><img src="/lp/img/hero.jpg" alt="Leonardo Barbosa, de perfil, olhando para a direita"></div>
   <div class="wrap">
     <div class="hero-txt hero-in">
       <p class="lbl q" style="margin-bottom:36px">Programa de 6 meses · Founding Cohort</p>
@@ -134,6 +136,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <p class="hero-note">Conduzido por Leonardo Barbosa. Turma de 5 a 8 pessoas.</p>
     </div>
   </div>
+  <div class="hero-ph"><a class="hero-video" href="https://www.youtube.com/shorts/qaY6gpq-p5s" target="_blank" rel="noopener" data-yt="qaY6gpq-p5s"><img src="/lp/img/hero.jpg" alt="Capa do vídeo Âncora, com Leonardo Barbosa de perfil"><span class="hero-play" aria-hidden="true"></span><span class="hero-vlbl">Assista · 47 segundos</span></a></div>
   </div>
   <div class="cred-strip"><div class="wrap"><p class="lbl q">Instrutor certificado Salesforce desde 2016 · Fundou e vendeu a Konecta</p></div></div>
   <div class="facts">
@@ -1117,6 +1120,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </script>
 
 <!-- Medição de campanhas: IDs das tags, aceite de cookies, origem da visita e eventos. Está em /lp/medicao.js, compartilhado com /conversa. -->
+<script>
+(function(){var v=document.querySelector('[data-yt]');if(!v)return;v.addEventListener('click',function(e){e.preventDefault();var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.getAttribute('data-yt')+'?autoplay=1&rel=0&playsinline=1&modestbranding=1';f.title='Vídeo Âncora, T-Shaped Executive';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;v.innerHTML='';v.removeAttribute('target');v.appendChild(f);});})();
+</script>
 <script src="/lp/medicao.js"></script>
 <script src="/lp/agente.js" defer></script>
 </body>
