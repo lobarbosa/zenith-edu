@@ -57,3 +57,24 @@ test("agente.js: CTAs com data-conversa recebem as UTMs da visita e a medição 
   assert.match(agente, /PAGINA \+ location\.search/);
   assert.match(agente, /disparar\("cta_conversa"\)/);
 });
+
+test("landing: o hero exibe o vídeo Âncora (Short) com a capa atual como fallback", () => {
+  const hero = lp.slice(lp.indexOf('<section class="hero"'), lp.indexOf('<div class="cred-strip"'));
+  assert.match(hero, /<a class="hero-video" href="https:\/\/www\.youtube\.com\/shorts\/qaY6gpq-p5s" target="_blank" rel="noopener" data-yt="qaY6gpq-p5s">/);
+  assert.match(hero, /<img src="\/lp\/img\/hero\.jpg"/, "a capa é a foto atual, para quem não carrega o player");
+});
+
+test("landing: o CTA principal vem antes do vídeo no hero (ordem de leitura, foco e mobile)", () => {
+  const hero = lp.slice(lp.indexOf('<section class="hero"'), lp.indexOf('<div class="cred-strip"'));
+  const cta = hero.indexOf('data-conversa>Começar a conversa — mapear minha próxima cadeira');
+  const video = hero.indexOf('data-yt="qaY6gpq-p5s"');
+  assert.ok(cta > 0 && video > 0, "CTA e vídeo presentes no hero");
+  assert.ok(cta < video, "o CTA vem antes do vídeo na ordem do documento, que é a ordem de foco e de leitura");
+  assert.equal(/[;{]order:\d/.test(lp), false, "sem reordenação por CSS: a ordem visual é a do documento");
+});
+
+test("landing: o player carrega só pelo domínio sem cookies, depois do clique", () => {
+  assert.match(lp, /https:\/\/www\.youtube-nocookie\.com\/embed\//);
+  assert.equal(/youtube\.com\/embed/.test(lp), false, "nunca o domínio com cookies");
+  assert.match(lp, /e\.preventDefault\(\)/, "o clique troca a capa pelo player, sem abrir outra aba");
+});
