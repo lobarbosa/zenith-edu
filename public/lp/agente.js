@@ -255,6 +255,7 @@
         link.rel = "noopener";
         link.addEventListener("click", function () {
           disparar("lp_cta_agendar_clicado", { tipo: c.tipo });
+          disparar("close_convert_lead", { tipo: c.tipo });
         });
         log.appendChild(link);
       }
@@ -375,6 +376,8 @@
           if (resposta.encerrado) {
             // Sem o desfecho: o que a pessoa foi classificada como não vai a pixel.
             disparar("lp_qualificacao_concluida");
+            // Só o qualificado vira key event: o GA4 conta conversão de quem é qualificado, não de toda conversa concluída.
+            if (resposta.desfecho === "qualificado") disparar("qualify_lead");
             finalizar(resposta.desfecho, resposta.contato, resposta.temEmail);
           }
           atualizar();
