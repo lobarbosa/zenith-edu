@@ -693,3 +693,9 @@ test("horário por mensagem: a conversa grava quando cada fala foi recebida e re
   assert.ok(rota.includes('{ role: "assistant", content: turno.texto, em: new Date().toISOString() }'), "a resposta leva o horário da resposta");
   assert.ok(rota.includes("messages: mensagens.map((m) => ({ role: m.role, content: m.content }))"), "o modelo continua recebendo só role e content");
 });
+
+test("rota do agente: a ferramenta de resposta não é escolha forçada (o modelo atual recusa tool_choice forçado)", () => {
+  const rota = readFileSync(path.join(ROOT, "src/app/api/lp-agent/route.ts"), "utf8");
+  assert.equal(/tool_choice:\s*\{\s*type:\s*"(tool|any)"/.test(rota), false, "tool_choice forçado volta a dar 400 no modelo atual");
+  assert.match(rota, /tool_choice:\s*\{\s*type:\s*"auto"\s*\}/);
+});
