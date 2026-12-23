@@ -120,7 +120,11 @@ export async function POST(request: Request) {
           },
         },
       ],
-      tool_choice: { type: "tool", name: "responder" },
+      // A escolha forçada da ferramenta foi recusada pela API para este modelo
+      // (400 "tool_choice ... not supported", desde 23/12/2026). Com uma única
+      // ferramenta, o modelo a chama; sem a chamada, o texto solto e o bloco
+      // <<QUAL>> seguem o caminho de sempre.
+      tool_choice: { type: "auto" },
       messages: mensagens.map((m) => ({ role: m.role, content: m.content })),
     });
   } catch (erro) {
