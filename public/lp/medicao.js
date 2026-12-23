@@ -19,8 +19,10 @@ var TSE_TAGS = {
     p=p||{};
     // cta_conversa é o mesmo clique quando o agente de qualificação está ligado: o CTA deixa de abrir o login
     var cta=n==='cta_diagnostic'||n==='cta_conversa';
+    // Key events do GA4 que revelam o desfecho da qualificação: não vão ao pixel (regra de desfecho, ARCHITECTURE §47).
+    var soGA=n==='qualify_lead'||n==='close_convert_lead';
     if(window.gtag){gtag('event',n,p);if(cta&&C.google_ads_conversao)gtag('event','conversion',{send_to:C.google_ads_conversao})}
-    if(window.fbq){
+    if(window.fbq&&!soGA){
       if(n==='view_proximo_passo')fbq('track','ViewContent',{content_name:'Proximo passo'});
       else{
         fbq('trackCustom',n,p);
