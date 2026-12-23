@@ -143,6 +143,12 @@
     aceiteRotulo.appendChild(el("span", null, "Li o aviso de privacidade e concordo com o registro desta conversa."));
     caixa.appendChild(aceiteRotulo);
 
+    var opcoes = el("div", "tse-ag-opcoes");
+    opcoes.setAttribute("role", "group");
+    opcoes.setAttribute("aria-label", "Respostas rápidas");
+    opcoes.hidden = true;
+    caixa.appendChild(opcoes);
+
     // Instrução visível: o campo desabilitado sozinho não explica o que falta.
     var dica = el("p", "tse-ag-dica", "Para responder, marque o aceite acima.");
     dica.id = "tse-ag-dica";
@@ -182,6 +188,11 @@
     var aguardando = false;
     var etapaAtual = 0;
     var pctAtual = 0;
+    // Respostas rápidas: a pergunta que o agente fez por último, o último texto
+    // do visitante e a pergunta a que ele já respondeu.
+    var etapaPergunta = null;
+    var ultimaTexto = null;
+    var respondida = null;
 
     // O progresso nunca anda para trás: se o agente repetir uma pergunta, a
     // barra fica onde estava.
@@ -205,6 +216,23 @@
       campo.placeholder = encerrado
         ? "Conversa encerrada"
         : aceite.checked || aceiteDado ? "Escreva sua resposta" : "Marque o aceite acima para responder";
+      renderOpcoes();
+    }
+
+    // Botões de 1 toque, só para a pergunta atual. O campo continua livre.
+    function renderOpcoes() {
+      var pode = (aceite.checked || aceiteDado) && !encerrado && !aguardando;
+      var lista = window.tseOpcoes
+        ? window.tseOpcoes.opcoesDaVez({ iniciou: iniciou, encerrado: encerrado, pode: pode, etapa: etapaPergunta, ultima: ultimaTexto, respondida: respondida })
+        : [];
+      opcoes.textContent = "";
+      lista.forEach(function (texto) {
+        var botao = el("button", "tse-ag-chip", texto);
+        botao.type = "button";
+        botao.addEventListener("click", function () { enviarTexto(texto, false); });
+        opcoes.appendChild(botao);
+      });
+      opcoes.hidden = lista.length === 0;
     }
 
     function adicionar(papel, texto) {
@@ -257,6 +285,13 @@
         adicionar(m.role === "user" ? "visitante" : "agente", m.content);
       });
       progresso(conversa.etapa, conversa.encerrada === true);
+      var ultimaDoVisitante = null;
+      conversa.mensagens.forEach(function (m) { if (m.role === "user") ultimaDoVisitante = m.content; });
+      var ultimaMsg = conversa.mensagens[conversa.mensagens.length - 1];
+      etapaPergunta = typeof conversa.etapa === "number" ? conversa.etapa : null;
+      ultimaTexto = ultimaDoVisitante;
+      // Se a última fala é do visitante, ele já respondeu à pergunta atual.
+      respondida = ultimaMsg && ultimaMsg.role === "user" ? etapaPergunta : null;
       if (conversa.encerrada) finalizar(conversa.desfecho, conversa.contato, conversa.temEmail);
       atualizar();
     }
@@ -275,7 +310,12 @@
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var texto = campo.value.trim();
+      enviarTexto(campo.value.trim(), true);
+    });
+
+    // O envio do campo e o toque num botão passam por aqui: um toque avança a
+    // conversa sem Enter.
+    function enviarTexto(texto, daCaixa) {
       if (!texto || encerrado || aguardando) return;
       erro.textContent = "";
 
@@ -286,8 +326,11 @@
         disparar("lp_chat_iniciado");
       }
 
+      var anterior = { respondida: respondida, ultima: ultimaTexto };
+      respondida = etapaPergunta;
+      ultimaTexto = texto;
       var balao = adicionar("visitante", texto);
-      campo.value = "";
+      if (daCaixa) campo.value = "";
       aguardando = true;
       atualizar();
       var espera = adicionar("agente tse-ag-espera", "…");
@@ -295,7 +338,9 @@
       function falhou(msg) {
         // A mensagem volta para o campo: nada se perde.
         if (balao.parentNode) log.removeChild(balao);
-        campo.value = texto;
+        if (daCaixa) campo.value = texto;
+        respondida = anterior.respondida;
+        ultimaTexto = anterior.ultima;
         erro.textContent = msg;
       }
 
@@ -325,6 +370,7 @@
           adicionar("agente", resposta.texto);
 
           progresso(resposta.etapa, resposta.encerrado === true);
+          etapaPergunta = typeof resposta.etapa === "number" ? resposta.etapa : null;
 
           if (resposta.encerrado) {
             // Sem o desfecho: o que a pessoa foi classificada como não vai a pixel.
@@ -341,7 +387,7 @@
           atualizar();
               campo.focus();
         });
-    });
+    }
 
     retomar(status.conversa);
 

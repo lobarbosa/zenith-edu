@@ -22,6 +22,11 @@
 .tse-ag-campo::placeholder{color:var(--mute)}
 .tse-ag-campo:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-color:var(--lime)}
 .tse-ag-campo:disabled{opacity:.75;border-style:dashed}
+.tse-ag-opcoes{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px 0}
+.tse-ag-opcoes[hidden]{display:none}
+.tse-ag-chip{font-family:var(--sans);font-size:14px;letter-spacing:.02em;line-height:1.3;min-height:44px;padding:10px 14px;background:transparent;color:var(--ink);border:1px solid var(--lime);border-radius:0;cursor:pointer;text-align:left}
+.tse-ag-chip:hover{background:var(--lime);color:var(--bg)}
+.tse-ag-chip:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .tse-ag-dica{padding:12px 20px 0;color:var(--ink);font-size:13px}
 .tse-ag-dica[hidden]{display:none}
 .tse-ag-dica + .tse-ag-form{border-top:0}
