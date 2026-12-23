@@ -370,6 +370,12 @@
       });
     }
 
+    // CTAs que já apontam para a conversa (data-conversa): mantêm o próprio texto e recebem as UTMs da visita.
+    [].forEach.call(document.querySelectorAll("a[data-conversa]"), function (a) {
+      a.setAttribute("href", PAGINA + location.search);
+      a.addEventListener("click", function () { disparar("cta_conversa"); });
+    });
+
     [].forEach.call(document.querySelectorAll('a.btn[href^="' + PORTAL + '"], .nav a.btn[href="#proximo"]'), function (a) {
       a.setAttribute("href", PAGINA + location.search);
       // Em outra aba, como o CTA do portal: o evento de clique sai antes de a página mudar.
